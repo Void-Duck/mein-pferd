@@ -446,7 +446,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -454,6 +454,7 @@ const APP_VERSION = '1.11.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.12.0', items: ['🛤️ Barn Runner: Kutschen verschwinden nicht mehr unter deinen Hufen', '🚧 Keine Sackgassen mehr – es gibt immer einen Weg', '🪙 Münzen stecken nicht mehr in den Wagen und leuchten jetzt, damit du sie schneller siehst', '🐴 Dein Pferd sieht von hinten jetzt schlichter aus'] },
   { v: '1.11.0', items: ['🐴 Barn Runner: Dein Pferd ist neu gezeichnet – im gleichen Stil wie im Stall, mit deiner Frisur und deiner Satteldecke aus dem Shop', '📏 Das Pferd hat jetzt die richtige Größe neben den Kutschen', '🪙 Größere Münzen – dafür weniger, und schon 5 Stück geben 1 echte Münze', '⭐ Power-Ups kommen doppelt so oft', '🧺 Wäscheleinen sind niedriger: Vom Kutschendach aus springst du einfach drüber'] },
   { v: '1.10.0', items: ['🐎 Barn Runner sieht jetzt viel schöner aus: neues Pferd, Bauernhof mit Bergen, Mühlen, Scheunen und Tieren', '🛤️ Lange Kutschen-Züge! Lauf die Holzrampen hoch und renn oben auf den Dächern weiter', '🦘 Springen ist jetzt viel gutmütiger – wer knapp springt, kommt trotzdem drüber', '🏇 Schönere Hindernisse: Springreit-Hürden, Strohballen und Wäscheleinen zum Drunterducken'] },
   { v: '1.9.0', items: ['🐎 Neues Spiel: Barn Runner! Lauf auf 3 Spuren über den Hof – wischen zum Ausweichen, Springen und Ducken', '🪽 Extras unterwegs: Fliegen, 🥕 Supersprung (sogar auf die Heuwagen!) und 🛡️ 5 Sekunden unverwundbar', '🟡 Je 10 eingesammelte Münzen gibt es 1 echte Münze'] },
@@ -5568,6 +5569,7 @@ const Games = (() => {
     const buff = { fly: 0, jump: 0, shield: 0 };
     const obs = [], items = [], deco = [], dust = [];
     const busy = { '-1': 0, '0': 0, '1': 0 };
+    let safe = 0, safeUntil = 140;   // eine Spur bleibt immer ohne Kutschen (wechselt nur, wo man sicher rüberkommt)
     let genZ = 35, decoZ = -12, nextBuff = 60 + Math.random() * 40;
     const rnd = Math.random;
     // Hintergrund – einmal pro Lauf ausgewürfelt
@@ -5584,21 +5586,30 @@ const Games = (() => {
       const gap = Math.max(D(15, 13, 11), speed * D(1.1, 0.95, 0.82)) * (0.85 + rnd() * 0.4);
       genZ += gap;
       const zz = genZ;
+      if (zz > safeUntil) {
+        // neue sichere Spur: eine Nachbarspur, in der ab hier keine Kutsche mehr steht
+        const cand = [safe - 1, safe + 1].filter(l => l >= -1 && l <= 1 && !obs.some(o => (o.k === 'zug' || o.k === 'rampe') && o.lane === l && o.z + o.len > zz - 10));
+        if (cand.length) { safe = cand[Math.floor(rnd() * cand.length)]; safeUntil = zz + 120 + rnd() * 120; } else safeUntil = zz + 25;
+      }
       let free = shuffle([-1, 0, 1].filter(l => busy[l] < zz));
       if (!free.length) return;
-      // Kutschen-Zug (lang, mit Rampe zum Draufklettern)
-      if (rnd() < D(0.4, 0.44, 0.48)) {
-        const l = free[0];
+      // Kutschen-Zug (lang, mit Rampe zum Draufklettern) – nie in der sicheren Spur
+      const trainLanes = free.filter(l => l !== safe);
+      if (trainLanes.length && rnd() < D(0.45, 0.5, 0.55)) {
+        const l = trainLanes[0];
         const moving = K.diff() > 0 && rnd() < D(0, 0.22, 0.32) && !obs.some(o => o.lane === l && o.z + o.len > zz - 40);
         const cars = moving ? 1 + Math.floor(rnd() * 2) : 2 + Math.floor(rnd() * 3);
         const ramp = !moving && rnd() < 0.6;
         const len = cars * CAR_LEN + (cars - 1) * CAR_GAP, z0 = zz + (ramp ? RAMP_LEN : 0);
         if (trainsAt(zz - 4, z0 + len + 4) < 2) {
+          // Münzen, die jetzt im Wagen oder unter der Rampe stecken würden, entfernen
+          const from = moving ? zz - 45 : zz - 1;
+          for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; if (it.lane === l && it.z > from && it.z < z0 + len + 1.5 && it.y < CAR_H + 0.4) items.splice(i, 1); }
           if (ramp) obs.push({ k: 'rampe', lane: l, z: zz, len: RAMP_LEN });
           obs.push({ k: 'zug', lane: l, z: z0, len, cars, moving, col: Math.floor(rnd() * CARS.length) });
           busy[l] = z0 + len + D(7, 5, 4);
           if (ramp) for (let i = 0; i < Math.min(9, Math.floor((len + RAMP_LEN) / 4.4)); i++) { const zc = zz + 1.5 + i * 4.4; items.push({ k: 'coin', lane: l, z: zc, y: CAR_H * Math.min(1, (zc - zz) / RAMP_LEN) + 0.75 }); }
-          free = free.slice(1);
+          free = free.filter(x => x !== l);
         }
       }
       // kleine Hindernisse
@@ -5608,7 +5619,7 @@ const Games = (() => {
         const k = r < 0.36 ? 'zaun' : r < 0.68 ? 'ballen' : 'balken';
         obs.push({ k, lane: l, z: zz, len: SMALL[k].len, v: Math.floor(rnd() * 3) });
         busy[l] = zz + 4;
-        if (k !== 'balken' && rnd() < 0.25) coinLine(l, zz - 5.5, 5, true);
+        if (k !== 'balken' && rnd() < 0.25 && !obs.some(o => o.lane === l && o.k === 'zug' && o.z + o.len > zz - 7)) coinLine(l, zz - 5.5, 5, true);
       }
       // Münzen & Extras in einer freien Spur
       const rest = [-1, 0, 1].filter(l => !obs.some(o => o.lane === l && o.z + o.len > zz - 3 && o.z < zz + 16));
@@ -5942,7 +5953,7 @@ const Games = (() => {
       const lx = o.lane * LANE, C2 = CARS[o.col];
       for (let i = o.cars - 1; i >= 0; i--) {   // von hinten nach vorne
         const z0 = o.z + i * (CAR_LEN + CAR_GAP), z1 = z0 + CAR_LEN;
-        if (z1 < z - 0.8) continue;   // Wagen hinter dem Pferd nicht mehr zeichnen
+        if (z1 < NEAR()) continue;   // erst ausblenden, wenn der Wagen hinter der Kamera ist
         if (i > 0) box(lx - 0.18, lx + 0.18, 0.9, 1.25, z0 - CAR_GAP, z0, '#495057', '#343A40', '#495057');   // Kupplung
         const tractor = i === 0 && o.moving;
         drawCar(lx, z0, z1, tractor ? { f: '#2B8A3E', s: '#237032', roof: 'heu' } : C2, tractor);
@@ -6023,7 +6034,12 @@ const Games = (() => {
       const p = proj(it.lane * LANE, it.y, it.z); if (!p) return;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (it.k === 'coin') {
-        const r = p.s * 0.45, sq = Math.max(0.15, Math.abs(Math.cos(t * 4 + it.z)));
+        const r = p.s * 0.45, sq = 0.6 + 0.4 * Math.abs(Math.cos(t * 3 + it.z));
+        const base = it.y > CAR_H ? CAR_H : 0, sh = proj(it.lane * LANE, base, it.z);
+        if (sh) { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, r * 0.8, r * 0.25, 0, 0, 7); ctx.fill(); }
+        const gl = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, r * 1.6); gl.addColorStop(0, 'rgba(255,236,153,.55)'); gl.addColorStop(1, 'rgba(255,236,153,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#B35C00'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * sq + r * 0.1, r * 1.1, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#E67700'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * sq, r, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#FFD43B'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.8 * sq, r * 0.8, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#FFF3BF'; ctx.beginPath(); ctx.ellipse(p.x - r * 0.25 * sq, p.y - r * 0.3, r * 0.2 * sq, r * 0.25, 0, 0, 7); ctx.fill();
@@ -6080,7 +6096,7 @@ const Games = (() => {
         ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(sd * 0.05, headY - 0.1); ctx.quadraticCurveTo(sd * 0.21, headY - 0.2, sd * 0.15, headY - (crouch ? 0.28 : 0.36)); ctx.quadraticCurveTo(sd * 0.05, headY - 0.24, sd * 0.0, headY - 0.12); ctx.fill();
         ctx.fillStyle = '#E8A0A8'; ctx.beginPath(); ctx.moveTo(sd * 0.07, headY - 0.13); ctx.quadraticCurveTo(sd * 0.16, headY - 0.2, sd * 0.13, headY - (crouch ? 0.24 : 0.31)); ctx.quadraticCurveTo(sd * 0.07, headY - 0.22, sd * 0.04, headY - 0.14); ctx.fill();
       }
-      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, headY, 0.17, 0.15, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, headY, 0.19, 0.17, 0, 0, 7); ctx.fill();
       ctx.fillStyle = lt; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.ellipse(-0.06, headY - 0.05, 0.06, 0.04, -0.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
       // --- Mähne nach Frisur
       ctx.fillStyle = maneFill(); ctx.strokeStyle = maneFill();
@@ -6103,7 +6119,7 @@ const Games = (() => {
         leg(sx, hip + 0.05, sx * 1.05, hip + (y2 - hip) * 0.5, sx + Math.cos(run + ph) * 0.03, y2, 0.085, fcol, sockFront);
       }
       // --- Bauch (etwas breiter als die Hüften)
-      ctx.fillStyle = dk2; ctx.beginPath(); ctx.ellipse(0, hip - rh * 0.55, 0.36, rh * 0.5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = dk; ctx.beginPath(); ctx.ellipse(0, hip - rh * 0.62, 0.35, rh * 0.48, 0, 0, 7); ctx.fill();
       // --- Satteldecke aus dem Shop (falls angezogen)
       if (padItem) {
         const pc = padItem.color === '#FFFFFF' && padItem.id.includes('regenbogen') ? null : padItem.color;
@@ -6119,14 +6135,8 @@ const Games = (() => {
         const y2 = -lift * L * 0.45 - bob, x2 = sd * 0.15 + Math.cos(run + ph) * 0.03;
         leg(sd * 0.17, hip - 0.12, sd * 0.2, hip + (y2 - hip) * 0.45, x2, y2 - 0.02, 0.13, hcol, sockHind);
       }
-      // --- Hinterteil: rund wie ein Herz
-      ctx.fillStyle = body;
-      ctx.beginPath(); ctx.arc(-0.17, top + 0.21, 0.24, 0, 7); ctx.arc(0.17, top + 0.21, 0.24, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, hip - rh * 0.42, 0.39, rh * 0.52, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = lt; ctx.globalAlpha = 0.55;
-      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 0.17, top + 0.13, 0.09, 0.055, sd * 0.3, 0, 7); ctx.fill(); }
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = dk; ctx.lineWidth = 0.02; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, top + 0.08); ctx.quadraticCurveTo(-0.01, hip - rh * 0.3, 0, hip - 0.02); ctx.stroke();
+      // --- Körper von hinten: schlichte runde Form (nicht betont)
+      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, hip - rh * 0.5, 0.31, rh * 0.54, 0, 0, 7); ctx.fill();
       // --- Schweif (gefüllt, schwingt)
       const sway = Math.sin(t * 7) * 0.08 - (lane * LANE - px) * 0.12 + bumpDir * bumpT * 0.5;
       const tl = air ? 0.55 : 0.72, ty = top + 0.06;
@@ -6246,11 +6256,10 @@ const Games = (() => {
       const list = [];
       for (const o of obs) {
         if (o.z > z + FAR || o.hit) continue;
-        if (o.k !== 'zug' && o.k !== 'rampe' && o.z + o.len < z - 0.6) continue;   // schon hinter dem Pferd
         const key = o.k === 'zug' || o.k === 'rampe' ? Math.max(o.z, Math.min(o.z + o.len, z + 0.02)) : o.z;
         list.push({ z: key, f: o.k === 'zug' ? () => drawTrain(o) : o.k === 'rampe' ? () => drawRamp(o) : () => drawSmall(o) });
       }
-      for (const it of items) if (it.z < z + FAR && it.z > z - 0.8) list.push({ z: it.z, f: () => drawItem(it) });
+      for (const it of items) if (it.z < z + FAR) list.push({ z: it.z, f: () => drawItem(it) });
       list.push({ z: z - 0.01, f: () => { drawDust(); drawHorse(); } });
       list.sort((a, b) => b.z - a.z);
       for (const e of list) e.f();
