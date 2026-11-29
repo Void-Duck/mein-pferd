@@ -446,7 +446,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -454,6 +454,7 @@ const APP_VERSION = '1.13.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.14.0', items: ['🇫🇷 Neues Lernspiel: Französisch! Alle Vokabeln aus deiner Liste zum Ersten Weltkrieg und zur Französischen Revolution – plus ein paar Extra-Wörter', '🔊 Die französischen Wörter werden vorgelesen', '🔁 Wörter, die du falsch hattest, kommen öfter dran – und du kannst gezielt deine Fehler üben', '🔴 Auf Schwer fragt das Spiel auch die Zeitform der Verben ab'] },
   { v: '1.13.0', items: ['🪙 Barn Runner: Münzen auf Rampen und Kutschendächern sind jetzt gut zu sehen', '✨ Neue Münzen mit Rand, Hufeisen-Prägung und Glanz', '🐎 Dein Pferd galoppiert jetzt richtig – mit Schwebephase und angezogenen Hufen'] },
   { v: '1.12.0', items: ['🛤️ Barn Runner: Kutschen verschwinden nicht mehr unter deinen Hufen', '🚧 Keine Sackgassen mehr – es gibt immer einen Weg', '🪙 Münzen stecken nicht mehr in den Wagen und leuchten jetzt, damit du sie schneller siehst', '🐴 Dein Pferd sieht von hinten jetzt schlichter aus'] },
   { v: '1.11.0', items: ['🐴 Barn Runner: Dein Pferd ist neu gezeichnet – im gleichen Stil wie im Stall, mit deiner Frisur und deiner Satteldecke aus dem Shop', '📏 Das Pferd hat jetzt die richtige Größe neben den Kutschen', '🪙 Größere Münzen – dafür weniger, und schon 5 Stück geben 1 echte Münze', '⭐ Power-Ups kommen doppelt so oft', '🧺 Wäscheleinen sind niedriger: Vom Kutschendach aus springst du einfach drüber'] },
@@ -654,6 +655,7 @@ const SCENES = [
 ];
 
 const GAMES = [
+  { id: 'franz', energy: 3, name: 'Französisch', icon: '🇫🇷', desc: 'Vokabeln lernen: Erster Weltkrieg und Französische Revolution – mit Vorlesen!', color: '#1C7ED6', neu: '1.14.0' },
   { id: 'runner', energy: 20, name: 'Barn Runner', icon: '🐎', desc: 'Lauf über den Hof, weich Heuwagen aus, spring über Zäune und sammle Münzen!', color: '#F76707', neu: '1.9.0' },
   { id: 'kracher', energy: 3, name: 'Stall-Kracher', icon: '🍬', desc: 'Tausche Futter, bis 3 gleiche in einer Reihe sind – mit wenigen Zügen so viele Punkte wie möglich!', color: '#E64980', neu: '1.7.0' },
   { id: 'schach', energy: 3, name: 'Pferde-Schach', icon: '♞', desc: 'Echtes Schach gegen den Computer: Fohlen, Reitpferd oder Turnierpferd.', color: '#7950F2', neu: '1.7.0' },
@@ -1665,7 +1667,7 @@ const Music = (() => {
     western: { bpm: 118, steps: 16, mel: WEST, ch: WEST_CH, tr: 0, lead: 'twang', drums: 'western', bass: 'western' },
     lullaby: { bpm: 60, steps: 16, mel: LULL, ch: LULL_CH, tr: 0, lead: 'box', drums: 'none', bass: 'pad', snore: true },
   };
-  const GAME_SONG = { hill: 'gallop', springen: 'gallop', rennen: 'gallop', ausritt: 'gallop', ring: 'gallop', aepfel: 'bouncy', karotten: 'bouncy', fliegen: 'bouncy', misten: 'bouncy', dressur: 'waltz', lasso: 'western', werfen: 'western', memory: 'calm', quiz: 'calm', wasser: 'calm', flechten: 'calm', simon: null, kracher: 'bouncy', runner: 'gallop', schach: 'calm', hufe: 'western', sortieren: 'bouncy' };
+  const GAME_SONG = { hill: 'gallop', springen: 'gallop', rennen: 'gallop', ausritt: 'gallop', ring: 'gallop', aepfel: 'bouncy', karotten: 'bouncy', fliegen: 'bouncy', misten: 'bouncy', dressur: 'waltz', lasso: 'western', werfen: 'western', memory: 'calm', quiz: 'calm', wasser: 'calm', flechten: 'calm', simon: null, kracher: 'bouncy', franz: 'calm', runner: 'gallop', schach: 'calm', hufe: 'western', sortieren: 'bouncy' };
 
   let cur = null, bus = null, step = 0, nextT = 0, timer = 0, want = 'main';
   const ctx = () => Snd.ctx;
@@ -6320,6 +6322,225 @@ const Games = (() => {
   }
 
   Object.assign(Games.FNS, { runner: Runner });
+})();
+
+// ===== Französisch-Trainer (Update 1.14): Vokabeln mit Multiple Choice =====
+(() => {
+  const K = Games.kit;
+  const D = K.D;
+  const C = () => K.cur();
+
+  // t: Thema (krieg = Erster Weltkrieg, rev = Französische Revolution), k: verb = Verbliste (mit Zeitform), vok = Vokabelliste, extra = Zusatzwörter
+  // Die Wörter aus der Lernliste (verb/vok) kommen häufiger dran als die Zusatzwörter. ids nie ändern (Lernstand hängt daran).
+  const VOC = [
+    // --- La Première Guerre mondiale · Verbliste
+    ['k1', 'krieg', 'verb', 'ils s’attendaient', 'sie erwarteten / rechneten mit', 'Imparfait'],
+    ['k2', 'krieg', 'verb', 'remportée', 'gewonnen / errungen', 'Participe passé'],
+    ['k3', 'krieg', 'verb', 'il prévoyait', 'er sah vor / plante', 'Imparfait'],
+    ['k4', 'krieg', 'verb', 'elle porta', 'sie trug / richtete', 'Passé simple'],
+    ['k5', 'krieg', 'verb', 'ils furent envahis', 'sie wurden überfallen', 'Passé simple, Passiv'],
+    ['k6', 'krieg', 'verb', 'elle arrêta', 'sie stoppte / hielt auf', 'Passé simple'],
+    ['k7', 'krieg', 'verb', 'elle menaçait', 'sie bedrohte', 'Imparfait'],
+    ['k8', 'krieg', 'verb', 'poursuivant', 'fortsetzend / verfolgend', 'Participe présent'],
+    ['k9', 'krieg', 'verb', 'elles se lancèrent', 'sie stürzten sich', 'Passé simple'],
+    ['k10', 'krieg', 'verb', 'il fut stabilisé', 'er wurde stabilisiert', 'Passé simple, Passiv'],
+    ['k11', 'krieg', 'verb', 'on eut affaire à qc', 'man hatte es mit etwas zu tun', 'Passé simple'],
+    // --- La Première Guerre mondiale · Vokabelliste
+    ['k20', 'krieg', 'vok', 'les belligérants', 'die Kriegsparteien'],
+    ['k21', 'krieg', 'vok', 's’attendre à une guerre courte', 'mit einem kurzen Krieg rechnen'],
+    ['k22', 'krieg', 'vok', 'remporter la guerre par une offensive décisive', 'den Krieg durch eine entscheidende Offensive gewinnen'],
+    ['k23', 'krieg', 'vok', 'prévoir de faire qc', 'vorsehen, etwas zu tun'],
+    ['k24', 'krieg', 'vok', 'vaincre la France en six semaines', 'Frankreich innerhalb von sechs Wochen besiegen'],
+    ['k25', 'krieg', 'vok', 'se retourner contre la Russie', 'sich gegen Russland wenden'],
+    ['k26', 'krieg', 'vok', 'l’application du plan Schlieffen', 'die Umsetzung des Schlieffen-Plans'],
+    ['k27', 'krieg', 'vok', 'arrêter l’avancée allemande', 'den deutschen Vormarsch stoppen'],
+    ['k28', 'krieg', 'vok', 'poursuivre qc', 'etwas fortsetzen'],
+    ['k29', 'krieg', 'vok', 'se lancer dans la « course à la mer »', 'sich in den „Wettlauf zum Meer“ stürzen'],
+    ['k30', 'krieg', 'vok', 'avoir affaire à une guerre totale', 'mit einem totalen Krieg konfrontiert sein'],
+    // --- Zusatzwörter Erster Weltkrieg
+    ['k50', 'krieg', 'extra', 'la tranchée', 'der Schützengraben'],
+    ['k51', 'krieg', 'extra', 'le front', 'die Front'],
+    ['k52', 'krieg', 'extra', 'l’armistice (m.)', 'der Waffenstillstand'],
+    ['k53', 'krieg', 'extra', 'la bataille', 'die Schlacht'],
+    ['k54', 'krieg', 'extra', 'l’alliance (f.)', 'das Bündnis'],
+    ['k55', 'krieg', 'extra', 'déclarer la guerre', 'den Krieg erklären'],
+    ['k56', 'krieg', 'extra', 'la défaite', 'die Niederlage'],
+    ['k57', 'krieg', 'extra', 'la victoire', 'der Sieg'],
+    ['k58', 'krieg', 'extra', 'le soldat', 'der Soldat'],
+    // --- La Révolution française · Verbliste
+    ['r1', 'rev', 'verb', 'il avait accepté', 'er hatte akzeptiert / zugestimmt', 'Plus-que-parfait'],
+    ['r2', 'rev', 'verb', 'il préparait', 'er bereitete vor', 'Imparfait'],
+    ['r3', 'rev', 'verb', 'il espérait', 'er hoffte', 'Imparfait'],
+    ['r4', 'rev', 'verb', 'ils aideraient', 'sie würden helfen', 'Conditionnel présent'],
+    ['r5', 'rev', 'verb', 'déguisé', 'verkleidet', 'Participe passé'],
+    ['r6', 'rev', 'verb', 'il quitta', 'er verließ', 'Passé simple'],
+    ['r7', 'rev', 'verb', 'il prit', 'er nahm / ergriff', 'Passé simple'],
+    ['r8', 'rev', 'verb', 'il fut reconnu', 'er wurde erkannt', 'Passé simple, Passiv'],
+    ['r9', 'rev', 'verb', 'il fut arrêté', 'er wurde verhaftet', 'Passé simple, Passiv'],
+    ['r10', 'rev', 'verb', 'il avait', 'er hatte', 'Imparfait'],
+    ['r11', 'rev', 'verb', 'il fut condamné', 'er wurde verurteilt', 'Passé simple, Passiv'],
+    ['r12', 'rev', 'verb', 'il fut guillotiné', 'er wurde mit der Guillotine hingerichtet', 'Passé simple, Passiv'],
+    // --- La Révolution française · Vokabelliste
+    ['r20', 'rev', 'vok', 'la fuite', 'die Flucht'],
+    ['r21', 'rev', 'vok', 'la famille royale', 'die königliche Familie'],
+    ['r22', 'rev', 'vok', 'Varennes', 'Varennes (Ortsname)'],
+    ['r23', 'rev', 'vok', 'préparer son départ', 'seine Abreise vorbereiten'],
+    ['r24', 'rev', 'vok', 'l’étranger', 'das Ausland'],
+    ['r25', 'rev', 'vok', 'en apparence', 'scheinbar / dem Anschein nach'],
+    ['r26', 'rev', 'vok', 'un roi ami', 'ein befreundeter König'],
+    ['r27', 'rev', 'vok', 'rétablir', 'wiederherstellen'],
+    ['r28', 'rev', 'vok', 'la monarchie', 'die Monarchie'],
+    ['r29', 'rev', 'vok', 'la monarchie absolue', 'die absolute Monarchie'],
+    ['r30', 'rev', 'vok', 'déguisé, e', 'verkleidet (Adjektiv)'],
+    ['r31', 'rev', 'vok', 'un valet', 'ein Diener'],
+    ['r32', 'rev', 'vok', 'accuser qn de qc', 'jemanden einer Sache beschuldigen'],
+    ['r33', 'rev', 'vok', 'la conspiration', 'die Verschwörung'],
+    ['r34', 'rev', 'vok', 'la nation', 'die Nation'],
+    ['r35', 'rev', 'vok', 'condamner qn à mort', 'jemanden zum Tode verurteilen'],
+    // --- Zusatzwörter Französische Revolution
+    ['r50', 'rev', 'extra', 'le roi', 'der König'],
+    ['r51', 'rev', 'extra', 'la reine', 'die Königin'],
+    ['r52', 'rev', 'extra', 'le peuple', 'das Volk'],
+    ['r53', 'rev', 'extra', 'la prise de la Bastille', 'der Sturm auf die Bastille'],
+    ['r54', 'rev', 'extra', 'la république', 'die Republik'],
+    ['r55', 'rev', 'extra', 'les droits de l’homme', 'die Menschenrechte'],
+    ['r56', 'rev', 'extra', 'la liberté', 'die Freiheit'],
+    ['r57', 'rev', 'extra', 'l’égalité (f.)', 'die Gleichheit'],
+    ['r58', 'rev', 'extra', 'le tiers état', 'der Dritte Stand'],
+  ].map(([id, t, k, fr, de, gr]) => ({ id, t, k, fr, de, gr }));
+  const TENSES = ['Imparfait', 'Passé simple', 'Passé simple, Passiv', 'Plus-que-parfait', 'Participe passé', 'Participe présent', 'Conditionnel présent'];
+  const TOPICS = { krieg: '⚔️ Erster Weltkrieg', rev: '👑 Französische Revolution', alle: '🇫🇷 Alles', fehler: '🔁 Meine Fehler' };
+  window.FranzData = { VOC, TENSES };
+
+  Games.HINTS.franz = 'Lerne die Französisch-Vokabeln! Wähle ein Thema, dann gibt es 10 Fragen mit Antworten zum Antippen. 🔊 liest das französische Wort vor. Leicht: Französisch → Deutsch. Mittel: beide Richtungen. Schwer: dazu noch die Zeitform der Verben – und weniger Zeit. Wörter, die du falsch hattest, kommen öfter dran.';
+
+  // ---------- Vorlesen (französische Stimme, wenn vorhanden) ----------
+  function speak(txt) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt.replace(/\bqc\b/g, 'quelque chose').replace(/\bqn\b/g, 'quelqu’un').replace(/[«»]/g, ''));
+      u.lang = 'fr-FR'; u.rate = 0.9;
+      const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { }
+  }
+
+  // ---------- Lernstand ----------
+  const stat = id => { if (!S.fr) S.fr = {}; return S.fr[id] || (S.fr[id] = { ok: 0, bad: 0 }); };
+  // Gewicht: Lernlisten-Wörter häufiger, falsch beantwortete viel häufiger, gut gekonnte seltener
+  const weight = w => { const st = (S.fr && S.fr[w.id]) || { ok: 0, bad: 0 }; return (w.k === 'extra' ? 0.5 : 1.6) * (1 + st.bad * 1.5) / (1 + st.ok * 0.4); };
+  function pick(pool, n) {
+    const out = [], rest = pool.slice();
+    while (out.length < n && rest.length) {
+      const sum = rest.reduce((s, w) => s + weight(w), 0);
+      let r = Math.random() * sum, i = 0;
+      while (i < rest.length - 1 && (r -= weight(rest[i])) > 0) i++;
+      out.push(rest.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  const wrongIds = () => Object.keys(S.fr || {}).filter(id => S.fr[id].bad > S.fr[id].ok);
+
+  function Franz() {
+    const a = K.area(), lvl = K.diff();
+    a.style.background = 'linear-gradient(180deg,#E7F5FF,#FFF0F6)';
+    const NOPT = D(3, 4, 4), LIM = D(20, 15, 10);
+    let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [];
+    const wrap = inner => `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div>`;
+
+    // Themenwahl
+    function chooseTopic() {
+      const nf = wrongIds().length;
+      const learned = VOC.filter(w => S.fr && S.fr[w.id] && S.fr[w.id].ok >= 3 && S.fr[w.id].ok > S.fr[w.id].bad).length;
+      a.innerHTML = wrap(`<div style="text-align:center;font-size:44px">🇫🇷</div>
+        <div style="text-align:center;font-weight:900;font-size:22px;color:var(--ink)">Welches Thema?</div>
+        <div style="text-align:center;font-weight:700;color:var(--ink2);font-size:13px">Gelernt: ${learned} von ${VOC.length} Wörtern</div>
+        ${['krieg', 'rev', 'alle'].map(k => `<button class="btn" data-topic="${k}" style="font-size:17px;padding:14px;flex:none">${TOPICS[k]}</button>`).join('')}
+        ${nf ? `<button class="btn" data-topic="fehler" style="font-size:17px;padding:14px;background:#FFF3BF;flex:none">${TOPICS.fehler} (${nf})</button>` : ''}`);
+      K.hud('', '');
+    }
+    function build(topic) {
+      let pool = topic === 'fehler' ? VOC.filter(w => wrongIds().includes(w.id)) : topic === 'alle' ? VOC : VOC.filter(w => w.t === topic);
+      // bei „Meine Fehler“ mit anderen Wörtern auf 10 auffüllen
+      let words = pick(pool, 10);
+      if (words.length < 10) words = words.concat(pick(VOC.filter(w => !words.includes(w)), 10 - words.length));
+      qs = words.map(w => {
+        const modes = ['fr'];
+        if (lvl >= 1) modes.push('de');
+        if (lvl >= 2 && w.k === 'verb') modes.push('gr', 'gr');
+        return { w, mode: modes[Math.floor(Math.random() * modes.length)] };
+      });
+    }
+    function options(q) {
+      const w = q.w;
+      if (q.mode === 'gr') return shuffle([w.gr].concat(shuffle(TENSES.filter(x => x !== w.gr)).slice(0, NOPT - 1)));
+      const key = q.mode === 'fr' ? 'de' : 'fr';
+      // ähnliche Wörter als falsche Antworten: gleiche Liste/Thema bevorzugt
+      const same = VOC.filter(x => x !== w && x[key] !== w[key] && x.de !== w.de && (x.k === w.k || (x.k !== 'verb' && w.k !== 'verb')) && (lvl >= 2 ? x.t === w.t : true));
+      const others = shuffle(same).slice(0, NOPT - 1).map(x => x[key]);
+      return shuffle([w[key]].concat(others));
+    }
+    function show() {
+      const q = qs[i], w = q.w, opts = options(q), correct = q.mode === 'gr' ? w.gr : q.mode === 'fr' ? w.de : w.fr;
+      const prompt = q.mode === 'gr'
+        ? `<div style="font-size:14px;color:var(--ink2);font-weight:800">Welche Zeitform ist das?</div><div style="margin-top:6px">${w.fr}</div><div style="font-size:14px;color:var(--ink2);margin-top:4px">(${w.de})</div>`
+        : q.mode === 'fr'
+          ? `<div style="font-size:14px;color:var(--ink2);font-weight:800">Was heißt das auf Deutsch?</div><div style="margin-top:6px">${w.fr}</div>`
+          : `<div style="font-size:14px;color:var(--ink2);font-weight:800">Wie heißt das auf Französisch?</div><div style="margin-top:6px">${w.de}</div>`;
+      const canSpeak = q.mode !== 'de';
+      a.innerHTML = wrap(`<div style="height:10px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden"><div id="qbar" style="height:100%;width:100%;background:linear-gradient(90deg,#FF6B6B,#FFD43B,#6BCB77);transform-origin:left"></div></div>
+        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${w.t === 'krieg' ? '⚔️' : '👑'}</div>
+        <div style="position:relative;background:#fff;border-radius:24px;padding:18px 16px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08)">${prompt}
+          ${canSpeak ? `<button data-say="1" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:#E7F5FF;font-size:20px">🔊</button>` : ''}</div>
+        ${opts.map((o, k) => `<button class="btn" data-ok="${o === correct ? 1 : 0}" data-txt="${encodeURIComponent(o)}" style="font-size:16px;text-align:left;padding:13px 14px;line-height:1.25;flex:none"><b style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#A5D8FF;margin-right:8px;vertical-align:middle">${'ABCD'[k]}</b>${o}</button>`).join('')}`);
+      K.hud('✅ ' + right, (i + 1) + '/10');
+      lock = false;
+      const bar = $('#qbar', a), t0 = performance.now(); let pz = 0, pAt = 0;
+      clearInterval(tq);
+      tq = setInterval(() => {
+        if (lock || !C()) return;
+        if (C().paused) { if (!pAt) pAt = performance.now(); return; }
+        if (pAt) { pz += performance.now() - pAt; pAt = 0; }
+        const k = 1 - (performance.now() - t0 - pz) / 1000 / LIM;
+        bar.style.transform = `scaleX(${Math.max(0, k)})`;
+        if (k <= 0) answer(null);
+      }, 100);
+    }
+    function answer(b) {
+      lock = true; clearInterval(tq);
+      const q = qs[i], ok = !!b && b.dataset.ok === '1', st = stat(q.w.id);
+      if (ok) { right++; st.ok++; Snd.play('coin'); b.style.background = '#B7F0C8'; }
+      else {
+        st.bad++; missed.push(q);
+        Snd.play('nope'); if (b) b.style.background = '#FFC2C8';
+        $$('[data-ok="1"]', a).forEach(x => x.style.background = '#B7F0C8');
+        K.hud(b ? '✅ ' + right : '⏰ Zu langsam!', (i + 1) + '/10');
+      }
+      save();
+      // nach der Antwort das Wort einmal vorlesen (zum Einprägen)
+      if (q.mode !== 'gr') speak(q.w.fr);
+      setTimeout(() => {
+        i++;
+        if (i < 10) { show(); return; }
+        const list = missed.slice(0, 6).map(m => `<span style="display:block;font-size:13px;text-align:left">• <b>${m.w.fr}</b> = ${m.w.de}${m.mode === 'gr' ? ` <i>(${m.w.gr})</i>` : ''}</span>`).join('');
+        K.finish('franz', right, right * 2, `${right} von 10 richtig${missed.length ? '<br><span style="font-size:13px;font-weight:800">Nochmal anschauen:</span>' + list : ' – perfekt! 🎉'}`);
+      }, ok ? 900 : 2200);
+    }
+    a.onclick = e => {
+      const say = e.target.closest('[data-say]');
+      if (say) { speak(qs[i].w.fr); return; }
+      const tp = e.target.closest('[data-topic]');
+      if (tp) { build(tp.dataset.topic); i = 0; right = 0; missed = []; Snd.play('click'); show(); return; }
+      const b = e.target.closest('[data-ok]'); if (!b || lock) return;
+      answer(b);
+    };
+    chooseTopic();
+    return { stop() { a.onclick = null; clearInterval(tq); try { speechSynthesis.cancel(); } catch (e) { } } };
+  }
+
+  Object.assign(Games.FNS, { franz: Franz });
 })();
 
 </script>
