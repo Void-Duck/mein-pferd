@@ -341,6 +341,13 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .garage .pips i.on { background: linear-gradient(90deg,#40C057,#82C91E); }
 .garage .wp { flex: none; font-size: 12px; font-weight: 900; text-align: center; display: inline-flex; align-items: center; gap: 3px; line-height: 1.2; }
 
+/* Level (1.17) */
+.namepill { cursor: pointer; position: relative; padding-bottom: 9px; }
+.namepill .lvlb { display: inline-block; background: linear-gradient(180deg, #FFE066, #FCC419); color: #7A4B00; border-radius: 10px; padding: 1px 7px; font-size: 13px; font-weight: 900; margin-right: 6px; vertical-align: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.namepill .xpbar { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.08); overflow: hidden; }
+.namepill .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD43B, #FF922B); border-radius: 2px; }
+.item .pr.lock { color: #868E96; font-size: 11px; }
+
 </style>
 </head>
 <body>
@@ -446,7 +453,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.17.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -454,6 +461,7 @@ const APP_VERSION = '1.16.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.17.0', items: ['⭐ Neu: Dein Pferd hat jetzt ein Level (1 bis 15)! Für Minispiele und Pflege gibt es Erfahrungspunkte', '🍬 Bei jedem Level-Aufstieg gibt es ein besonderes Sammel-Bonbon für dein Bonbon-Glas', '⚡ Mit jedem Level mehr Energie und die Balken sinken langsamer', '🔒 Manche Sachen im Shop gibt es erst ab einem bestimmten Level – was du schon hast, bleibt dir', '🇫🇷 Französisch: 160 neue Wörter auf Uni-Niveau (Geschichte, wissenschaftliches Arbeiten, Gesellschaft, Verbindungswörter, Fachverben)'] },
   { v: '1.16.0', items: ['🇫🇷 Französisch: Oben steht jetzt immer das französische Wort – du suchst die deutsche Bedeutung', '⏱️ Viel mehr Zeit: 2 Minuten zum Schreiben, 25 Sekunden zum Antippen'] },
   { v: '1.15.0', items: ['✍️ Französisch: Jetzt auch selbst schreiben! Leicht = antippen, Mittel = halb antippen, halb schreiben, Schwer = alles selbst schreiben (Französisch → Deutsch)', '😊 Kleine Tippfehler, Groß/klein und der Artikel zählen nicht als Fehler'] },
   { v: '1.14.0', items: ['🇫🇷 Neues Lernspiel: Französisch! Alle Vokabeln aus deiner Liste zum Ersten Weltkrieg und zur Französischen Revolution – plus ein paar Extra-Wörter', '🔊 Die französischen Wörter werden vorgelesen', '🔁 Wörter, die du falsch hattest, kommen öfter dran – und du kannst gezielt deine Fehler üben', '🔴 Auf Schwer fragt das Spiel auch die Zeitform der Verben ab'] },
@@ -683,6 +691,26 @@ const GAMES = [
 ];
 
 // Wie schnell die Balken sinken (Punkte pro Stunde) und wie tief höchstens (sanft)
+// ---------- Level-System (seit 1.17) ----------
+const LEVEL_MAX = 15;
+// EP von Level L nach L+1: bis Level 5 schnell, danach jedes Level ~30 % länger
+const LEVEL_NEED = [0, 60, 100, 150, 200, 400, 520, 680, 880, 1140, 1490, 1930, 2510, 3260, 4240];
+const LEVEL_TITLES = ['', 'Fohlen', 'Neugieriges Fohlen', 'Jährling', 'Wilder Jährling', 'Jungpferd', 'Reitpony', 'Treues Reitpony', 'Geländepony',
+  'Springpony', 'Dressurpony', 'Turnierpony', 'Siegerpony', 'Meisterpony', 'Star der Koppel', 'Champion 🏆'];
+// Besondere Bonbons zum Sammeln (eins pro Level-Aufstieg, werden nicht aufgebraucht)
+const BONBONS = [
+  { lvl: 2, name: 'Erdbeer-Bonbon', c1: '#FF6B81', c2: '#FFC2CC' }, { lvl: 3, name: 'Zitronen-Bonbon', c1: '#FCC419', c2: '#FFF3BF' },
+  { lvl: 4, name: 'Apfel-Bonbon', c1: '#51CF66', c2: '#D3F9D8' }, { lvl: 5, name: 'Blaubeer-Bonbon', c1: '#4C6EF5', c2: '#DBE4FF' },
+  { lvl: 6, name: 'Orangen-Bonbon', c1: '#FD7E14', c2: '#FFE8CC' }, { lvl: 7, name: 'Kirsch-Bonbon', c1: '#C92A2A', c2: '#FFC9C9' },
+  { lvl: 8, name: 'Minz-Bonbon', c1: '#20C997', c2: '#C3FAE8' }, { lvl: 9, name: 'Trauben-Bonbon', c1: '#9C36B5', c2: '#F3D9FA' },
+  { lvl: 10, name: 'Karamell-Bonbon', c1: '#B5651D', c2: '#F8E1C4' }, { lvl: 11, name: 'Himbeer-Bonbon', c1: '#E64980', c2: '#FFDEEB' },
+  { lvl: 12, name: 'Pfirsich-Bonbon', c1: '#FF8787', c2: '#FFE3D3' }, { lvl: 13, name: 'Kokos-Bonbon', c1: '#ADB5BD', c2: '#FFFFFF' },
+  { lvl: 14, name: 'Regenbogen-Bonbon', c1: 'rainbow', c2: '#FFFFFF' }, { lvl: 15, name: 'Goldenes Champion-Bonbon', c1: '#F59F00', c2: '#FFE066' },
+];
+// Level-Sperre im Shop nach Preis (schon Gekauftes bleibt immer nutzbar)
+const levelForPrice = p => !p ? 1 : p <= 1000 ? 1 : p <= 2000 ? 2 : p <= 3000 ? 3 : p <= 4000 ? 5 : p <= 5000 ? 6 : p <= 6000 ? 8 : p <= 8000 ? 10 : 12;
+const XP_CARE_PER_DAY = 60;
+
 const DECAY = { hunger: 6, fun: 8, clean: 5 };   // Punkte pro Stunde (im Schlaf halb so viel)
 const GAME_FUN = 6;                                // Spaß pro Minispiel
 const BORED_AFTER = 300000, BORED_EVERY = 120000, BORED_DROP = 3;  // Langeweile: nach 5 Min, dann alle 2 Min −3 Spaß
@@ -1922,9 +1950,9 @@ function applyDecay() {
     const asleep = bed ? mid.getTime() >= (S.awakeUntil || 0) : !!S.napping;
     for (const k of ['hunger', 'fun', 'clean']) {
       const v = S.stats[k];
-      if (v > FLOOR) S.stats[k] = Math.max(FLOOR, v - DECAY[k] * hrs * (asleep ? 0.5 : 1));
+      if (v > FLOOR) S.stats[k] = Math.max(FLOOR, v - DECAY[k] * hrs * (asleep ? 0.5 : 1) * decayMul());
     }
-    S.stats.energy = Math.min(100, (S.stats.energy || 0) + (asleep ? ENERGY_SLEEP : ENERGY_AWAKE) * hrs);
+    S.stats.energy = Math.min(energyMax(), (S.stats.energy || 0) + (asleep ? ENERGY_SLEEP : ENERGY_AWAKE) * hrs);
     if (bed && S.napping) { S.napping = false; if (S.napReturn) { S.scene = S.napReturn; S.napReturn = null; } }
     t += step;
   }
@@ -1992,7 +2020,7 @@ function sleepTick() {
   if (!S.horse || $('#main').classList.contains('hidden')) return;
   if (!isBedtime()) visitStall = false;
   if (isBedtime() && S.napping) { S.napping = false; if (S.napReturn) { S.scene = S.napReturn; S.napReturn = null; } save(); }
-  if (S.napping && S.stats.energy >= 100 && views.center) { wakeHorse(views.center, () => say('Ausgeschlafen! ☀️')); return; }
+  if (S.napping && S.stats.energy >= energyMax() && views.center) { wakeHorse(views.center, () => say('Ausgeschlafen! ☀️')); return; }
   const k = [isBedtime(), sleepState(), displayScene()].join('|');
   if (k === lastSleepKey) return;
   const old = lastSleepKey.split('|');
@@ -2133,7 +2161,7 @@ function spend(n) {
   return true;
 }
 function change(d) {
-  for (const k in d) S.stats[k] = clamp(S.stats[k] + d[k], 0, 100);
+  for (const k in d) S.stats[k] = clamp(S.stats[k] + d[k], 0, k === 'energy' ? energyMax() : 100);
   save(); renderBars(); refreshHorses();
 }
 
@@ -2225,6 +2253,78 @@ function placeHorse(box, area, opts = {}) {
   box.style.bottom = 'auto';
 }
 
+// ---------- Level-System ----------
+function levelInfo(xp) {
+  let l = 1, rest = Math.max(0, xp == null ? (S.xp || 0) : xp);
+  while (l < LEVEL_MAX && rest >= LEVEL_NEED[l]) { rest -= LEVEL_NEED[l]; l++; }
+  return { level: l, into: rest, need: l < LEVEL_MAX ? LEVEL_NEED[l] : 0 };
+}
+const curLevel = () => levelInfo().level;
+const energyMax = () => 100 + 5 * (curLevel() - 1);          // +5 Energie je Level
+const decayMul = () => 1 - 0.02 * (curLevel() - 1);          // Balken sinken je Level 2 % langsamer
+const lockedLevel = price => { const l = levelForPrice(price); return curLevel() < l ? l : 0; };
+const priceOrLock = price => { const l = lockedLevel(price); return l ? `🔒 ab Level ${l}` : fmt(price) + ' 🪙'; };
+function lockMsg(l) { Snd.play('nope'); toast(`🔒 Das gibt es erst ab Level ${l} – spiel und pflege dein Pferd! ⭐`, 2600); }
+function bonbonSVG(b, size = 44, have = true) {
+  const id = 'bb' + b.lvl + Math.random().toString(36).slice(2, 6);
+  const fill = b.c1 === 'rainbow' ? `url(#${id})` : b.c1;
+  const grad = b.c1 === 'rainbow' ? `<defs><linearGradient id="${id}" x1="0" x2="1">${RAINBOW.map((c, i) => `<stop offset="${i / (RAINBOW.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>` : '';
+  return `<svg viewBox="0 0 60 40" width="${size}" height="${size * 0.67}" style="${have ? '' : 'filter:grayscale(1);opacity:.3'}">${grad}
+    <path d="M14 20 L2 8 Q0 20 2 32 Z" fill="${b.c2}" stroke="${fill}" stroke-width="2"/><path d="M46 20 L58 8 Q60 20 58 32 Z" fill="${b.c2}" stroke="${fill}" stroke-width="2"/>
+    <circle cx="30" cy="20" r="15" fill="${fill}"/><path d="M19 14 Q30 8 41 14" stroke="${b.c2}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <circle cx="24" cy="14" r="3.5" fill="#fff" opacity=".7"/></svg>`;
+}
+// EP vergeben; Pflege-EP sind pro Tag begrenzt
+function addXP(n, care) {
+  if (!S.horse || !(n > 0)) return 0;
+  if (care) {
+    const d = new Date().toDateString();
+    if (!S.xpCare || S.xpCare.day !== d) S.xpCare = { day: d, n: 0 };
+    n = Math.min(n, XP_CARE_PER_DAY - S.xpCare.n);
+    if (n <= 0) return 0;
+    S.xpCare.n += n;
+  }
+  const before = curLevel();
+  S.xp = (S.xp || 0) + n;
+  const after = curLevel();
+  if (after > before) {
+    if (!S.bonbons) S.bonbons = [];
+    for (let l = before + 1; l <= after; l++) if (!S.bonbons.includes(l)) S.bonbons.push(l);
+    S.lvlPending = after;
+  }
+  save(); renderTop();
+  return n;
+}
+// Level-Aufstieg feiern, sobald kein Spiel und kein Dialog offen ist
+async function levelUpTick() {
+  if (!S.lvlPending || !$('#game').classList.contains('hidden') || !$('#modal').classList.contains('hidden') || $('#main').classList.contains('hidden')) return;
+  const L = S.lvlPending; S.lvlPending = 0; save();
+  const prev = L - 1, newB = BONBONS.filter(b => b.lvl > (S.lvlCelebrated || 1) && b.lvl <= L);
+  S.lvlCelebrated = L; save();
+  const unlocked = [...ITEMS, ...SCENES, ...TOOL_UPGRADES].filter(x => x.price && levelForPrice(x.price) > prev && levelForPrice(x.price) <= L).length;
+  Snd.play('win'); setTimeout(() => Snd.play('sparkle'), 400);
+  if (views.center) { views.center.anim('hop', 900); }
+  for (let i = 0; i < 24; i++) setTimeout(() => { const r = appRect(); fx('plus', Math.random() * r.width, r.height * (0.2 + Math.random() * 0.4), ['⭐', '🎉', '✨', '🍬'][i % 4]); }, i * 60);
+  await modal(`<div class="emoji">⭐</div><h2>Level ${L}!</h2><p style="font-weight:900;color:var(--pink-d)">${esc(S.horse.name)} ist jetzt: ${LEVEL_TITLES[L]}</p>
+    <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">${newB.map(b => `<div style="text-align:center">${bonbonSVG(b, 62)}<div style="font-size:12px;font-weight:800">${b.name}</div></div>`).join('')}</div>
+    <p style="font-size:13px">🍬 ${newB.length > 1 ? 'Neue Bonbons' : 'Neues Bonbon'} für dein Bonbon-Glas!</p>
+    <p style="font-size:13px">⚡ Energie bis ${energyMax()} · 📉 Balken sinken ${Math.round((1 - decayMul()) * 100)} % langsamer${unlocked ? `<br>🔓 ${unlocked} neue Sachen im Shop freigeschaltet` : ''}</p>`, [{ label: 'Juhu! 🎉', pri: true }]);
+  renderBars();
+}
+function openLevel() {
+  const li = levelInfo(), have = S.bonbons || [];
+  const nextUnlock = li.level < LEVEL_MAX ? [...ITEMS, ...SCENES, ...TOOL_UPGRADES].filter(x => x.price && levelForPrice(x.price) === li.level + 1).length : 0;
+  modal(`<div class="emoji">⭐</div><h2>Level ${li.level} · ${LEVEL_TITLES[li.level]}</h2>
+    ${li.level < LEVEL_MAX ? `<div style="height:14px;border-radius:7px;background:rgba(0,0,0,.08);overflow:hidden;margin:6px 0"><div style="height:100%;width:${Math.round(li.into / li.need * 100)}%;background:linear-gradient(90deg,#FFD43B,#FF922B)"></div></div>
+    <p style="font-size:13px">${fmt(li.into)} / ${fmt(li.need)} EP bis Level ${li.level + 1}${nextUnlock ? ` · dann ${nextUnlock} neue Sachen im Shop` : ''}</p>` : '<p style="font-weight:900">🏆 Höchstes Level erreicht – dein Pferd ist ein Champion!</p>'}
+    <p style="font-size:13px">⚡ Energie bis ${energyMax()} · 📉 Balken sinken ${Math.round((1 - decayMul()) * 100)} % langsamer</p>
+    <p style="font-size:12px;color:var(--ink2)">EP gibt es für Minispiele (schwerer = mehr) und fürs Pflegen, Füttern und Streicheln (Pflege bis ${XP_CARE_PER_DAY} EP am Tag).</p>
+    <div style="font-weight:900;margin-top:8px">🫙 Bonbon-Glas (${have.length}/${BONBONS.length})</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:linear-gradient(180deg,rgba(231,245,255,.6),rgba(208,235,255,.9));border:3px solid #A5D8FF;border-radius:18px 18px 26px 26px;padding:8px;margin-top:4px">
+      ${BONBONS.map(b => `<div title="${b.name}" style="display:grid;place-items:center">${bonbonSVG(b, 44, have.includes(b.lvl))}</div>`).join('')}</div>
+    <p style="font-size:11px;color:var(--ink2)">Die Bonbons sind zum Sammeln – sie werden nicht aufgegessen.</p>`, [{ label: 'Schließen', pri: true }]);
+}
+
 // ---------- Hauptbildschirm ----------
 let panel = 1, tool = 'hand';
 
@@ -2234,17 +2334,19 @@ function renderScene() {
 }
 function renderTop() {
   const B = byId(BREEDS, S.horse ? S.horse.breed : 'pony');
-  $('#hname').innerHTML = S.horse ? `${esc(S.horse.name)}<small>${B.name}</small>` : '';
+  const li = levelInfo();
+  $('#hname').innerHTML = S.horse ? `<span class="lvlb">⭐${li.level}</span>${esc(S.horse.name)}<small>${B.name}</small><span class="xpbar"><i style="width:${li.level >= LEVEL_MAX ? 100 : Math.round(li.into / li.need * 100)}%"></i></span>` : '';
   $('#coinVal').textContent = fmt(S.coins);
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function barColor(v) { return v < 25 ? '#FF5A6E' : v < 50 ? '#FFB03B' : v < 75 ? '#9ED84C' : '#3CCB7A'; }
 function renderBars() {
   [['hunger', 'bHunger'], ['fun', 'bFun'], ['clean', 'bClean'], ['energy', 'bEnergy']].forEach(([k, id]) => {
-    const v = Math.round(S.stats[k]), el = $('#' + id);
+    const raw = Math.round(S.stats[k]), el = $('#' + id);
+    const v = k === 'energy' ? Math.round(raw / energyMax() * 100) : raw;
     el.querySelector('.fill').style.width = v + '%';
     el.querySelector('.fill').style.backgroundColor = barColor(v);
-    el.querySelector('.val').textContent = v + '%';
+    el.querySelector('.val').textContent = k === 'energy' && energyMax() > 100 ? raw + '' : v + '%';
     el.classList.toggle('low', v < 25);
   });
   // Fliegen bei schmutzigem Pferd
@@ -2426,9 +2528,13 @@ function setupCare() {
   box.addEventListener('pointercancel', () => down = false);
 }
 let cleanMsgT = 0;
+let cleanAcc = 0;
 function gainClean(c, f) {
   const before = S.stats.clean;
   S.stats.clean = clamp(S.stats.clean + c, 0, 100);
+  // EP fürs Putzen: 1 EP je 10 Punkte Sauberkeit
+  cleanAcc += Math.max(0, S.stats.clean - before);
+  while (cleanAcc >= 10) { cleanAcc -= 10; addXP(1, true); }
   if (f && S.stats.fun < 90) S.stats.fun = clamp(S.stats.fun + f, 0, 100);
   if (before < 100 && S.stats.clean >= 100) { say('Blitzeblank! ✨ Danke!'); Snd.play('sparkle'); views.center.anim('hop', 800); }
   else if (S.stats.clean >= 100 && Date.now() - cleanMsgT > 4000) { cleanMsgT = Date.now(); say('Ich bin schon ganz sauber! 😊', 1800); }
@@ -2443,6 +2549,7 @@ function pet(x, y) {
   const pw = toolPower('hand');
   if (petLog.length > 10 + Math.round(pw * 3)) { say('Genug geknuddelt! 😄', 1600); Snd.play('breath'); return; }
   change({ fun: Math.max(1, Math.round(1.5 * pw)) });
+  if (petLog.length % 3 === 0) addXP(1, true);
   // sanft: Fell-Rascheln und ab und zu ein tiefes, zufriedenes Brummeln (kein Wiehern)
   Snd.play('fur');
   const r = Math.random();
@@ -2512,6 +2619,7 @@ function feed(id, btn) {
     const fs = foodSound(f.id); Snd.play(fs); if (fs !== 'slurp') setTimeout(() => Snd.play(fs), 800);
     plusText(m.x, m.y - 50, `🍎+${f.hunger}${f.fun ? '  😄+' + f.fun : ''}${f.energy ? '  ⚡+' + f.energy : ''}`);
     change({ hunger: f.hunger, fun: f.fun, energy: f.energy || 0 });
+    addXP(2, true);
     sayFood(f.text);
   }, 520);
   setTimeout(() => {
@@ -2581,7 +2689,7 @@ function renderShop() {
       h += `<div class="sectionlbl">${sl.name}</div><div class="itemgrid">`;
       ITEMS.filter(i => i.slot === sl.id).forEach(it => {
         const own = it.price === 0 || owns(it.id), on = eq[sl.id] === it.id;
-        h += `<button class="item ${on ? 'on' : ''}" data-item="${it.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${itemPreview(it)}</div><div class="nm">${it.name}</div><div class="pr ${own ? 'own' : ''}">${on ? 'Angelegt' : own ? 'Anlegen' : fmt(it.price) + ' 🪙'}</div></button>`;
+        h += `<button class="item ${on ? 'on' : ''}" data-item="${it.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${itemPreview(it)}</div><div class="nm">${it.name}</div><div class="pr ${own ? 'own' : lockedLevel(it.price) ? 'lock' : ''}">${on ? 'Angelegt' : own ? 'Anlegen' : priceOrLock(it.price)}</div></button>`;
       });
       h += `</div>`;
     });
@@ -2590,14 +2698,14 @@ function renderShop() {
     MANE_COLORS.forEach(m => {
       const own = m.price === 0 || owns('mane:' + m.id), on = (S.horse.mane || 'natur') === m.id;
       const col = m.color === 'rainbow' ? `conic-gradient(${RAINBOW.join(',')},${RAINBOW[0]})` : (m.color || byId(COATS, S.horse.coat).mane);
-      h += `<button class="item ${on ? 'on' : ''}" data-mane="${m.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv"><div class="swatch" style="background:${col}"></div></div><div class="nm">${m.name}</div><div class="pr ${own ? 'own' : ''}">${on ? 'Aktiv' : own ? 'Wählen' : fmt(m.price) + ' 🪙'}</div></button>`;
+      h += `<button class="item ${on ? 'on' : ''}" data-mane="${m.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv"><div class="swatch" style="background:${col}"></div></div><div class="nm">${m.name}</div><div class="pr ${own ? 'own' : lockedLevel(m.price) ? 'lock' : ''}">${on ? 'Aktiv' : own ? 'Wählen' : priceOrLock(m.price)}</div></button>`;
     });
     h += `</div><div class="sectionlbl">Frisur</div><div class="itemgrid">`;
     MANE_STYLES.forEach(m => {
       const own = m.price === 0 || owns('style:' + m.id), on = (S.horse.maneStyle || 'offen') === m.id;
       const prev = horseSVG(Object.assign({}, S.horse, { maneStyle: m.id, equip: {} }), { anim: false });
       const g = horseSVG.geo, x = 170 + (g.hx - g.R * 2.6 - 170) * g.scale, y = 285 + (g.hy - g.R * 1.4 - 285) * g.scale;
-      h += `<button class="item ${on ? 'on' : ''}" data-style="${m.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${prev.replace('viewBox="0 -60 340 360"', `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${(g.R * 4.2 * g.scale).toFixed(1)} ${(g.R * 4.2 * g.scale).toFixed(1)}"`)}</div><div class="nm">${m.name}</div><div class="pr ${own ? 'own' : ''}">${on ? 'Aktiv' : own ? 'Wählen' : fmt(m.price) + ' 🪙'}</div></button>`;
+      h += `<button class="item ${on ? 'on' : ''}" data-style="${m.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${prev.replace('viewBox="0 -60 340 360"', `viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${(g.R * 4.2 * g.scale).toFixed(1)} ${(g.R * 4.2 * g.scale).toFixed(1)}"`)}</div><div class="nm">${m.name}</div><div class="pr ${own ? 'own' : lockedLevel(m.price) ? 'lock' : ''}">${on ? 'Aktiv' : own ? 'Wählen' : priceOrLock(m.price)}</div></button>`;
     });
     h += `</div>`;
   } else if (shopTab === 'pflege') {
@@ -2605,7 +2713,7 @@ function renderShop() {
       h += `<div class="sectionlbl">${lbl}</div><div class="itemgrid">`;
       TOOL_UPGRADES.filter(u => u.tool === t).forEach(u => {
         const own = u.price === 0 || owns(u.id), on = toolSel(t).id === u.id;
-        h += `<button class="item ${on ? 'on' : ''}" data-up="${u.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${toolIcon(u, 48)}</div><div class="nm">${u.name}</div><div class="gd" style="font-size:10.5px;color:var(--ink2);font-weight:600;line-height:1.2">${u.desc}${u.power > 1 ? ` · ×${u.power}` : ''}</div><div class="pr ${own ? 'own' : ''}">${on ? 'In Benutzung' : own ? 'Benutzen' : fmt(u.price) + ' 🪙'}</div></button>`;
+        h += `<button class="item ${on ? 'on' : ''}" data-up="${u.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv">${toolIcon(u, 48)}</div><div class="nm">${u.name}</div><div class="gd" style="font-size:10.5px;color:var(--ink2);font-weight:600;line-height:1.2">${u.desc}${u.power > 1 ? ` · ×${u.power}` : ''}</div><div class="pr ${own ? 'own' : lockedLevel(u.price) ? 'lock' : ''}">${on ? 'In Benutzung' : own ? 'Benutzen' : priceOrLock(u.price)}</div></button>`;
       });
       h += `</div>`;
     });
@@ -2613,7 +2721,7 @@ function renderShop() {
     h += `<div class="itemgrid">`;
     SCENES.forEach(sc => {
       const own = sc.price === 0 || owns('scene:' + sc.id), on = S.scene === sc.id;
-      h += `<button class="item ${on ? 'on' : ''}" data-scene="${sc.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv" style="height:70px">${sceneSVG(sc.id).replace('xMidYMax slice', 'xMidYMid slice').replace('viewBox="0 0 400 600"', 'viewBox="0 150 400 400"')}</div><div class="nm">${sc.name}</div><div class="pr ${own ? 'own' : ''}">${on ? 'Hier bist du' : own ? 'Hingehen' : fmt(sc.price) + ' 🪙'}</div></button>`;
+      h += `<button class="item ${on ? 'on' : ''}" data-scene="${sc.id}">${on ? '<span class="check">✅</span>' : ''}<div class="pv" style="height:70px">${sceneSVG(sc.id).replace('xMidYMax slice', 'xMidYMid slice').replace('viewBox="0 0 400 600"', 'viewBox="0 150 400 400"')}</div><div class="nm">${sc.name}</div><div class="pr ${own ? 'own' : lockedLevel(sc.price) ? 'lock' : ''}">${on ? 'Hier bist du' : own ? 'Hingehen' : priceOrLock(sc.price)}</div></button>`;
     });
     h += `</div>`;
   } else if (shopTab === 'aussehen') {
@@ -2640,27 +2748,27 @@ async function shopClick(e) {
     const it = ITEMS.find(i => i.id === b.dataset.item);
     if (eq[it.slot] === it.id) { delete eq[it.slot]; Snd.play('click'); }
     else {
-      if (it.price && !owns(it.id)) { if (!(await buy(it.name, it.price))) return; S.owned.push(it.id); }
+      if (it.price && !owns(it.id)) { if (lockedLevel(it.price)) return lockMsg(lockedLevel(it.price)); if (!(await buy(it.name, it.price))) return; S.owned.push(it.id); }
       eq[it.slot] = it.id; Snd.play('sparkle'); views.center.anim('hop', 700);
       setTimeout(() => say(['Wie sehe ich aus? 😍', 'Das gefällt mir!', 'Schick, oder?'][Math.floor(Math.random() * 3)]), 300);
     }
   } else if (b.dataset.mane) {
     const m = MANE_COLORS.find(x => x.id === b.dataset.mane);
-    if (m.price && !owns('mane:' + m.id)) { if (!(await buy('Mähne ' + m.name, m.price))) return; S.owned.push('mane:' + m.id); }
+    if (m.price && !owns('mane:' + m.id)) { if (lockedLevel(m.price)) return lockMsg(lockedLevel(m.price)); if (!(await buy('Mähne ' + m.name, m.price))) return; S.owned.push('mane:' + m.id); }
     S.horse.mane = m.id; Snd.play('sparkle');
   } else if (b.dataset.style) {
     const m = MANE_STYLES.find(x => x.id === b.dataset.style);
-    if (m.price && !owns('style:' + m.id)) { if (!(await buy('Frisur ' + m.name, m.price))) return; S.owned.push('style:' + m.id); }
+    if (m.price && !owns('style:' + m.id)) { if (lockedLevel(m.price)) return lockMsg(lockedLevel(m.price)); if (!(await buy('Frisur ' + m.name, m.price))) return; S.owned.push('style:' + m.id); }
     S.horse.maneStyle = m.id; Snd.play('sparkle');
   } else if (b.dataset.up) {
     const u = TOOL_UPGRADES.find(x => x.id === b.dataset.up);
-    if (u.price && !owns(u.id)) { if (!(await buy(u.name, u.price))) return; S.owned.push(u.id); }
+    if (u.price && !owns(u.id)) { if (lockedLevel(u.price)) return lockMsg(lockedLevel(u.price)); if (!(await buy(u.name, u.price))) return; S.owned.push(u.id); }
     S.toolSel = S.toolSel || {}; S.toolSel[u.tool] = u.id; tool = u.tool;
     Snd.play('sparkle'); renderTools();
     $('#centerBox').toggleAttribute('data-noswipe', tool !== 'hand');
   } else if (b.dataset.scene) {
     const sc = SCENES.find(x => x.id === b.dataset.scene);
-    if (sc.price && !owns('scene:' + sc.id)) { if (!(await buy(sc.name, sc.price))) return; S.owned.push('scene:' + sc.id); }
+    if (sc.price && !owns('scene:' + sc.id)) { if (lockedLevel(sc.price)) return lockMsg(lockedLevel(sc.price)); if (!(await buy(sc.name, sc.price))) return; S.owned.push('scene:' + sc.id); }
     S.scene = sc.id; if (S.napping) { S.napping = false; S.napReturn = null; } visitStall = false; renderScene(); updateSleepUI(); refreshHorses(); Snd.play('sparkle'); setTimeout(layout, 50);
   } else return;
   save(); refreshHorses(); renderShop(); renderTop();
@@ -2957,6 +3065,8 @@ function startMain(first) {
     setInterval(applyPhase, 60000);
     setInterval(sleepTick, 5000);
     setInterval(boredTick, 20000);
+    setInterval(levelUpTick, 1200);
+    $('#hname').onclick = () => { Snd.play('click'); openLevel(); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(true); else { applyDecay(); renderBars(); refreshHorses(); renderGames(); } });
     window.addEventListener('pagehide', () => saveNow(true));
     window.addEventListener('beforeunload', () => saveNow(true));
@@ -3201,6 +3311,10 @@ const Games = (() => {
     if (wins) { if (score === 1) { rd[diff] = val; S.best[id + 'Siege'] = (S.best[id + 'Siege'] || 0) + 1; rec = true; } }
     else if (val > rd[diff]) { rd[diff] = val; rec = val > 0; }
     if (!wins && val > (S.best[id] || 0)) S.best[id] = val;
+    // Erfahrungspunkte: Grundwert + Ergebnis, schwerer = mehr
+    const lvBefore = curLevel();
+    const xp = addXP(Math.round((10 + Math.min(20, coins / 3)) * DIFF_MULT[diff]));
+    const lvUp = curLevel() > lvBefore;
     // Schwerer = mehr Münzen
     coins = Math.round(coins * DIFF_MULT[diff]);
     S.gamesPlayed++;
@@ -3214,7 +3328,7 @@ const Games = (() => {
     Snd.play(coins > 0 ? 'win' : 'nope');
     const a = area();
     const emo = coins >= 20 ? '🏆' : coins >= 8 ? '🎉' : '👍';
-    a.insertAdjacentHTML('beforeend', `<div class="gover"><div class="gbox"><div class="emoji">${emo}</div><h2>${coins >= 8 ? 'Super gemacht!' : 'Gut gemacht!'}</h2><p>${text}</p>${rec ? `<p style="color:var(--pink-d)">${wins ? '🏆 Sieg gezählt!' : '⭐ Neuer Rekord! ⭐'}</p>` : ''}<div class="won">+${coins} 🪙</div><p style="font-size:13px">${DIFF_ICONS[diff]} ${DIFF_NAMES[diff]}${diff ? ' · Münzen ×' + String(DIFF_MULT[diff]).replace('.', ',') : ''}</p><p style="font-size:13px">😄 Spaß +${GAME_FUN} · 🍎 Hunger −5${dirty ? ' · 🛁 etwas schmutzig' : ''}</p><div class="row"><button class="btn" data-again="1">Nochmal</button><button class="btn pri" data-done="1">Fertig</button></div></div></div>`);
+    a.insertAdjacentHTML('beforeend', `<div class="gover"><div class="gbox"><div class="emoji">${emo}</div><h2>${coins >= 8 ? 'Super gemacht!' : 'Gut gemacht!'}</h2><p>${text}</p>${rec ? `<p style="color:var(--pink-d)">${wins ? '🏆 Sieg gezählt!' : '⭐ Neuer Rekord! ⭐'}</p>` : ''}<div class="won">+${coins} 🪙</div><p style="font-size:13px;font-weight:900;color:#E67700">✨ +${xp} EP${lvUp ? ' · ⭐ LEVEL ' + curLevel() + '!' : ''}</p><p style="font-size:13px">${DIFF_ICONS[diff]} ${DIFF_NAMES[diff]}${diff ? ' · Münzen ×' + String(DIFF_MULT[diff]).replace('.', ',') : ''}</p><p style="font-size:13px">😄 Spaß +${GAME_FUN} · 🍎 Hunger −5${dirty ? ' · 🛁 etwas schmutzig' : ''}</p><div class="row"><button class="btn" data-again="1">Nochmal</button><button class="btn pri" data-done="1">Fertig</button></div></div></div>`);
     const gid = id;
     a.querySelector('.gover').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -3248,7 +3362,7 @@ const Games = (() => {
     const step = now => {
       if (!cur || !cur.running) return;
       if (isBedtime()) S.awakeUntil = Math.max(S.awakeUntil || 0, Date.now() + REST_AFTER_WAKE);
-      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   // erster Frame kann minimal "vor" dem Start liegen
+      const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000)); last = now;   // nie 0 oder negativ (erster Frame kann minimal „vor“ dem Start liegen)
       if (!cur.paused) fn(dt);
       raf = requestAnimationFrame(step);
     };
@@ -4388,6 +4502,9 @@ const Games = (() => {
     { id: 'winter', name: 'Winterland', icon: '❄️', price: 6000, g: 900, grip: 0.55, amp: 1.1, sky: ['#A9C9E8', '#EEF5FC'], far: '#DCE8F4', ground: '#9DB4CC', top: '#FFFFFF', deco: 'pine', seed: 3 },
     { id: 'mond', name: 'Mond', icon: '🌙', price: 10000, g: 300, grip: 0.85, amp: 1.35, sky: ['#05061A', '#2A1F5C'], far: '#4A4766', ground: '#6E6B7C', top: '#B8B5C4', deco: 'crater', seed: 4, night: true },
   ];
+  // Level-Sperren für Fahrzeuge und Strecken (schon Gekauftes bleibt)
+  const LV_REQ = { traktor: 4, gelaende: 8, einhorn: 12, wueste: 3, winter: 6, mond: 9 };
+
   // Werkstatt: Teile verbessern (gelten für alle Fahrzeuge). Jede Stufe bringt einen festen Prozent-Sprung,
   // jede Stufe kostet prozentual mehr als die vorige.
   const UPGRADES = [
@@ -4470,10 +4587,14 @@ const Games = (() => {
       const tired = S.stats.energy < g.energy;
       const vehCard = v => {
         const own = H.owned.includes(v.id), on = H.vehicle === v.id, arm = armed === v.id;
+        const lk = !own && LV_REQ[v.id] > curLevel() ? LV_REQ[v.id] : 0;
+        if (lk) return `<button class="gcard locked" data-v="${v.id}"><span class="gi2">${vehIcon(v)}</span><span class="gt2"><b>${v.name}</b><small>${v.desc}</small><span class="pr2">🔒 ab Level ${lk}</span></span></button>`;
         return `<button class="gcard ${on ? 'on' : ''} ${own ? '' : 'locked'} ${arm ? 'armed' : ''}" data-v="${v.id}"><span class="gi2">${vehIcon(v)}</span><span class="gt2"><b>${v.name}</b><small>${v.desc}</small><span class="pr2">${on ? '✅ Gewählt' : own ? 'Wählen' : arm ? `Kaufen? ${fmIcon(13)} ${fmt(v.price)}` : `🔒 ${fmIcon(13)} ${fmt(v.price)}`}</span></span></button>`;
       };
       const mapCard = m => {
         const own = H.owned.includes(m.id), on = H.map === m.id, arm = armed === m.id, best = H.best[m.id];
+        const lk = !own && LV_REQ[m.id] > curLevel() ? LV_REQ[m.id] : 0;
+        if (lk) return `<button class="gcard locked" data-m="${m.id}"><span class="gi2">${m.icon}</span><span class="gt2"><b>${m.name}</b><small>&nbsp;</small><span class="pr2">🔒 ab Level ${lk}</span></span></button>`;
         return `<button class="gcard ${on ? 'on' : ''} ${own ? '' : 'locked'} ${arm ? 'armed' : ''}" data-m="${m.id}"><span class="gi2">${m.icon}</span><span class="gt2"><b>${m.name}</b><small>${best ? `🏁 Rekord ${fmt(best)} m` : m.id === 'mond' ? 'Wenig Schwerkraft!' : m.id === 'winter' ? 'Rutschig!' : '&nbsp;'}</small><span class="pr2">${on ? '✅ Gewählt' : own ? 'Wählen' : arm ? `Kaufen? ${fmIcon(13)} ${fmt(m.price)}` : `🔒 ${fmIcon(13)} ${fmt(m.price)}`}</span></span></button>`;
       };
       a.innerHTML = `<div class="garage">
@@ -4504,6 +4625,7 @@ const Games = (() => {
       if (b.id === 'gGo') { a.onclick = null; if (!api.launch({ vehicle: H.vehicle, map: H.map })) { toast('Dein Pferd ist zu müde 😴'); api.close(); } return; }
       const id = b.dataset.v || b.dataset.m; if (!id) return;
       const item = (b.dataset.v ? VEHICLES : MAPS).find(x => x.id === id);
+      if (!H.owned.includes(id) && LV_REQ[id] > curLevel()) { lockMsg(LV_REQ[id]); return; }
       if (H.owned.includes(id)) { if (b.dataset.v) H.vehicle = id; else H.map = id; armed = null; save(); render(); return; }
       if (armed !== id) { armed = id; render(); return; }
       if (H.fm < item.price) { Snd.play('nope'); toast(`Dir fehlen noch ${fmt(item.price - H.fm)} Fahrzeugmünzen 🚗`); armed = null; render(); return; }
@@ -6409,6 +6531,167 @@ const Games = (() => {
     ['r56', 'rev', 'extra', 'la liberté', 'die Freiheit'],
     ['r57', 'rev', 'extra', 'l’égalité (f.)', 'die Gleichheit'],
     ['r58', 'rev', 'extra', 'le tiers état', 'der Dritte Stand'],
+    // --- Allgemeiner Wortschatz auf Uni-Niveau (Geschichtsstudium), Version 1.17
+    ["h1", "hist", 'uni', "l’Ancien Régime", "die alte Ordnung vor 1789 / das Ancien Régime"],
+    ["h2", "hist", 'uni', "la souveraineté", "die Souveränität / die Herrschaftsgewalt"],
+    ["h3", "hist", 'uni', "le suffrage universel", "das allgemeine Wahlrecht"],
+    ["h4", "hist", 'uni', "la Restauration", "die Restauration / die Wiederherstellung der Monarchie"],
+    ["h5", "hist", 'uni', "l’Empire (m.)", "das Kaiserreich"],
+    ["h6", "hist", 'uni', "la Troisième République", "die Dritte Republik"],
+    ["h7", "hist", 'uni', "l’entre-deux-guerres (m.)", "die Zwischenkriegszeit"],
+    ["h8", "hist", 'uni', "la Résistance", "der Widerstand / die Résistance"],
+    ["h9", "hist", 'uni', "la collaboration", "die Kollaboration / die Zusammenarbeit mit dem Feind"],
+    ["h10", "hist", 'uni', "l’Occupation (f.)", "die Besatzung / die Besatzungszeit"],
+    ["h11", "hist", 'uni', "la décolonisation", "die Dekolonisierung / die Entkolonialisierung"],
+    ["h12", "hist", 'uni', "la guerre froide", "der Kalte Krieg"],
+    ["h13", "hist", 'uni', "le traité de paix", "der Friedensvertrag"],
+    ["h14", "hist", 'uni', "la Constitution", "die Verfassung"],
+    ["h15", "hist", 'uni', "l’Assemblée nationale (f.)", "die Nationalversammlung"],
+    ["h16", "hist", 'uni', "les états généraux (m.)", "die Generalstände"],
+    ["h17", "hist", 'uni', "la Terreur", "die Schreckensherrschaft"],
+    ["h18", "hist", 'uni', "le coup d’État", "der Staatsstreich / der Putsch"],
+    ["h19", "hist", 'uni', "la laïcité", "die Laizität / die Trennung von Kirche und Staat"],
+    ["h20", "hist", 'uni', "la séparation des pouvoirs", "die Gewaltenteilung"],
+    ["h21", "hist", 'uni', "le pouvoir législatif", "die gesetzgebende Gewalt / die Legislative"],
+    ["h22", "hist", 'uni', "le pouvoir exécutif", "die ausführende Gewalt / die Exekutive"],
+    ["h23", "hist", 'uni', "le régime de Vichy", "das Vichy-Regime"],
+    ["h24", "hist", 'uni', "la Libération", "die Befreiung"],
+    ["h25", "hist", 'uni', "l’empire colonial (m.)", "das Kolonialreich"],
+    ["h26", "hist", 'uni', "la mondialisation", "die Globalisierung"],
+    ["h27", "hist", 'uni', "la construction européenne", "die europäische Einigung"],
+    ["h28", "hist", 'uni', "le Front populaire", "die Volksfront"],
+    ["h29", "hist", 'uni', "l’absolutisme (m.)", "der Absolutismus"],
+    ["h30", "hist", 'uni', "les Lumières (f.)", "die Aufklärung"],
+    ["h31", "hist", 'uni', "le citoyen", "der Bürger / der Staatsbürger"],
+    ["h32", "hist", 'uni', "le député", "der Abgeordnete"],
+    ["h33", "hist", 'uni', "la guerre d’Algérie", "der Algerienkrieg"],
+    ["h34", "hist", 'uni', "l’affaire Dreyfus (f.)", "die Dreyfus-Affäre"],
+    ["h35", "hist", 'uni', "la propagande", "die Propaganda"],
+    ["h36", "hist", 'uni', "le totalitarisme", "der Totalitarismus"],
+    ["h37", "hist", 'uni', "la dictature", "die Diktatur"],
+    ["h38", "hist", 'uni', "le génocide", "der Völkermord / der Genozid"],
+    ["h39", "hist", 'uni', "la mobilisation générale", "die Generalmobilmachung"],
+    ["h40", "hist", 'uni', "l’Union sacrée (f.)", "der Burgfrieden / die Union sacrée"],
+    ["w1", "wiss", 'uni', "la source", "die Quelle"],
+    ["w2", "wiss", 'uni', "la source primaire", "die Primärquelle"],
+    ["w3", "wiss", 'uni', "l’historiographie (f.)", "die Geschichtsschreibung / die Historiographie"],
+    ["w4", "wiss", 'uni', "la problématique", "die Fragestellung / die Problemstellung"],
+    ["w5", "wiss", 'uni', "le mémoire", "die Abschlussarbeit / die wissenschaftliche Arbeit"],
+    ["w6", "wiss", 'uni', "la mémoire", "das Gedächtnis / die Erinnerung"],
+    ["w7", "wiss", 'uni', "la thèse", "die Doktorarbeit / die These"],
+    ["w8", "wiss", 'uni', "la bibliographie", "das Literaturverzeichnis / die Bibliographie"],
+    ["w9", "wiss", 'uni', "les archives (f.)", "das Archiv / die Archive"],
+    ["w10", "wiss", 'uni', "le témoignage", "die Zeugenaussage / das Zeugnis"],
+    ["w11", "wiss", 'uni', "l’hypothèse (f.)", "die Hypothese / die Annahme"],
+    ["w12", "wiss", 'uni', "le plan", "die Gliederung"],
+    ["w13", "wiss", 'uni', "la dissertation", "der Aufsatz / die Erörterung"],
+    ["w14", "wiss", 'uni', "le commentaire de document", "die Quelleninterpretation / die Quellenanalyse"],
+    ["w15", "wiss", 'uni', "l’exposé (m.)", "das Referat"],
+    ["w16", "wiss", 'uni', "la citation", "das Zitat"],
+    ["w17", "wiss", 'uni', "la note de bas de page", "die Fußnote"],
+    ["w18", "wiss", 'uni', "le compte rendu", "der Bericht / die Rezension"],
+    ["w19", "wiss", 'uni', "l’enjeu (m.)", "das, was auf dem Spiel steht / die Bedeutung"],
+    ["w20", "wiss", 'uni', "le contexte historique", "der historische Kontext / der historische Hintergrund"],
+    ["w21", "wiss", 'uni', "la périodisation", "die Epocheneinteilung / die Periodisierung"],
+    ["w22", "wiss", 'uni', "l’ouvrage (m.)", "das Werk / das Buch"],
+    ["w23", "wiss", 'uni', "l’auteur (m.)", "der Verfasser / der Autor"],
+    ["w24", "wiss", 'uni', "le chercheur", "der Forscher / der Wissenschaftler"],
+    ["w25", "wiss", 'uni', "la chronologie", "die Zeitfolge / die Chronologie"],
+    ["w26", "wiss", 'uni', "le paragraphe", "der Absatz"],
+    ["w27", "wiss", 'uni', "l’introduction (f.)", "die Einleitung"],
+    ["w28", "wiss", 'uni', "la conclusion", "der Schluss / das Fazit"],
+    ["w29", "wiss", 'uni', "la partie", "der Teil"],
+    ["w30", "wiss", 'uni', "le résumé", "die Zusammenfassung"],
+    ["g1", "ges", 'uni', "la noblesse", "der Adel"],
+    ["g2", "ges", 'uni', "le clergé", "der Klerus / die Geistlichkeit"],
+    ["g3", "ges", 'uni', "la bourgeoisie", "das Bürgertum"],
+    ["g4", "ges", 'uni', "la paysannerie", "die Bauernschaft"],
+    ["g5", "ges", 'uni', "la classe ouvrière", "die Arbeiterklasse"],
+    ["g6", "ges", 'uni', "l’industrialisation (f.)", "die Industrialisierung"],
+    ["g7", "ges", 'uni', "l’exode rural (m.)", "die Landflucht"],
+    ["g8", "ges", 'uni', "la crise économique", "die Wirtschaftskrise"],
+    ["g9", "ges", 'uni', "le chômage", "die Arbeitslosigkeit"],
+    ["g10", "ges", 'uni', "la grève", "der Streik"],
+    ["g11", "ges", 'uni', "le syndicat", "die Gewerkschaft"],
+    ["g12", "ges", 'uni', "l’impôt (m.)", "die Steuer"],
+    ["g13", "ges", 'uni', "les privilèges (m.)", "die Vorrechte / die Privilegien"],
+    ["g14", "ges", 'uni', "la pénurie", "der Mangel / die Knappheit"],
+    ["g15", "ges", 'uni', "le niveau de vie", "der Lebensstandard"],
+    ["g16", "ges", 'uni', "la population", "die Bevölkerung"],
+    ["g17", "ges", 'uni', "l’esclavage (m.)", "die Sklaverei"],
+    ["g18", "ges", 'uni', "le droit de vote des femmes", "das Frauenwahlrecht"],
+    ["g19", "ges", 'uni', "les inégalités (f.)", "die Ungleichheiten"],
+    ["g20", "ges", 'uni', "la société", "die Gesellschaft"],
+    ["g21", "ges", 'uni', "l’émigration (f.)", "die Auswanderung"],
+    ["g22", "ges", 'uni', "le commerce", "der Handel"],
+    ["g23", "ges", 'uni', "la reconstruction", "der Wiederaufbau"],
+    ["g24", "ges", 'uni', "les Trente Glorieuses (f.)", "der Wirtschaftsboom 1945–1975 / die dreißig glorreichen Jahre"],
+    ["g25", "ges", 'uni', "l’État-providence (m.)", "der Sozialstaat / der Wohlfahrtsstaat"],
+    ["a1", "arg", 'uni', "cependant", "jedoch"],
+    ["a2", "arg", 'uni', "néanmoins", "dennoch / trotzdem"],
+    ["a3", "arg", 'uni', "en revanche", "hingegen / dagegen"],
+    ["a4", "arg", 'uni', "par conséquent", "folglich / infolgedessen"],
+    ["a5", "arg", 'uni', "d’une part … d’autre part", "einerseits … andererseits"],
+    ["a6", "arg", 'uni', "en effet", "tatsächlich / nämlich"],
+    ["a7", "arg", 'uni', "or", "nun aber"],
+    ["a8", "arg", 'uni', "ainsi", "so / auf diese Weise"],
+    ["a9", "arg", 'uni', "toutefois", "allerdings"],
+    ["a10", "arg", 'uni', "bien que", "obwohl"],
+    ["a11", "arg", 'uni', "afin de", "um … zu"],
+    ["a12", "arg", 'uni', "grâce à", "dank"],
+    ["a13", "arg", 'uni', "à cause de", "wegen"],
+    ["a14", "arg", 'uni', "au sein de", "innerhalb"],
+    ["a15", "arg", 'uni', "à l’issue de", "am Ende von / nach Abschluss von"],
+    ["a16", "arg", 'uni', "en ce qui concerne", "was … betrifft / hinsichtlich"],
+    ["a17", "arg", 'uni', "il s’agit de", "es handelt sich um / es geht um"],
+    ["a18", "arg", 'uni', "d’abord", "zuerst / zunächst"],
+    ["a19", "arg", 'uni', "ensuite", "dann / danach"],
+    ["a20", "arg", 'uni', "enfin", "schließlich / endlich"],
+    ["a21", "arg", 'uni', "en outre", "außerdem"],
+    ["a22", "arg", 'uni', "c’est-à-dire", "das heißt"],
+    ["a23", "arg", 'uni', "en somme", "kurzum / alles in allem"],
+    ["a24", "arg", 'uni', "tandis que", "während (Gegensatz) / wohingegen"],
+    ["a25", "arg", 'uni', "lors de", "bei / anlässlich"],
+    ["a26", "arg", 'uni', "désormais", "von nun an / fortan"],
+    ["a27", "arg", 'uni', "auparavant", "vorher / zuvor"],
+    ["a28", "arg", 'uni', "à partir de", "ab / von … an"],
+    ["a29", "arg", 'uni', "malgré", "trotz"],
+    ["a30", "arg", 'uni', "puisque", "da / weil ja"],
+    ["v1", "verb2", 'uni', "aboutir à qc", "zu etwas führen / in etwas münden"],
+    ["v2", "verb2", 'uni', "engendrer qc", "etwas erzeugen / etwas hervorbringen"],
+    ["v3", "verb2", 'uni', "entraîner qc", "etwas nach sich ziehen / etwas zur Folge haben"],
+    ["v4", "verb2", 'uni', "provoquer qc", "etwas verursachen / etwas provozieren"],
+    ["v5", "verb2", 'uni', "s’emparer de qc", "sich etwas bemächtigen / etwas an sich reißen"],
+    ["v6", "verb2", 'uni', "mettre en œuvre qc", "etwas umsetzen / etwas verwirklichen"],
+    ["v7", "verb2", 'uni', "remettre en cause qc", "etwas in Frage stellen"],
+    ["v8", "verb2", 'uni', "se dérouler", "ablaufen / vonstattengehen"],
+    ["v9", "verb2", 'uni', "se heurter à qc", "auf etwas stoßen"],
+    ["v10", "verb2", 'uni', "susciter qc", "etwas hervorrufen / etwas wecken"],
+    ["v11", "verb2", 'uni', "renverser qc", "etwas stürzen / etwas umstürzen"],
+    ["v12", "verb2", 'uni', "abolir qc", "etwas abschaffen"],
+    ["v13", "verb2", 'uni', "instaurer qc", "etwas einführen / etwas errichten"],
+    ["v14", "verb2", 'uni', "fonder qc", "etwas gründen"],
+    ["v15", "verb2", 'uni', "proclamer qc", "etwas ausrufen / etwas verkünden"],
+    ["v16", "verb2", 'uni', "signer un traité", "einen Vertrag unterzeichnen"],
+    ["v17", "verb2", 'uni', "céder qc", "etwas abtreten / nachgeben"],
+    ["v18", "verb2", 'uni', "annexer qc", "etwas annektieren / etwas einverleiben"],
+    ["v19", "verb2", 'uni', "occuper qc", "etwas besetzen"],
+    ["v20", "verb2", 'uni', "résister à qn", "jemandem Widerstand leisten"],
+    ["v21", "verb2", 'uni', "se soulever", "sich erheben / einen Aufstand machen"],
+    ["v22", "verb2", 'uni', "s’opposer à qc", "sich einer Sache widersetzen / gegen etwas sein"],
+    ["v23", "verb2", 'uni', "exiger qc", "etwas fordern / etwas verlangen"],
+    ["v24", "verb2", 'uni', "accorder qc à qn", "jemandem etwas gewähren"],
+    ["v25", "verb2", 'uni', "témoigner de qc", "von etwas zeugen / etwas bezeugen"],
+    ["v26", "verb2", 'uni', "analyser qc", "etwas analysieren / etwas untersuchen"],
+    ["v27", "verb2", 'uni', "souligner qc", "etwas betonen / etwas unterstreichen"],
+    ["v28", "verb2", 'uni', "mettre en évidence qc", "etwas aufzeigen / etwas deutlich machen"],
+    ["v29", "verb2", 'uni', "démontrer qc", "etwas beweisen / etwas nachweisen"],
+    ["v30", "verb2", 'uni', "nuancer qc", "etwas differenzieren / etwas relativieren"],
+    ["v31", "verb2", 'uni', "se rendre compte de qc", "etwas bemerken / sich einer Sache bewusst werden"],
+    ["v32", "verb2", 'uni', "avoir lieu", "stattfinden"],
+    ["v33", "verb2", 'uni', "faire face à qc", "sich einer Sache stellen / etwas bewältigen"],
+    ["v34", "verb2", 'uni', "prendre le pouvoir", "die Macht ergreifen"],
+    ["v35", "verb2", 'uni', "déclencher qc", "etwas auslösen"],
   ].map(([id, t, k, fr, de, gr]) => ({ id, t, k, fr, de, gr }));
   // weitere erlaubte Übersetzungen beim Eintippen (Liste des Dozenten)
   const ALT = {
@@ -6420,10 +6703,11 @@ const Games = (() => {
     r35: ['jemanden zum Tod verurteilen'], r21: ['die Königsfamilie'], r53: ['die Erstürmung der Bastille'],
   };
   const TENSES = ['Imparfait', 'Passé simple', 'Passé simple, Passiv', 'Plus-que-parfait', 'Participe passé', 'Participe présent', 'Conditionnel présent'];
-  const TOPICS = { krieg: '⚔️ Erster Weltkrieg', rev: '👑 Französische Revolution', alle: '🇫🇷 Alles', fehler: '🔁 Meine Fehler' };
+  const TOPICS = { krieg: '⚔️ Erster Weltkrieg', rev: '👑 Französische Revolution', hist: '📜 Geschichte & Politik', wiss: '🎓 Wissenschaftlich arbeiten', ges: '🏛️ Gesellschaft & Wirtschaft', arg: '🔗 Verbindungswörter', verb2: '⚙️ Verben (Fachsprache)', alle: '🇫🇷 Alles', fehler: '🔁 Meine Fehler' };
+  const TICON = { krieg: '⚔️', rev: '👑', hist: '📜', wiss: '🎓', ges: '🏛️', arg: '🔗', verb2: '⚙️' };
   // ---------- Eingetippte Antworten prüfen (großzügig: Groß/klein, Umlaute, Artikel, kleine Tippfehler) ----------
   const norm = x => x.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-    .replace(/[„“"«»,.!?;:'’-]/g, ' ').replace(/\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[„“"«»,.!?;:'’…–-]/g, ' ').replace(/\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer)\b/g, ' ').replace(/\s+/g, ' ').trim();
   function lev(a, b) {
     const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0)));
     for (let j = 1; j <= n; j++) d[0][j] = j;
@@ -6468,7 +6752,7 @@ const Games = (() => {
   // ---------- Lernstand ----------
   const stat = id => { if (!S.fr) S.fr = {}; return S.fr[id] || (S.fr[id] = { ok: 0, bad: 0 }); };
   // Gewicht: Lernlisten-Wörter häufiger, falsch beantwortete viel häufiger, gut gekonnte seltener
-  const weight = w => { const st = (S.fr && S.fr[w.id]) || { ok: 0, bad: 0 }; return (w.k === 'extra' ? 0.5 : 1.6) * (1 + st.bad * 1.5) / (1 + st.ok * 0.4); };
+  const weight = w => { const st = (S.fr && S.fr[w.id]) || { ok: 0, bad: 0 }; return (w.k === 'extra' ? 0.5 : w.k === 'uni' ? 1 : 1.6) * (1 + st.bad * 1.5) / (1 + st.ok * 0.4); };
   function pick(pool, n) {
     const out = [], rest = pool.slice();
     while (out.length < n && rest.length) {
@@ -6486,16 +6770,20 @@ const Games = (() => {
     a.style.background = 'linear-gradient(180deg,#E7F5FF,#FFF0F6)';
     const NOPT = 4, LIM = 25, LIM_TYPE = 120;
     let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [];
-    const wrap = inner => `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div>`;
+    const wrap = inner => `<div style="position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch"><div style="min-height:100%;box-sizing:border-box;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div></div>`;
 
     // Themenwahl
     function chooseTopic() {
       const nf = wrongIds().length;
       const learned = VOC.filter(w => S.fr && S.fr[w.id] && S.fr[w.id].ok >= 3 && S.fr[w.id].ok > S.fr[w.id].bad).length;
-      a.innerHTML = wrap(`<div style="text-align:center;font-size:44px">🇫🇷</div>
+      a.innerHTML = wrap(`<div style="text-align:center;font-size:36px">🇫🇷</div>
         <div style="text-align:center;font-weight:900;font-size:22px;color:var(--ink)">Welches Thema?</div>
         <div style="text-align:center;font-weight:700;color:var(--ink2);font-size:13px">Gelernt: ${learned} von ${VOC.length} Wörtern</div>
-        ${['krieg', 'rev', 'alle'].map(k => `<button class="btn" data-topic="${k}" style="font-size:17px;padding:14px;flex:none">${TOPICS[k]}</button>`).join('')}
+        <div style="font-weight:900;color:var(--ink2);font-size:12px;margin-top:4px">DEINE LERNLISTE</div>
+        ${['krieg', 'rev'].map(k => `<button class="btn" data-topic="${k}" style="font-size:16px;padding:11px;flex:none">${TOPICS[k]}</button>`).join('')}
+        <div style="font-weight:900;color:var(--ink2);font-size:12px;margin-top:4px">ALLGEMEIN (UNI-NIVEAU)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${['hist', 'wiss', 'ges', 'arg', 'verb2'].map(k => `<button class="btn" data-topic="${k}" style="font-size:13.5px;padding:10px 6px;line-height:1.2">${TOPICS[k]}<br><small style="color:var(--ink2)">${VOC.filter(w => w.t === k).length} Wörter</small></button>`).join('')}
+        <button class="btn" data-topic="alle" style="font-size:14px;padding:10px 6px;background:#E7F5FF">${TOPICS.alle}<br><small style="color:var(--ink2)">${VOC.length} Wörter</small></button></div>
         ${nf ? `<button class="btn" data-topic="fehler" style="font-size:17px;padding:14px;background:#FFF3BF;flex:none">${TOPICS.fehler} (${nf})</button>` : ''}`);
       K.hud('', '');
     }
@@ -6516,7 +6804,8 @@ const Games = (() => {
       if (q.mode === 'gr') return shuffle([w.gr].concat(shuffle(TENSES.filter(x => x !== w.gr)).slice(0, NOPT - 1)));
       const key = q.mode === 'fr' ? 'de' : 'fr';
       // ähnliche Wörter als falsche Antworten: gleiche Liste/Thema bevorzugt
-      const same = VOC.filter(x => x !== w && x[key] !== w[key] && x.de !== w.de && (x.k === w.k || (x.k !== 'verb' && w.k !== 'verb')) && (lvl >= 1 ? x.t === w.t : true));
+      const mine = new Set(solutions(w).map(norm));
+      const same = VOC.filter(x => x !== w && x[key] !== w[key] && x.de !== w.de && !solutions(x).some(y => mine.has(norm(y))) && (x.k === w.k || (x.k !== 'verb' && w.k !== 'verb')) && x.t === w.t);
       const others = shuffle(same).slice(0, NOPT - 1).map(x => x[key]);
       return shuffle([w[key]].concat(others));
     }
@@ -6524,7 +6813,7 @@ const Games = (() => {
       const q = qs[i], w = q.w;
       a.innerHTML = `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:flex-start;max-width:520px;margin:0 auto">
         <div style="height:10px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden"><div id="qbar" style="height:100%;width:100%;background:linear-gradient(90deg,#FF6B6B,#FFD43B,#6BCB77);transform-origin:left"></div></div>
-        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${w.t === 'krieg' ? '⚔️' : '👑'} · ✍️ selbst schreiben</div>
+        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${TICON[w.t] || '🇫🇷'} · ✍️ selbst schreiben</div>
         <div style="position:relative;background:#fff;border-radius:24px;padding:18px 16px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08)">
           <div style="font-size:14px;color:var(--ink2);font-weight:800">Was heißt das auf Deutsch?</div><div style="margin-top:6px">${w.fr}</div>
           <button data-say="1" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:#E7F5FF;font-size:20px">🔊</button></div>
@@ -6580,7 +6869,7 @@ const Games = (() => {
           : `<div style="font-size:14px;color:var(--ink2);font-weight:800">Wie heißt das auf Französisch?</div><div style="margin-top:6px">${w.de}</div>`;
       const canSpeak = q.mode !== 'de';
       a.innerHTML = wrap(`<div style="height:10px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden"><div id="qbar" style="height:100%;width:100%;background:linear-gradient(90deg,#FF6B6B,#FFD43B,#6BCB77);transform-origin:left"></div></div>
-        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${w.t === 'krieg' ? '⚔️' : '👑'}</div>
+        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${TICON[w.t] || '🇫🇷'}</div>
         <div style="position:relative;background:#fff;border-radius:24px;padding:18px 16px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08)">${prompt}
           ${canSpeak ? `<button data-say="1" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:#E7F5FF;font-size:20px">🔊</button>` : ''}</div>
         ${opts.map((o, k) => `<button class="btn" data-ok="${o === correct ? 1 : 0}" data-txt="${encodeURIComponent(o)}" style="font-size:16px;text-align:left;padding:13px 14px;line-height:1.25;flex:none"><b style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#A5D8FF;margin-right:8px;vertical-align:middle">${'ABCD'[k]}</b>${o}</button>`).join('')}`);
