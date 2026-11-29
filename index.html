@@ -446,7 +446,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -454,6 +454,7 @@ const APP_VERSION = '1.14.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.15.0', items: ['✍️ Französisch: Jetzt auch selbst schreiben! Leicht = antippen, Mittel = halb antippen, halb schreiben, Schwer = alles selbst schreiben (Französisch → Deutsch)', '😊 Kleine Tippfehler, Groß/klein und der Artikel zählen nicht als Fehler'] },
   { v: '1.14.0', items: ['🇫🇷 Neues Lernspiel: Französisch! Alle Vokabeln aus deiner Liste zum Ersten Weltkrieg und zur Französischen Revolution – plus ein paar Extra-Wörter', '🔊 Die französischen Wörter werden vorgelesen', '🔁 Wörter, die du falsch hattest, kommen öfter dran – und du kannst gezielt deine Fehler üben', '🔴 Auf Schwer fragt das Spiel auch die Zeitform der Verben ab'] },
   { v: '1.13.0', items: ['🪙 Barn Runner: Münzen auf Rampen und Kutschendächern sind jetzt gut zu sehen', '✨ Neue Münzen mit Rand, Hufeisen-Prägung und Glanz', '🐎 Dein Pferd galoppiert jetzt richtig – mit Schwebephase und angezogenen Hufen'] },
   { v: '1.12.0', items: ['🛤️ Barn Runner: Kutschen verschwinden nicht mehr unter deinen Hufen', '🚧 Keine Sackgassen mehr – es gibt immer einen Weg', '🪙 Münzen stecken nicht mehr in den Wagen und leuchten jetzt, damit du sie schneller siehst', '🐴 Dein Pferd sieht von hinten jetzt schlichter aus'] },
@@ -6408,11 +6409,47 @@ const Games = (() => {
     ['r57', 'rev', 'extra', 'l’égalité (f.)', 'die Gleichheit'],
     ['r58', 'rev', 'extra', 'le tiers état', 'der Dritte Stand'],
   ].map(([id, t, k, fr, de, gr]) => ({ id, t, k, fr, de, gr }));
+  // weitere erlaubte Übersetzungen beim Eintippen (Liste des Dozenten)
+  const ALT = {
+    k26: ['die Anwendung des Schlieffen-Plans'], k30: ['es mit einem totalen Krieg zu tun haben'], k23: ['planen, etwas zu tun'],
+    r1: ['er hatte zugestimmt'], r26: ['ein verbündeter König'], r32: ['jemanden wegen etwas anklagen', 'jemanden einer Sache anklagen'],
+    r25: ['anscheinend'], r12: ['er wurde guillotiniert', 'er wurde hingerichtet'], k52: ['die Waffenruhe'], k54: ['die Allianz'],
+    k24: ['Frankreich in sechs Wochen besiegen'], k22: ['den Krieg mit einer entscheidenden Offensive gewinnen'], k21: ['einen kurzen Krieg erwarten'],
+    k25: ['sich gegen Russland richten'], k27: ['den deutschen Vormarsch aufhalten'], k28: ['etwas verfolgen'], k20: ['die Kriegführenden'],
+    r35: ['jemanden zum Tod verurteilen'], r21: ['die Königsfamilie'], r53: ['die Erstürmung der Bastille'],
+  };
   const TENSES = ['Imparfait', 'Passé simple', 'Passé simple, Passiv', 'Plus-que-parfait', 'Participe passé', 'Participe présent', 'Conditionnel présent'];
   const TOPICS = { krieg: '⚔️ Erster Weltkrieg', rev: '👑 Französische Revolution', alle: '🇫🇷 Alles', fehler: '🔁 Meine Fehler' };
-  window.FranzData = { VOC, TENSES };
+  // ---------- Eingetippte Antworten prüfen (großzügig: Groß/klein, Umlaute, Artikel, kleine Tippfehler) ----------
+  const norm = x => x.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[„“"«»,.!?;:'’-]/g, ' ').replace(/\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  function lev(a, b) {
+    const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0)));
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  // alle erlaubten Lösungen: jede Variante „a / b“ einzeln plus ALT
+  const solutions = w => {
+    const parts = w.de.split(' / ').map(x => x.trim());
+    // „sie erwarteten / rechneten mit“ → auch „sie rechneten mit“
+    const pro = (parts[0].match(/^(sie|er|es|man|ich|du|wir|ihr)\s/i) || [])[1];
+    const extra = pro ? parts.slice(1).map(x => pro + ' ' + x) : [];
+    return parts.concat(extra, ALT[w.id] || [], parts.length > 1 ? [w.de] : []);
+  };
+  function checkTyped(w, input) {
+    const a = norm(input); if (!a) return { ok: false };
+    let best = 99;
+    for (const sol of solutions(w)) {
+      const b = norm(sol); if (!b) continue;
+      const d = lev(a, b), tol = Math.max(1, Math.floor(b.length * 0.15));
+      if (d <= tol) best = Math.min(best, d);
+    }
+    return { ok: best < 99, typo: best > 0 && best < 99 };
+  }
+  window.FranzData = { VOC, TENSES, checkTyped };
 
-  Games.HINTS.franz = 'Lerne die Französisch-Vokabeln! Wähle ein Thema, dann gibt es 10 Fragen mit Antworten zum Antippen. 🔊 liest das französische Wort vor. Leicht: Französisch → Deutsch. Mittel: beide Richtungen. Schwer: dazu noch die Zeitform der Verben – und weniger Zeit. Wörter, die du falsch hattest, kommen öfter dran.';
+  Games.HINTS.franz = 'Lerne die Französisch-Vokabeln! Wähle ein Thema, dann gibt es 10 Fragen. 🔊 liest das französische Wort vor. Leicht: Antworten zum Antippen (Deutsch ↔ Französisch und Zeitformen). Mittel: halb antippen, halb selbst eintippen. Schwer: alles selbst eintippen – Französisch → Deutsch. Kleine Tippfehler, Groß/klein und der Artikel sind egal. Wörter, die du falsch hattest, kommen öfter dran.';
 
   // ---------- Vorlesen (französische Stimme, wenn vorhanden) ----------
   function speak(txt) {
@@ -6446,7 +6483,7 @@ const Games = (() => {
   function Franz() {
     const a = K.area(), lvl = K.diff();
     a.style.background = 'linear-gradient(180deg,#E7F5FF,#FFF0F6)';
-    const NOPT = D(3, 4, 4), LIM = D(20, 15, 10);
+    const NOPT = 4, LIM = D(20, 15, 15), LIM_TYPE = 45;
     let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [];
     const wrap = inner => `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div>`;
 
@@ -6466,10 +6503,12 @@ const Games = (() => {
       // bei „Meine Fehler“ mit anderen Wörtern auf 10 auffüllen
       let words = pick(pool, 10);
       if (words.length < 10) words = words.concat(pick(VOC.filter(w => !words.includes(w)), 10 - words.length));
-      qs = words.map(w => {
-        const modes = ['fr'];
-        if (lvl >= 1) modes.push('de');
-        if (lvl >= 2 && w.k === 'verb') modes.push('gr', 'gr');
+      // Leicht: nur antippen · Mittel: genau 5× antippen, 5× eintippen · Schwer: alles eintippen (immer Französisch → Deutsch)
+      const typed = lvl === 2 ? words.map(() => true) : lvl === 1 ? shuffle(words.map((_, k) => k < 5)) : words.map(() => false);
+      qs = words.map((w, k) => {
+        if (typed[k]) return { w, mode: 'type' };
+        const modes = ['fr', 'de'];
+        if (w.k === 'verb') modes.push('gr');
         return { w, mode: modes[Math.floor(Math.random() * modes.length)] };
       });
     }
@@ -6478,9 +6517,60 @@ const Games = (() => {
       if (q.mode === 'gr') return shuffle([w.gr].concat(shuffle(TENSES.filter(x => x !== w.gr)).slice(0, NOPT - 1)));
       const key = q.mode === 'fr' ? 'de' : 'fr';
       // ähnliche Wörter als falsche Antworten: gleiche Liste/Thema bevorzugt
-      const same = VOC.filter(x => x !== w && x[key] !== w[key] && x.de !== w.de && (x.k === w.k || (x.k !== 'verb' && w.k !== 'verb')) && (lvl >= 2 ? x.t === w.t : true));
+      const same = VOC.filter(x => x !== w && x[key] !== w[key] && x.de !== w.de && (x.k === w.k || (x.k !== 'verb' && w.k !== 'verb')) && (lvl >= 1 ? x.t === w.t : true));
       const others = shuffle(same).slice(0, NOPT - 1).map(x => x[key]);
       return shuffle([w[key]].concat(others));
+    }
+    function showTyped() {
+      const q = qs[i], w = q.w;
+      a.innerHTML = `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:flex-start;max-width:520px;margin:0 auto">
+        <div style="height:10px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden"><div id="qbar" style="height:100%;width:100%;background:linear-gradient(90deg,#FF6B6B,#FFD43B,#6BCB77);transform-origin:left"></div></div>
+        <div style="font-weight:800;color:var(--ink2);text-align:center">Frage ${i + 1} von 10 · ${w.t === 'krieg' ? '⚔️' : '👑'} · ✍️ selbst schreiben</div>
+        <div style="position:relative;background:#fff;border-radius:24px;padding:18px 16px;font-size:21px;font-weight:900;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08)">
+          <div style="font-size:14px;color:var(--ink2);font-weight:800">Was heißt das auf Deutsch?</div><div style="margin-top:6px">${w.fr}</div>
+          <button data-say="1" style="position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:#E7F5FF;font-size:20px">🔊</button></div>
+        <input id="frIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Deutsche Bedeutung eintippen…" style="font:inherit;font-size:18px;font-weight:800;padding:14px 16px;border-radius:18px;border:3px solid #A5D8FF;outline:none;background:#fff;color:var(--ink)">
+        <div id="frRes"></div>
+        <div id="frBtns" style="display:flex;gap:8px"><button class="btn" data-skip="1" style="flex:1">🤷 Weiß nicht</button><button class="btn pri" data-check="1" style="flex:1.4">✔️ Prüfen</button></div></div>`;
+      K.hud('✅ ' + right, (i + 1) + '/10');
+      lock = false;
+      const inp = $('#frIn', a);
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); checkNow(); } };
+      setTimeout(() => { try { inp.focus(); } catch (e) { } }, 80);
+      startTimer(LIM_TYPE);
+    }
+    function checkNow(skip) {
+      if (lock) return;
+      const q = qs[i], inp = $('#frIn', a), val = skip ? '' : (inp ? inp.value : '');
+      if (!skip && !val.trim()) { if (inp) inp.focus(); return; }
+      lock = true; clearInterval(tq);
+      const r = checkTyped(q.w, val), st = stat(q.w.id);
+      if (inp) { inp.disabled = true; inp.style.borderColor = r.ok ? '#51CF66' : '#FF8787'; inp.style.background = r.ok ? '#EBFBEE' : '#FFF5F5'; }
+      const res = $('#frRes', a);
+      if (r.ok) { right++; st.ok++; Snd.play('coin'); res.innerHTML = `<div style="font-weight:900;color:#2B8A3E;text-align:center">${r.typo ? '✅ Richtig! (kleiner Tippfehler)' : '✅ Richtig!'}</div><div style="text-align:center;font-weight:800;color:var(--ink2)">${q.w.de}</div>`; }
+      else { st.bad++; missed.push(q); Snd.play('nope'); res.innerHTML = `<div style="font-weight:900;color:#C92A2A;text-align:center">${skip ? 'Das heißt:' : val ? '❌ Leider nicht. Richtig ist:' : '⏰ Zu langsam! Richtig ist:'}</div><div style="background:#EBFBEE;border-radius:16px;padding:10px;text-align:center;font-weight:900;font-size:18px;margin-top:6px">${q.w.de}</div>`; }
+      K.hud('✅ ' + right, (i + 1) + '/10');
+      save(); speak(q.w.fr);
+      $('#frBtns', a).innerHTML = `<button class="btn pri" data-next="1" style="flex:1">Weiter ➜</button>`;
+      if (r.ok) setTimeout(() => { if (qs[i] === q) next(); }, 1300);
+    }
+    function startTimer(lim) {
+      const bar = $('#qbar', a), t0 = performance.now(); let pz = 0, pAt = 0;
+      clearInterval(tq);
+      tq = setInterval(() => {
+        if (lock || !C()) return;
+        if (C().paused) { if (!pAt) pAt = performance.now(); return; }
+        if (pAt) { pz += performance.now() - pAt; pAt = 0; }
+        const k = 1 - (performance.now() - t0 - pz) / 1000 / lim;
+        bar.style.transform = `scaleX(${Math.max(0, k)})`;
+        if (k <= 0) { if (qs[i].mode === 'type') checkNow(true); else answer(null); }
+      }, 100);
+    }
+    function next() {
+      i++;
+      if (i < 10) { (qs[i].mode === 'type' ? showTyped : show)(); return; }
+      const list = missed.slice(0, 6).map(m => `<span style="display:block;font-size:13px;text-align:left">• <b>${m.w.fr}</b> = ${m.w.de}${m.mode === 'gr' ? ` <i>(${m.w.gr})</i>` : ''}</span>`).join('');
+      K.finish('franz', right, right * 2, `${right} von 10 richtig${missed.length ? '<br><span style="font-size:13px;font-weight:800">Nochmal anschauen:</span>' + list : ' – perfekt! 🎉'}`);
     }
     function show() {
       const q = qs[i], w = q.w, opts = options(q), correct = q.mode === 'gr' ? w.gr : q.mode === 'fr' ? w.de : w.fr;
@@ -6497,16 +6587,7 @@ const Games = (() => {
         ${opts.map((o, k) => `<button class="btn" data-ok="${o === correct ? 1 : 0}" data-txt="${encodeURIComponent(o)}" style="font-size:16px;text-align:left;padding:13px 14px;line-height:1.25;flex:none"><b style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#A5D8FF;margin-right:8px;vertical-align:middle">${'ABCD'[k]}</b>${o}</button>`).join('')}`);
       K.hud('✅ ' + right, (i + 1) + '/10');
       lock = false;
-      const bar = $('#qbar', a), t0 = performance.now(); let pz = 0, pAt = 0;
-      clearInterval(tq);
-      tq = setInterval(() => {
-        if (lock || !C()) return;
-        if (C().paused) { if (!pAt) pAt = performance.now(); return; }
-        if (pAt) { pz += performance.now() - pAt; pAt = 0; }
-        const k = 1 - (performance.now() - t0 - pz) / 1000 / LIM;
-        bar.style.transform = `scaleX(${Math.max(0, k)})`;
-        if (k <= 0) answer(null);
-      }, 100);
+      startTimer(LIM);
     }
     function answer(b) {
       lock = true; clearInterval(tq);
@@ -6521,18 +6602,16 @@ const Games = (() => {
       save();
       // nach der Antwort das Wort einmal vorlesen (zum Einprägen)
       if (q.mode !== 'gr') speak(q.w.fr);
-      setTimeout(() => {
-        i++;
-        if (i < 10) { show(); return; }
-        const list = missed.slice(0, 6).map(m => `<span style="display:block;font-size:13px;text-align:left">• <b>${m.w.fr}</b> = ${m.w.de}${m.mode === 'gr' ? ` <i>(${m.w.gr})</i>` : ''}</span>`).join('');
-        K.finish('franz', right, right * 2, `${right} von 10 richtig${missed.length ? '<br><span style="font-size:13px;font-weight:800">Nochmal anschauen:</span>' + list : ' – perfekt! 🎉'}`);
-      }, ok ? 900 : 2200);
+      setTimeout(next, ok ? 900 : 2200);
     }
     a.onclick = e => {
       const say = e.target.closest('[data-say]');
       if (say) { speak(qs[i].w.fr); return; }
       const tp = e.target.closest('[data-topic]');
-      if (tp) { build(tp.dataset.topic); i = 0; right = 0; missed = []; Snd.play('click'); show(); return; }
+      if (tp) { build(tp.dataset.topic); i = 0; right = 0; missed = []; Snd.play('click'); (qs[0].mode === 'type' ? showTyped : show)(); return; }
+      if (e.target.closest('[data-check]')) { checkNow(false); return; }
+      if (e.target.closest('[data-skip]')) { checkNow(true); return; }
+      if (e.target.closest('[data-next]')) { next(); return; }
       const b = e.target.closest('[data-ok]'); if (!b || lock) return;
       answer(b);
     };
