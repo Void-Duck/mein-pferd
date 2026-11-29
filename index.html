@@ -446,7 +446,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -454,6 +454,7 @@ const APP_VERSION = '1.15.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.16.0', items: ['🇫🇷 Französisch: Oben steht jetzt immer das französische Wort – du suchst die deutsche Bedeutung', '⏱️ Viel mehr Zeit: 2 Minuten zum Schreiben, 25 Sekunden zum Antippen'] },
   { v: '1.15.0', items: ['✍️ Französisch: Jetzt auch selbst schreiben! Leicht = antippen, Mittel = halb antippen, halb schreiben, Schwer = alles selbst schreiben (Französisch → Deutsch)', '😊 Kleine Tippfehler, Groß/klein und der Artikel zählen nicht als Fehler'] },
   { v: '1.14.0', items: ['🇫🇷 Neues Lernspiel: Französisch! Alle Vokabeln aus deiner Liste zum Ersten Weltkrieg und zur Französischen Revolution – plus ein paar Extra-Wörter', '🔊 Die französischen Wörter werden vorgelesen', '🔁 Wörter, die du falsch hattest, kommen öfter dran – und du kannst gezielt deine Fehler üben', '🔴 Auf Schwer fragt das Spiel auch die Zeitform der Verben ab'] },
   { v: '1.13.0', items: ['🪙 Barn Runner: Münzen auf Rampen und Kutschendächern sind jetzt gut zu sehen', '✨ Neue Münzen mit Rand, Hufeisen-Prägung und Glanz', '🐎 Dein Pferd galoppiert jetzt richtig – mit Schwebephase und angezogenen Hufen'] },
@@ -6449,7 +6450,7 @@ const Games = (() => {
   }
   window.FranzData = { VOC, TENSES, checkTyped };
 
-  Games.HINTS.franz = 'Lerne die Französisch-Vokabeln! Wähle ein Thema, dann gibt es 10 Fragen. 🔊 liest das französische Wort vor. Leicht: Antworten zum Antippen (Deutsch ↔ Französisch und Zeitformen). Mittel: halb antippen, halb selbst eintippen. Schwer: alles selbst eintippen – Französisch → Deutsch. Kleine Tippfehler, Groß/klein und der Artikel sind egal. Wörter, die du falsch hattest, kommen öfter dran.';
+  Games.HINTS.franz = 'Lerne die Französisch-Vokabeln! Wähle ein Thema, dann gibt es 10 Fragen. 🔊 liest das französische Wort vor. Oben steht immer das französische Wort, du suchst die deutsche Bedeutung. Leicht: Antworten zum Antippen. Mittel: halb antippen, halb selbst eintippen. Schwer: alles selbst eintippen. Kleine Tippfehler, Groß/klein und der Artikel sind egal. Wörter, die du falsch hattest, kommen öfter dran.';
 
   // ---------- Vorlesen (französische Stimme, wenn vorhanden) ----------
   function speak(txt) {
@@ -6483,7 +6484,7 @@ const Games = (() => {
   function Franz() {
     const a = K.area(), lvl = K.diff();
     a.style.background = 'linear-gradient(180deg,#E7F5FF,#FFF0F6)';
-    const NOPT = 4, LIM = D(20, 15, 15), LIM_TYPE = 45;
+    const NOPT = 4, LIM = 25, LIM_TYPE = 120;
     let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [];
     const wrap = inner => `<div style="position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div>`;
 
@@ -6507,9 +6508,7 @@ const Games = (() => {
       const typed = lvl === 2 ? words.map(() => true) : lvl === 1 ? shuffle(words.map((_, k) => k < 5)) : words.map(() => false);
       qs = words.map((w, k) => {
         if (typed[k]) return { w, mode: 'type' };
-        const modes = ['fr', 'de'];
-        if (w.k === 'verb') modes.push('gr');
-        return { w, mode: modes[Math.floor(Math.random() * modes.length)] };
+        return { w, mode: 'fr' };   // immer: oben Französisch, Antworten auf Deutsch
       });
     }
     function options(q) {
