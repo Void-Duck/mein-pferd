@@ -364,6 +364,71 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .gbox:has(.fdmodal) .row { flex-direction: column; align-items: stretch; }
 .gbox:has(.fdmodal) .row .btn { width: 100%; }
 
+/* Sattlerei (1.19) */
+#saddleHits { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+#saddleHits .shit { position: absolute; pointer-events: auto; background: none; border: 0; padding: 0; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+#saddleHits .shit:active { background: rgba(255,255,255,.25); }
+.sbench { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; box-sizing: border-box; max-width: 560px; margin: 0 auto; }
+.sb-top { flex: none; }
+.sb-order { background: #fff; border-radius: 16px; padding: 8px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.sb-cu { display: flex; align-items: center; gap: 8px; }
+.sb-cu .em { font-size: 30px; }
+.sb-cu b { display: block; font-size: 15px; } .sb-cu small { color: var(--ink2); font-weight: 700; font-size: 12px; }
+.sb-cu > div:nth-child(2) { flex: 1; }
+.sb-tgt { background: #FFF4E6; border-radius: 12px; padding: 2px 4px; }
+.sb-req { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; font-weight: 700; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; text-align: left; }
+.sb-req li.ok { color: #2B8A3E; } .sb-req li.bad { color: #C92A2A; }
+.gbox .sb-req { grid-template-columns: 1fr; margin: 6px auto; max-width: 300px; }
+.sb-rest { display: block; font-size: 11px; color: var(--ink2); font-weight: 700; margin-top: 2px; }
+.sb-own { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 8px 12px; font-size: 15px; }
+.sb-own b { flex: 1; } .sb-own .pill { font-weight: 900; font-size: 13px; }
+.sb-view { flex: 1 1 auto; min-height: 120px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 60%, #fff 0%, rgba(255,255,255,0) 70%); border-radius: 18px; }
+.sb-view svg { width: 100%; height: 100%; max-height: 300px; touch-action: none; }
+.sb-view .sp { cursor: pointer; }
+.sb-view .sp.hov { opacity: .75; }
+.sb-view .selmark { animation: selmove 1s linear infinite; }
+@keyframes selmove { to { stroke-dashoffset: -20; } }
+.sb-hint { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 800; color: var(--ink2); pointer-events: none; }
+.sb-hint.pop { animation: hintpop .5s; color: #D6336C; }
+@keyframes hintpop { 30% { transform: scale(1.12); } }
+.sb-parts, .sb-tabs { flex: none; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.sb-parts button, .sb-tabs button { flex: none; border: 0; border-radius: 14px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 800; background: rgba(255,255,255,.7); color: var(--ink); }
+.sb-parts button.on { background: #FF4D9D; color: #fff; }
+.sb-tabs button.on { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.sb-sw { flex: none; touch-action: none; }
+.swgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.swgrid.leder, .swgrid.buegel, .swgrid.deko { grid-template-columns: repeat(4, 1fr); }
+.swgrid.deko { grid-template-columns: repeat(5, 1fr); }
+.swgrid.form { grid-template-columns: repeat(3, 1fr); }
+.sw { position: relative; border: 0; background: #fff; border-radius: 12px; padding: 4px 2px 3px; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.sw.on { outline: 3px solid #FF4D9D; }
+.sw i { display: block; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15), 0 1px 3px rgba(0,0,0,.2); }
+.sw.big i { width: 40px; height: 34px; border-radius: 8px; box-shadow: none; }
+.sw.big i svg { width: 100%; height: 100%; }
+.sw.form i { height: auto; }
+.sw small { font-size: 9.5px; font-weight: 800; color: var(--ink2); line-height: 1.1; text-align: center; }
+.sw em { position: absolute; top: 1px; right: 2px; font-style: normal; font-size: 9px; font-weight: 900; background: #FFE066; border-radius: 6px; padding: 0 3px; color: #5F3DC4; }
+.sw-ghost { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; transform-origin: center; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+.sw-ghost i { display: block; width: 52px; height: 52px; border-radius: 50%; }
+.sw-ghost i svg { width: 100%; height: 100%; }
+.sb-foot { flex: none; display: flex; gap: 8px; }
+.sb-foot .btn { flex: 1; }
+.sk { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin: 0 auto; }
+.sk-head { text-align: center; } .sk-head .emoji { font-size: 34px; } .sk-head h2 { margin: 0; }
+.sk-box { background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.07); display: flex; flex-direction: column; gap: 6px; }
+.sk-box > b { font-size: 16px; } .sk-box p { margin: 0; font-size: 13px; }
+.sk-diff { font-size: 11.5px !important; color: var(--ink2); font-weight: 700; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.sk-card { background: #FFF4E6; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; font: inherit; text-align: center; }
+.sk-card.on { outline: 3px solid #40C057; }
+.sk-card b { font-size: 13px; }
+.sk-card.new { border: 2px dashed #E8B98A; background: #FFFBF5; justify-content: center; min-height: 150px; }
+.sk-card.new span { font-size: 30px; } .sk-card.new small { font-size: 11px; font-weight: 800; color: var(--ink2); }
+.sk-btns { display: flex; gap: 4px; } .sk-btns .btn { padding: 6px 8px; font-size: 12px; flex: none; }
+
+.gbox:has(.colbtns) .row { flex-direction: column; align-items: stretch; }
+.gbox:has(.colbtns) .row .btn { width: 100%; }
+
 </style>
 </head>
 <body>
@@ -399,6 +464,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
         <!-- Mitte: Pferd -->
         <section class="panel" id="centerStage">
           <div id="flies" style="position:absolute;left:25%;right:25%;top:35%;height:30%;pointer-events:none"></div>
+          <div id="saddleHits"></div>
           <div class="horsebox" id="centerBox"><div class="hwrap"></div></div>
           <button class="feeder" id="fdHeu" aria-label="Heuraufe"></button>
           <button class="feeder" id="fdWasser" aria-label="Tränke"></button>
@@ -472,7 +538,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.19.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -480,6 +546,7 @@ const APP_VERSION = '1.18.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.19.0', items: ['🪡 Neues Spiel: Sattlerei! Bau Sättel genau nach Kundenwunsch und verdien Münzen', '🎨 Zieh Farben, Leder, Steigbügel und Verzierungen einfach auf den Sattel', '🐴 Bau deinen eigenen Sattel – er hängt im Stall und du kannst dein Pferd damit aufsatteln', '🪝 Tipp im Stall auf einen Sattelhalter, um auf- oder abzusatteln'] },
   { v: '1.18.0', items: ['💧 Neuer Balken: Durst! Dein Pferd braucht jetzt auch Wasser', '🌾 Heuraufe und Tränke stehen jetzt neben deinem Pferd – füll sie auf, dann bedient es sich selbst, wenn du nicht da bist', '⬆️ Raufe und Tränke kannst du verbessern: schöner und mit Platz für mehr Futter und Wasser', '🧃 Neues Getränk: Apfel-Wasser'] },
   { v: '1.17.0', items: ['⭐ Neu: Dein Pferd hat jetzt ein Level (1 bis 15)! Für Minispiele und Pflege gibt es Erfahrungspunkte', '🍬 Bei jedem Level-Aufstieg gibt es ein besonderes Sammel-Bonbon für dein Bonbon-Glas', '⚡ Mit jedem Level mehr Energie und die Balken sinken langsamer', '🔒 Manche Sachen im Shop gibt es erst ab einem bestimmten Level – was du schon hast, bleibt dir', '🇫🇷 Französisch: 160 neue Wörter auf Uni-Niveau (Geschichte, wissenschaftliches Arbeiten, Gesellschaft, Verbindungswörter, Fachverben)'] },
   { v: '1.16.0', items: ['🇫🇷 Französisch: Oben steht jetzt immer das französische Wort – du suchst die deutsche Bedeutung', '⏱️ Viel mehr Zeit: 2 Minuten zum Schreiben, 25 Sekunden zum Antippen'] },
@@ -686,6 +753,7 @@ const SCENES = [
 ];
 
 const GAMES = [
+  { id: 'sattel', energy: 4, name: 'Sattlerei', icon: '🪡', desc: 'Bau Sättel nach Kundenwunsch – und deinen eigenen für Stall und Pferd!', color: '#B0652A', neu: '1.19.0' },
   { id: 'franz', energy: 3, name: 'Französisch', icon: '🇫🇷', desc: 'Vokabeln lernen: Erster Weltkrieg und Französische Revolution – mit Vorlesen!', color: '#1C7ED6', neu: '1.14.0' },
   { id: 'runner', energy: 20, name: 'Barn Runner', icon: '🐎', desc: 'Lauf über den Hof, weich Heuwagen aus, spring über Zäune und sammle Münzen!', color: '#F76707', neu: '1.9.0' },
   { id: 'kracher', energy: 3, name: 'Stall-Kracher', icon: '🍬', desc: 'Tausche Futter, bis 3 gleiche in einer Reihe sind – mit wenigen Zügen so viele Punkte wie möglich!', color: '#E64980', neu: '1.7.0' },
@@ -1083,7 +1151,18 @@ function horseSVG(horse, opts = {}) {
   }
 
   // --- Zubehör ---
-  function backItem() {
+  // eigener Sattel aus der Sattlerei (1.19) – beim Liegen/Schlafen abgesattelt
+  function customSaddle() {
+    const sid = eq.sattel;
+    if (!sid || lie || typeof saddleById !== 'function') return '';
+    const sd = saddleById(sid);
+    if (!sd) return '';
+    const sx = cx - rx * 0.18, by = backY(sx), sc = rx / 128;
+    const girth = 56 + (cy + ry * 0.9 - by) / sc;
+    return `<g transform="translate(${f(sx - 100 * sc)} ${f(by + 3 - 56 * sc)}) scale(${sc.toFixed(3)})">${saddleSVG(sd, { uid: id + 'sd', girth, initial: horse.name })}</g>`;
+  }
+  function backItem() { return backItem0() + customSaddle(); }
+  function backItem0() {
     const it = item('ruecken');
     if (!it) return '';
     const k = rx / 80;
@@ -1114,6 +1193,7 @@ function horseSVG(horse, opts = {}) {
     if (it.stars) {
       s += `<path d="${starPath(sx - w * 0.45, cy + ry * 0.12, 6)}" fill="${it.trim}"/><path d="${starPath(sx + w * 0.35, cy + ry * 0.22, 5)}" fill="${it.trim}"/><path d="${starPath(sx - w * 0.05, cy - ry * 0.25, 4)}" fill="${it.trim}"/>`;
     }
+    if (eq.sattel && !lie && typeof saddleById === 'function' && saddleById(eq.sattel)) return s;
     const sy = backY(sx);
     s += `<path d="M${f(sx - w * 0.6)},${f(sy - 4)} Q${f(sx - w * 0.68)},${f(sy - 16)} ${f(sx - w * 0.42)},${f(sy - 14)} Q${f(sx)},${f(sy - 4)} ${f(sx + w * 0.42)},${f(sy - 12)} Q${f(sx + w * 0.62)},${f(sy - 16)} ${f(sx + w * 0.62)},${f(sy - 2)} Q${f(sx)},${f(sy + 14)} ${f(sx - w * 0.6)},${f(sy - 4)} Z" fill="#7A4A26"/>`;
     s += `<path d="M${f(sx - 2)},${f(sy + 4)} L${f(sx - 2)},${f(cy + ry * 0.62)}" stroke="#5A3A20" stroke-width="3"/><rect x="${f(sx - 7)}" y="${f(cy + ry * 0.6)}" width="10" height="7" rx="2" fill="none" stroke="#B9B9B9" stroke-width="2.4"/>`;
@@ -1861,7 +1941,12 @@ function migrate(st) {
   if (st.horse) {
     st.horse.equip = st.horse.equip || {};
     // Zubehör, das es nicht mehr gibt, ablegen (bleibt aber als gekauft gespeichert)
-    for (const sl in st.horse.equip) if (!ITEMS.some(i => i.id === st.horse.equip[sl])) delete st.horse.equip[sl];
+    for (const sl in st.horse.equip) if (sl !== 'sattel' && !ITEMS.some(i => i.id === st.horse.equip[sl])) delete st.horse.equip[sl];
+    // ab 1.19: eigene Sättel aus der Sattlerei
+    if (!Array.isArray(st.saddles)) st.saddles = [];
+    st.saddles = st.saddles.filter(x => x && typeof x === 'object' && x.id).map(x => { saddleFix(x); x.name = String(x.name || 'Sattel').slice(0, 16); return x; });
+    if (typeof st.saddleSlots !== 'number' || st.saddleSlots < SADDLE_SLOTS) st.saddleSlots = SADDLE_SLOTS;
+    if (st.horse.equip.sattel && !st.saddles.some(x => x.id === st.horse.equip.sattel)) delete st.horse.equip.sattel;
   }
   if (!SCENES.some(x => x.id === st.scene)) st.scene = 'weide';
   st.v = Math.max(st.v || 1, SAVE_VERSION);
@@ -2474,8 +2559,9 @@ function openLevel() {
 let panel = 1, tool = 'hand';
 
 function renderScene() {
-  $('#sceneBg').innerHTML = sceneSVG(displayScene()) + `<div id="tint"></div><div id="nightsky">${nightSkySVG()}</div><div id="lamp"></div>`;
+  $('#sceneBg').innerHTML = sceneSVG(displayScene()) + (S.horse && displayScene() === 'stall' ? saddleWallSVG() : '') + `<div id="tint"></div><div id="nightsky">${nightSkySVG()}</div><div id="lamp"></div>`;
   applyPhase();
+  placeSaddleHits();
 }
 function renderTop() {
   const B = byId(BREEDS, S.horse ? S.horse.breed : 'pony');
@@ -3184,6 +3270,7 @@ function layout() {
   placeHorse($('#centerBox'), $('#centerStage'), { bottomPad: 78, topPad: 20, wFrac: 0.92 });
   placeHorse($('#foodBox'), $('#foodStage'), { bottomPad: 6, topPad: 0, wFrac: 0.8 });
   if (views.creator) placeHorse($('#creatorBox'), $('#cprev'), { wFrac: 0.8, topPad: 50, bottomPad: 30 });
+  placeSaddleHits();
 }
 window.addEventListener('resize', () => setTimeout(layout, 60));
 
@@ -3215,6 +3302,7 @@ function startMain(first) {
       lastSelf = '';
     }, 20000);
     $('#fdHeu').onclick = () => { Snd.play('click'); openFeeder('heu'); };
+    $('#saddleHits').onclick = e => { const b = e.target.closest('[data-slot]'); if (b) { Snd.play('click'); openWallSlot(+b.dataset.slot); } };
     $('#fdWasser').onclick = () => { Snd.play('click'); openFeeder('wasser'); };
     setInterval(() => { if (Math.random() < 0.6) chatter(); }, 14000);
     setInterval(applyPhase, 60000);
@@ -6352,6 +6440,7 @@ const Games = (() => {
     const rainbowMane = (byId(MANE_COLORS, S.horse.mane) || {}).color === 'rainbow';
     const maneStyle = S.horse.maneStyle || 'offen';
     const padItem = S.horse.equip && S.horse.equip.ruecken ? byId(ITEMS, S.horse.equip.ruecken) : null;
+    const mySaddle = S.horse.equip && S.horse.equip.sattel ? saddleById(S.horse.equip.sattel) : null;
     const maneFill = () => {
       if (!rainbowMane) return maneC;
       const g = ctx.createLinearGradient(-0.3, -1.8, 0.3, 0);
@@ -6446,6 +6535,27 @@ const Games = (() => {
       }
       // --- Körper von hinten: schlichte runde Form (nicht betont)
       ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, hip - rh * 0.5, 0.31, rh * 0.54, 0, 0, 7); ctx.fill();
+      // --- eigener Sattel aus der Sattlerei (von hinten: Sattelblätter, Hinterzwiesel, Bügel)
+      if (mySaddle) {
+        const sd = mySaddle, kc = satC(sd.korpus.c), bc = satC(sd.blatt.c), rc = satC(sd.riemen.c);
+        const B = SAT_BUEGEL.find(b => b.id === sd.buegel.m) || SAT_BUEGEL[0];
+        const uc = B.id === 'bunt' ? satC(sd.buegel.c) : B.id === 'regenbogen' ? RAINBOW[Math.floor(t * 3) % RAINBOW.length] : B.c;
+        const wst = sd.form === 'western', flapH = sd.form === 'dressur' ? 0.34 : wst ? 0.24 : 0.27;
+        const sw = Math.sin(run) * 0.02;
+        for (const sd2 of [-1, 1]) {
+          ctx.fillStyle = bc; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(sd2 > 0 ? 0.2 : -0.36, top - 0.02, 0.16, flapH, 0.05); else ctx.rect(sd2 > 0 ? 0.2 : -0.36, top - 0.02, 0.16, flapH); ctx.fill();
+          ctx.strokeStyle = shade(bc, -0.35); ctx.lineWidth = 0.012; ctx.stroke();
+          // Steigbügelriemen + Bügel
+          const lx = sd2 * 0.37, ly = top + flapH + 0.08 + sw * sd2;
+          ctx.strokeStyle = rc; ctx.lineWidth = wst ? 0.07 : 0.03; ctx.beginPath(); ctx.moveTo(sd2 * 0.33, top + 0.02); ctx.lineTo(lx, ly); ctx.stroke();
+          ctx.strokeStyle = uc; ctx.lineWidth = 0.022; ctx.beginPath(); ctx.moveTo(lx - 0.045, ly + 0.09); ctx.lineTo(lx - 0.03, ly); ctx.lineTo(lx + 0.03, ly); ctx.lineTo(lx + 0.045, ly + 0.09); ctx.closePath(); ctx.stroke();
+        }
+        // Hinterzwiesel (Sitz-Rückseite) oben auf dem Rücken
+        ctx.fillStyle = kc; ctx.beginPath(); ctx.moveTo(-0.2, top + 0.04); ctx.quadraticCurveTo(-0.2, top - 0.12, 0, top - 0.13); ctx.quadraticCurveTo(0.2, top - 0.12, 0.2, top + 0.04); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = shade(kc, -0.35); ctx.lineWidth = 0.012; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(-0.06, top - 0.08, 0.08, 0.025, -0.2, 0, 7); ctx.fill();
+        if (sd.deko.t !== 'keine') { ctx.fillStyle = satC(sd.deko.c); ctx.beginPath(); ctx.arc(0, top - 0.05, 0.03, 0, 7); ctx.fill(); }
+      }
       // --- Schweif (gefüllt, schwingt)
       const sway = Math.sin(run + 0.8) * 0.06 - (lane * LANE - px) * 0.12 + bumpDir * bumpT * 0.5;
       const tl = air ? 0.55 : 0.72 - susp * 0.14, ty = top + 0.06;
@@ -7063,6 +7173,522 @@ const Games = (() => {
   }
 
   Object.assign(Games.FNS, { franz: Franz });
+})();
+
+// ===== Sattlerei (1.19): Sättel bauen – Kundenaufträge (Minispiel) und eigene Sättel für Stall & Pferd =====
+
+// ---------- Daten ----------
+const SAT_COLORS = [
+  { id: 'braun', name: 'Braun', c: '#7B4A26' }, { id: 'cognac', name: 'Cognac', c: '#B0652A' }, { id: 'hellbraun', name: 'Hellbraun', c: '#C99A63' },
+  { id: 'schwarz', name: 'Schwarz', c: '#2E2A28' }, { id: 'creme', name: 'Creme', c: '#EFE1C2' }, { id: 'weiss', name: 'Weiß', c: '#FAFAFA' },
+  { id: 'rot', name: 'Rot', c: '#D9302C' }, { id: 'rosa', name: 'Rosa', c: '#FF8CC4' }, { id: 'pink', name: 'Pink', c: '#E64980' },
+  { id: 'lila', name: 'Lila', c: '#8D63E8' }, { id: 'blau', name: 'Blau', c: '#2F5BD3' }, { id: 'hellblau', name: 'Hellblau', c: '#6CC0F5' },
+  { id: 'tuerkis', name: 'Türkis', c: '#14B8A6' }, { id: 'gruen', name: 'Grün', c: '#2F9E44' }, { id: 'gelb', name: 'Gelb', c: '#FCC419' },
+  { id: 'orange', name: 'Orange', c: '#FD7E14' }, { id: 'gold', name: 'Gold', c: '#D4A72C' }, { id: 'silber', name: 'Silber', c: '#BFC6CE' },
+];
+const SAT_LEDER = [
+  { id: 'glatt', name: 'Glattleder', price: 0 }, { id: 'wild', name: 'Wildleder', price: 0 }, { id: 'lack', name: 'Lackleder', price: 500 },
+  { id: 'samt', name: 'Samt', price: 600 }, { id: 'kroko', name: 'Kroko-Prägung', price: 700 }, { id: 'fell', name: 'Lammfell', price: 800 },
+  { id: 'glitzer', name: 'Glitzerstoff', price: 1000 },
+];
+const SAT_BUEGEL = [
+  { id: 'silber', name: 'Edelstahl', price: 0, c: '#C9CFD6' }, { id: 'holz', name: 'Holz', price: 0, c: '#A86B3C' },
+  { id: 'schwarz', name: 'Schwarz matt', price: 300, c: '#3A3F44' }, { id: 'bunt', name: 'Bunt', price: 300, c: null },
+  { id: 'gold', name: 'Gold', price: 1000, c: '#E5B22B' }, { id: 'rose', name: 'Roségold', price: 1000, c: '#E8A090' },
+  { id: 'regenbogen', name: 'Regenbogen', price: 1500, c: null },
+];
+const SAT_DEKO = [
+  { id: 'keine', name: 'Keine', price: 0 }, { id: 'naht', name: 'Ziernaht', price: 0 }, { id: 'nieten', name: 'Nieten', price: 300 },
+  { id: 'sterne', name: 'Sterne', price: 300 }, { id: 'herzen', name: 'Herzen', price: 300 }, { id: 'blumen', name: 'Blumen', price: 400 },
+  { id: 'initiale', name: 'Initiale', price: 500 }, { id: 'concho', name: 'Conchos', price: 600 }, { id: 'strass', name: 'Strasssteine', price: 800 },
+];
+const SAT_FORMS = [
+  { id: 'english', name: 'Springsattel', price: 0 }, { id: 'dressur', name: 'Dressursattel', price: 0 }, { id: 'western', name: 'Westernsattel', price: 500 },
+];
+const SAT_PARTS = [
+  { id: 'korpus', name: 'Korpus' }, { id: 'blatt', name: 'Sattelblatt' }, { id: 'riemen', name: 'Riemen' },
+  { id: 'buegel', name: 'Steigbügel' }, { id: 'deko', name: 'Verzierung' },
+];
+const SADDLE_SLOTS = 3, SADDLE_SLOT_EXTRA = { price: 2500, lvl: 4 }, SADDLE_SLOTS_MAX = 4;
+const satC = id => (SAT_COLORS.find(x => x.id === id) || SAT_COLORS[0]).c;
+const satName = (list, id) => (list.find(x => x.id === id) || list[0]).name;
+function saddleDefault() {
+  return { form: 'english', korpus: { m: 'glatt', c: 'braun' }, blatt: { m: 'glatt', c: 'braun' }, riemen: { m: 'glatt', c: 'braun' }, buegel: { m: 'silber', c: 'rosa' }, deko: { t: 'keine', c: 'gold' } };
+}
+function saddleCost(sd) {
+  const pr = (l, id) => (l.find(x => x.id === id) || { price: 0 }).price;
+  return pr(SAT_FORMS, sd.form) + pr(SAT_LEDER, sd.korpus.m) + pr(SAT_LEDER, sd.blatt.m) + pr(SAT_LEDER, sd.riemen.m) + pr(SAT_BUEGEL, sd.buegel.m) + pr(SAT_DEKO, sd.deko.t);
+}
+function saddleById(id) { return (S && S.saddles || []).find(x => x.id === id) || null; }
+function saddleFix(sd) {
+  // fehlende/ungültige Werte reparieren (Spielstand-Sicherheit)
+  const d = saddleDefault(), ok = (l, v) => l.some(x => x.id === v);
+  if (!ok(SAT_FORMS, sd.form)) sd.form = d.form;
+  for (const p of ['korpus', 'blatt', 'riemen']) { sd[p] = sd[p] || {}; if (!ok(SAT_LEDER, sd[p].m)) sd[p].m = 'glatt'; if (!ok(SAT_COLORS, sd[p].c)) sd[p].c = 'braun'; }
+  sd.buegel = sd.buegel || {}; if (!ok(SAT_BUEGEL, sd.buegel.m)) sd.buegel.m = 'silber'; if (!ok(SAT_COLORS, sd.buegel.c)) sd.buegel.c = 'rosa';
+  sd.deko = sd.deko || {}; if (!ok(SAT_DEKO, sd.deko.t)) sd.deko.t = 'keine'; if (!ok(SAT_COLORS, sd.deko.c)) sd.deko.c = 'gold';
+  return sd;
+}
+
+// ---------- Zeichnen (Seitenansicht, Pferd schaut nach rechts; Koordinaten 0..200 × 0..180) ----------
+const SAT_SHAPES = {
+  english: {
+    korpus: 'M28,58 Q24,40 36,22 Q42,14 50,21 Q64,46 100,48 Q134,48 147,32 Q154,24 160,32 Q164,48 154,60 Q100,70 28,58 Z',
+    panel: 'M34,58 Q100,74 152,60 Q150,72 140,75 L46,73 Q36,70 34,58 Z',
+    blatt: 'M64,56 Q58,58 60,70 L68,120 Q70,130 82,130 L126,128 Q140,127 140,114 L144,62 Z',
+    knee: 'M128,62 Q148,66 142,118 Q140,126 132,124 Q137,92 128,62 Z',
+    leder: [97, 50, 7, 84], bx: 100, by: 132, girthX: 108, girthY: 124, deko: [[96, 96, 1], [84, 112, 0.7], [44, 34, 0.6]],
+  },
+  dressur: {
+    korpus: 'M28,60 Q20,36 32,12 Q40,4 48,14 Q66,46 100,48 Q132,48 146,30 Q152,22 158,30 Q162,48 152,62 Q100,72 28,60 Z',
+    panel: 'M34,60 Q100,76 150,62 Q148,74 138,77 L46,75 Q36,72 34,60 Z',
+    blatt: 'M70,56 Q64,58 66,70 L72,146 Q74,156 86,156 L118,154 Q130,153 130,142 L138,62 Z',
+    knee: 'M122,62 Q141,70 134,144 Q132,152 124,148 Q131,100 122,62 Z',
+    leder: [97, 50, 7, 108], bx: 100, by: 156, girthX: 108, girthY: 150, deko: [[98, 100, 1], [92, 128, 0.7], [40, 26, 0.6]],
+  },
+  western: {
+    korpus: 'M24,62 Q22,40 34,30 Q42,24 48,32 Q66,52 100,52 Q128,52 140,40 L144,18 Q138,10 146,8 L160,8 Q166,10 158,18 L154,44 Q160,56 156,64 Q100,74 24,62 Z',
+    panel: 'M30,62 Q100,78 152,64 Q150,74 140,76 L42,76 Q32,72 30,62 Z',
+    blatt: 'M30,60 L170,60 Q177,60 177,68 L175,114 Q175,122 167,122 L33,122 Q25,122 25,114 L25,68 Q25,60 30,60 Z',
+    knee: '',
+    fender: 'M86,58 L114,58 Q125,100 118,138 L82,138 Q75,100 86,58 Z',
+    bx: 100, by: 138, girthX: 134, girthY: 116, deko: [[52, 92, 0.9], [152, 92, 0.9], [100, 66, 0.55]],
+  },
+};
+function satDefs(u, sd) {
+  // Muster und Glanz für die Materialien (Muster sind durchsichtig und liegen über der Grundfarbe)
+  return `<defs>
+    <linearGradient id="${u}sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <linearGradient id="${u}gl" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".28" stop-color="#fff" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>
+    <radialGradient id="${u}sv" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+    <pattern id="${u}pw" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#000" opacity=".16"/><circle cx="4.5" cy="4" r=".7" fill="#fff" opacity=".18"/></pattern>
+    <pattern id="${u}pk" width="9" height="7" patternUnits="userSpaceOnUse"><rect x=".8" y=".8" width="7.4" height="5.4" rx="2" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1"/><rect x="2" y="1.6" width="3" height="1.4" rx=".7" fill="#fff" opacity=".22"/></pattern>
+    <pattern id="${u}pf" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2.4" fill="#fff" opacity=".28"/><circle cx="6" cy="6" r="2.4" fill="#fff" opacity=".22"/><circle cx="6" cy="2" r="1.4" fill="#000" opacity=".08"/></pattern>
+    <pattern id="${u}pg" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#fff" opacity=".95"/><circle cx="7" cy="8" r=".8" fill="#FFF3BF"/><circle cx="8" cy="2" r=".6" fill="#D0EBFF"/><circle cx="4" cy="7.5" r=".5" fill="#FFDEEB"/></pattern>
+    <linearGradient id="${u}rb" x1="0" y1="0" x2="1" y2="1">${RAINBOW.map((c, i) => `<stop offset="${(i / (RAINBOW.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>
+  </defs>`;
+}
+// Fläche in Material + Farbe
+function satFill(d, m, c, u, extra = '') {
+  const col = satC(c);
+  let s = `<path d="${d}" fill="${col}" ${extra}/>`;
+  if (m === 'glatt') s += `<path d="${d}" fill="url(#${u}sh)"/>`;
+  else if (m === 'wild') s += `<path d="${d}" fill="url(#${u}pw)"/><path d="${d}" fill="#000" opacity=".06"/>`;
+  else if (m === 'lack') s += `<path d="${d}" fill="url(#${u}gl)"/>`;
+  else if (m === 'samt') s += `<path d="${d}" fill="url(#${u}sv)"/>`;
+  else if (m === 'kroko') s += `<path d="${d}" fill="url(#${u}pk)"/><path d="${d}" fill="url(#${u}sh)"/>`;
+  else if (m === 'fell') s += `<path d="${d}" fill="url(#${u}pf)"/><path d="${d}" fill="none" stroke="${shade(col, 0.35)}" stroke-width="3.2" stroke-dasharray=".1 4" stroke-linecap="round"/>`;
+  else if (m === 'glitzer') s += `<path d="${d}" fill="url(#${u}pg)"/><path d="${d}" fill="url(#${u}sh)"/>`;
+  return s + `<path d="${d}" fill="none" stroke="${shade(col, -0.35)}" stroke-width="1.3" stroke-linejoin="round"/>`;
+}
+function satRect(x, y, w, h) { return `M${x},${y} h${w} v${h} h${-w} Z`; }
+function satBuegel(sd, u) {
+  const F = SAT_SHAPES[sd.form], B = SAT_BUEGEL.find(b => b.id === sd.buegel.m) || SAT_BUEGEL[0];
+  const col = B.id === 'bunt' ? satC(sd.buegel.c) : B.id === 'regenbogen' ? `url(#${u}rb)` : B.c;
+  const dk = B.id === 'regenbogen' ? '#7048E8' : shade(B.id === 'bunt' ? satC(sd.buegel.c) : B.c, -0.3);
+  const x = F.bx, y = F.by;
+  if (sd.form === 'western') {
+    return `<path d="M${x - 16},${y} L${x + 16},${y} L${x + 20},${y + 24} L${x - 20},${y + 24} Z" fill="${col}" stroke="${dk}" stroke-width="1.5"/>
+      <path d="M${x - 10},${y + 6} L${x + 10},${y + 6} L${x + 12},${y + 18} L${x - 12},${y + 18} Z" fill="${dk}" opacity=".55"/>
+      ${B.id === 'holz' ? `<path d="M${x - 15},${y + 3} L${x + 15},${y + 3} M${x - 17},${y + 21} L${x + 17},${y + 21}" stroke="${dk}" stroke-width=".8" opacity=".5"/>` : `<path d="M${x - 14},${y + 2} L${x - 6},${y + 2}" stroke="#fff" stroke-width="1.5" opacity=".6"/>`}`;
+  }
+  return `<path d="M${x - 9},${y + 2} Q${x},${y - 5} ${x + 9},${y + 2} L${x + 13},${y + 21} L${x - 13},${y + 21} Z" fill="none" stroke="${col}" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M${x - 9},${y + 2} Q${x},${y - 5} ${x + 9},${y + 2} L${x + 13},${y + 21} L${x - 13},${y + 21} Z" fill="none" stroke="${dk}" stroke-width=".8" stroke-linejoin="round" opacity=".6"/>
+    <rect x="${x - 15}" y="${y + 18}" width="30" height="5.5" rx="2.4" fill="${col}" stroke="${dk}" stroke-width=".8"/>
+    ${B.id === 'regenbogen' ? '' : `<path d="M${x - 7},${y + 1} Q${x},${y - 3} ${x + 6},${y}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>`}`;
+}
+function satDeko(sd, u, initial) {
+  const t = sd.deko.t, col = satC(sd.deko.c), F = SAT_SHAPES[sd.form];
+  if (t === 'keine') return '';
+  const inset = (d, cx, cy, k) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 2.4" transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})"/>`;
+  if (t === 'naht') {
+    const b = sd.form === 'western' ? [100, 91, 0.9] : sd.form === 'dressur' ? [100, 104, 0.86] : [102, 92, 0.84];
+    return inset(F.blatt, b[0], b[1], b[2]) + inset(F.korpus, 94, 50, 0.86);
+  }
+  let s = '';
+  if (t === 'nieten' || t === 'strass') {
+    // Reihe entlang der Sitzkante + Blattkante
+    const pts = [];
+    for (let i = 0; i < 9; i++) { const k = i / 8; pts.push([40 + k * 112, 60 + Math.sin(k * Math.PI) * 6]); }
+    const yb = sd.form === 'western' ? 116 : sd.form === 'dressur' ? 150 : 124;
+    const x0 = sd.form === 'western' ? 34 : sd.form === 'dressur' ? 80 : 76, x1 = sd.form === 'western' ? 166 : sd.form === 'dressur' ? 122 : 130;
+    for (let i = 0; i < 6; i++) pts.push([x0 + (x1 - x0) * i / 5, yb]);
+    for (const [x, y] of pts) s += t === 'nieten'
+      ? `<circle cx="${f(x)}" cy="${f(y)}" r="2.3" fill="${col}" stroke="${shade(col, -0.35)}" stroke-width=".6"/><circle cx="${f(x - 0.7)}" cy="${f(y - 0.7)}" r=".7" fill="#fff" opacity=".8"/>`
+      : `<path d="M${f(x)},${f(y - 3)} L${f(x + 2.6)},${f(y)} L${f(x)},${f(y + 3)} L${f(x - 2.6)},${f(y)} Z" fill="${col}" stroke="#fff" stroke-width=".6"/><circle cx="${f(x - 0.6)}" cy="${f(y - 1)}" r=".7" fill="#fff"/>`;
+    return s;
+  }
+  for (const [x, y, k] of F.deko) {
+    if (t === 'sterne') s += `<path d="${starPath(x, y, 9 * k, 4 * k)}" fill="${col}" stroke="${shade(col, -0.3)}" stroke-width=".8" stroke-linejoin="round"/>`;
+    else if (t === 'herzen') s += `<path d="${heartPath(x, y + 1, 15 * k)}" fill="${col}" stroke="${shade(col, -0.3)}" stroke-width=".8"/>`;
+    else if (t === 'blumen') { for (let p = 0; p < 5; p++) { const a = p * 1.2566; s += `<circle cx="${f(x + Math.cos(a) * 4.4 * k)}" cy="${f(y + Math.sin(a) * 4.4 * k)}" r="${f(3.6 * k)}" fill="${col}"/>`; } s += `<circle cx="${x}" cy="${y}" r="${f(2.8 * k)}" fill="${sd.deko.c === 'gelb' ? '#FF922B' : '#FFE066'}"/>`; }
+    else if (t === 'concho') s += `<circle cx="${x}" cy="${y}" r="${f(8 * k)}" fill="#DEE2E6" stroke="#868E96" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${f(5 * k)}" fill="${col}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${f(x + Math.cos(i * 0.785) * 6.6 * k)}" cy="${f(y + Math.sin(i * 0.785) * 6.6 * k)}" r="${f(0.8 * k)}" fill="#868E96"/>`).join('')}`;
+    else if (t === 'initiale') { if (k < 1 && sd.form !== 'western') continue; s += `<circle cx="${x}" cy="${y}" r="${f(10 * k)}" fill="none" stroke="${col}" stroke-width="1.6"/><text x="${x}" y="${f(y + 4.6 * k)}" font-size="${f(14 * k)}" font-weight="900" font-family="Georgia,serif" text-anchor="middle" fill="${col}">${esc((initial || 'A').trim().charAt(0).toUpperCase() || 'A')}</text>`; }
+  }
+  return s;
+}
+// opts: uid, hit (Teile antippbar), sel (markierter Teil), girth (Länge des Sattelgurts, lokale y-Koordinate), initial, noGirth
+function saddleSVG(sd, o = {}) {
+  const u = o.uid || 'sd' + Math.random().toString(36).slice(2, 7), F = SAT_SHAPES[sd.form] || SAT_SHAPES.english;
+  const P = (id, inner) => o.hit ? `<g data-part="${id}" class="sp">${inner}</g>` : inner;
+  const korpusCol = satC(sd.korpus.c), riemenCol = satC(sd.riemen.c);
+  let s = satDefs(u, sd);
+  // Gurt
+  if (!o.noGirth) { const gy = o.girth || 168; s += P('riemen', satFill(satRect(F.girthX, F.girthY, sd.form === 'western' ? 12 : 10, Math.max(4, gy - F.girthY)), sd.riemen.m === 'fell' ? 'fell' : 'glatt', sd.riemen.c, u) + `<rect x="${F.girthX - 1}" y="${F.girthY + 2}" width="${sd.form === 'western' ? 14 : 12}" height="5" rx="1.5" fill="none" stroke="#ADB5BD" stroke-width="1.4"/>`); }
+  // Sattelblatt
+  s += P('blatt', satFill(F.blatt, sd.blatt.m, sd.blatt.c, u));
+  // Western: Fender (breiter Steigbügelriemen) über dem Blatt
+  if (sd.form === 'western') s += P('riemen', satFill(F.fender, sd.riemen.m, sd.riemen.c, u));
+  // Kissen unter dem Sitz + Sitz/Korpus
+  s += P('korpus', `<path d="${F.panel}" fill="${shade(korpusCol, -0.25)}"/>` + satFill(F.korpus, sd.korpus.m, sd.korpus.c, u) + (F.knee ? satFill(F.knee, sd.korpus.m, sd.korpus.c, u) : '') +
+    (sd.form === 'western' ? `<ellipse cx="153" cy="9" rx="8" ry="2.6" fill="${shade(korpusCol, -0.2)}"/>` : ''));
+  // Steigbügelriemen (englisch/dressur) über dem Blatt
+  if (sd.form !== 'western') { const [x, y, w, h] = F.leder; s += P('riemen', satFill(satRect(x, y, w, h), sd.riemen.m, sd.riemen.c, u) + `<rect x="${x - 1.5}" y="${y + 6}" width="${w + 3}" height="6" rx="1.5" fill="none" stroke="#ADB5BD" stroke-width="1.3"/>`); }
+  s += P('buegel', satBuegel(sd, u));
+  if (sd.deko.t !== 'keine') s += P('deko', satDeko(sd, u, o.initial));
+  // Markierung des gewählten Teils
+  if (o.sel && o.sel !== 'alle') {
+    const out = { korpus: F.korpus, blatt: F.blatt, riemen: sd.form === 'western' ? F.fender : satRect(...F.leder), buegel: `M${F.bx - 18},${F.by - 6} h36 v34 h-36 Z`, deko: F.blatt }[o.sel];
+    if (out) s += `<path class="selmark" d="${out}" fill="none" stroke="#FF4D9D" stroke-width="2.4" stroke-dasharray="6 4" pointer-events="none"/>`;
+  } else if (o.sel === 'alle') s += `<path class="selmark" d="${F.korpus}" fill="none" stroke="#FF4D9D" stroke-width="2.4" stroke-dasharray="6 4" pointer-events="none"/><path class="selmark" d="${F.blatt}" fill="none" stroke="#FF4D9D" stroke-width="2.4" stroke-dasharray="6 4" pointer-events="none"/>`;
+  return s;
+}
+const saddleIcon = (sd, w = 80, name) => `<svg viewBox="16 0 168 ${sd.form === 'dressur' ? 182 : 168}" style="width:${w}px;height:auto;display:block">${saddleSVG(sd, { girth: sd.form === 'dressur' ? 166 : 150, initial: name || (S && S.horse && S.horse.name) })}</svg>`;
+
+// ---------- Stall: Sattelkammer an der Wand ----------
+const WALL_X = [104, 162, 220, 278], WALL_Y = 232, WALL_K = 0.42;
+function saddleWallSVG() {
+  const n = Math.min(SADDLE_SLOTS_MAX, S.saddleSlots || SADDLE_SLOTS), list = S.saddles || [];
+  const worn = S.horse && S.horse.equip && S.horse.equip.sattel, onHorse = worn && !isAsleep();
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" class="scene-svg" style="position:absolute;inset:0">`;
+  s += `<rect x="${WALL_X[0] - 34}" y="${WALL_Y - 26}" width="${WALL_X[n - 1] - WALL_X[0] + 68}" height="7" rx="3" fill="#7A5230"/>`;
+  for (let i = 0; i < n; i++) {
+    const x = WALL_X[i], sd = list[i];
+    // Sattelhalter (Halbmond aus Holz)
+    s += `<path d="M${x - 18},${WALL_Y - 21} L${x + 18},${WALL_Y - 21} L${x + 15},${WALL_Y - 4} Q${x},${WALL_Y + 3} ${x - 15},${WALL_Y - 4} Z" fill="#8A5E35" stroke="#5E3D20" stroke-width="1.2"/>`;
+    if (sd && !(onHorse && worn === sd.id)) {
+      s += `<g transform="translate(${f(x - 100 * WALL_K)} ${f(WALL_Y - 4 - 56 * WALL_K)}) scale(${WALL_K})">${saddleSVG(sd, { uid: 'w' + i, girth: 138, initial: S.horse && S.horse.name })}</g>`;
+    }
+    if (sd) {
+      const nm = esc(sd.name.length > 13 ? sd.name.slice(0, 12) + '…' : sd.name);
+      s += `<rect x="${x - 27}" y="${WALL_Y + 44}" width="54" height="11" rx="3" fill="${onHorse && worn === sd.id ? '#D3F9D8' : '#F1E4C8'}" stroke="#8A5E35" stroke-width="1"/><text x="${x}" y="${WALL_Y + 52}" font-size="7" font-weight="800" text-anchor="middle" fill="#5E3D20" font-family="ui-rounded,system-ui,sans-serif">${onHorse && worn === sd.id ? 'am Pferd' : nm}</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+// unsichtbare Tipp-Flächen über den Sattelhaltern (liegen im mittleren Bereich, unter dem Pferd)
+function placeSaddleHits() {
+  const box = $('#saddleHits');
+  if (!box) return;
+  if (!S.horse || displayScene() !== 'stall') { box.innerHTML = ''; return; }
+  const bg = $('#sceneBg').getBoundingClientRect(), app = $('#app').getBoundingClientRect(), st = $('#centerStage').getBoundingClientRect();
+  if (!bg.width) return;
+  const sc = Math.max(bg.width / 400, bg.height / 600), ox = bg.left + (bg.width - 400 * sc) / 2, oy = bg.top + bg.height - 600 * sc;
+  const n = Math.min(SADDLE_SLOTS_MAX, S.saddleSlots || SADDLE_SLOTS);
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const x = ox + WALL_X[i] * sc - app.left, y = oy + (WALL_Y - 22) * sc - st.top;
+    h += `<button class="shit" data-slot="${i}" style="left:${(x - 30 * sc).toFixed(0)}px;top:${y.toFixed(0)}px;width:${(60 * sc).toFixed(0)}px;height:${(80 * sc).toFixed(0)}px" aria-label="Sattel ${i + 1}"></button>`;
+  }
+  box.innerHTML = h;
+}
+async function openWallSlot(i) {
+  touchAwake();
+  const sd = (S.saddles || [])[i];
+  if (!sd) {
+    const r = await modal(`<div class="emoji">🪝</div><h2>Freier Sattelhalter</h2><p>Bau in der <b>Sattlerei</b> deinen eigenen Sattel – er hängt dann hier im Stall.</p>`, [{ label: '🪡 Zur Sattlerei', pri: true, value: 'go' }, { label: 'Schließen', value: null }]);
+    if (r === 'go') Games.open('sattel');
+    return;
+  }
+  const worn = S.horse.equip.sattel === sd.id;
+  const r = await modal(`<div class="colbtns" style="width:170px;margin:0 auto">${saddleIcon(sd, 170)}</div><h2>${esc(sd.name)}</h2><p style="font-size:13px;color:var(--ink2)">${satName(SAT_FORMS, sd.form)} · ${satName(SAT_COLORS, sd.korpus.c)} / ${satName(SAT_COLORS, sd.blatt.c)} · Bügel ${satName(SAT_BUEGEL, sd.buegel.m)}</p>`,
+    [{ label: worn ? 'Absatteln' : '🐴 Aufsatteln', pri: true, value: 'wear' }, { label: '🪡 In der Sattlerei ändern', value: 'edit' }, { label: 'Schließen', value: null }]);
+  if (r === 'wear') wearSaddle(worn ? null : sd.id);
+  else if (r === 'edit') Games.open('sattel');
+}
+function wearSaddle(id) {
+  const eq = S.horse.equip = S.horse.equip || {};
+  if (id) { eq.sattel = id; Snd.play('sparkle'); if (views.center) views.center.anim('hop', 700); setTimeout(() => say(['Wie sehe ich aus? 😍', 'Der passt perfekt!', 'Los, lass uns ausreiten! 🐎'][Math.floor(Math.random() * 3)]), 300); }
+  else { delete eq.sattel; Snd.play('click'); }
+  save(); refreshHorses(true); renderScene();
+}
+
+// ---------- Minispiel ----------
+(() => {
+  const K = Games.kit;
+  const CUSTOMERS = [['👩', 'Frau Huber', 'Lotte'], ['👧', 'Mia', 'Sternchen'], ['👨‍🌾', 'Bauer Lenz', 'Bruno'], ['👩‍🦰', 'Lena', 'Karamell'], ['👴', 'Opa Karl', 'Max'],
+    ['🧒', 'Jonas', 'Blitz'], ['👱‍♀️', 'Sophie', 'Flocke'], ['🤠', 'Cowboy Jim', 'Dakota'], ['👸', 'Prinzessin Amalia', 'Perle'], ['👩‍🏫', 'Frau Schmidt', 'Tango'],
+    ['🧑', 'Paul', 'Nebel'], ['👵', 'Oma Gerda', 'Hansi'], ['👩‍🦱', 'Reitlehrerin Jana', 'Cleo'], ['🧑‍🦰', 'Finn', 'Pünktchen']];
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const notDef = (list, def) => rnd(list.filter(x => x.id !== def)).id;
+
+  // Anforderungen: Text + Prüfung
+  const REQ = {
+    'korpus.c': (t) => ({ txt: `Korpus in <b>${satName(SAT_COLORS, t.korpus.c)}</b>`, ok: s => s.korpus.c === t.korpus.c }),
+    'korpus.m': (t) => ({ txt: `Korpus aus <b>${satName(SAT_LEDER, t.korpus.m)}</b>`, ok: s => s.korpus.m === t.korpus.m }),
+    'blatt.c': (t) => ({ txt: `Sattelblatt in <b>${satName(SAT_COLORS, t.blatt.c)}</b>`, ok: s => s.blatt.c === t.blatt.c }),
+    'blatt.m': (t) => ({ txt: `Sattelblatt aus <b>${satName(SAT_LEDER, t.blatt.m)}</b>`, ok: s => s.blatt.m === t.blatt.m }),
+    'riemen.c': (t) => ({ txt: `Riemen in <b>${satName(SAT_COLORS, t.riemen.c)}</b>`, ok: s => s.riemen.c === t.riemen.c }),
+    'riemen.m': (t) => ({ txt: `Riemen aus <b>${satName(SAT_LEDER, t.riemen.m)}</b>`, ok: s => s.riemen.m === t.riemen.m }),
+    'buegel': (t) => ({ txt: t.buegel.m === 'bunt' ? `Steigbügel in <b>${satName(SAT_COLORS, t.buegel.c)}</b>` : `Steigbügel aus <b>${satName(SAT_BUEGEL, t.buegel.m)}</b>`, ok: s => s.buegel.m === t.buegel.m && (t.buegel.m !== 'bunt' || s.buegel.c === t.buegel.c) }),
+    'deko.t': (t) => ({ txt: `Verzierung: <b>${satName(SAT_DEKO, t.deko.t)}</b>`, ok: s => s.deko.t === t.deko.t }),
+    'deko.c': (t) => ({ txt: `Verzierung in <b>${satName(SAT_COLORS, t.deko.c)}</b>`, ok: s => s.deko.t !== 'keine' && s.deko.c === t.deko.c }),
+    'form': (t) => ({ txt: `Form: <b>${satName(SAT_FORMS, t.form)}</b>`, ok: s => s.form === t.form }),
+    'alle.c': (t) => ({ txt: `<b>Alles in ${satName(SAT_COLORS, t.korpus.c)}</b> (Korpus, Blatt, Riemen)`, ok: s => ['korpus', 'blatt', 'riemen'].every(p => s[p].c === t.korpus.c) }),
+  };
+  function makeOrder(lvl) {
+    const cu = rnd(CUSTOMERS), t = saddleDefault(), n = [3, 5, 7][lvl];
+    let keys;
+    if (lvl === 0) keys = shuf(Math.random() < 0.3 ? ['alle.c', 'buegel', 'deko.t'] : ['korpus.c', 'blatt.c', 'buegel', 'deko.t']).slice(0, n);
+    else {
+      const pool = lvl === 1 ? ['korpus.c', 'blatt.c', 'buegel', 'deko.t', 'korpus.m', 'blatt.m', 'riemen.c'] : ['korpus.c', 'blatt.c', 'buegel', 'deko.t', 'korpus.m', 'blatt.m', 'riemen.c', 'riemen.m', 'deko.c', 'form'];
+      keys = shuf(pool);
+      if (Math.random() < 0.25) keys = ['alle.c'].concat(keys.filter(k => k !== 'korpus.c' && k !== 'blatt.c' && k !== 'riemen.c'));
+      keys = keys.slice(0, n);
+      if (keys.includes('deko.c') && !keys.includes('deko.t')) keys[keys.indexOf('deko.c')] = 'deko.t';
+    }
+    if (cu[1] === 'Cowboy Jim' && lvl > 0 && !keys.includes('form')) keys[keys.length - 1] = 'form';
+    // Zielwerte setzen (immer anders als der Startsattel)
+    const col = () => notDef(SAT_COLORS, 'braun');
+    if (keys.includes('alle.c')) { const c = col(); t.korpus.c = t.blatt.c = t.riemen.c = c; }
+    if (keys.includes('korpus.c')) t.korpus.c = col();
+    if (keys.includes('blatt.c')) { do t.blatt.c = col(); while (t.blatt.c === t.korpus.c && Math.random() < 0.6); }
+    if (keys.includes('riemen.c')) t.riemen.c = col();
+    for (const p of ['korpus', 'blatt', 'riemen']) if (keys.includes(p + '.m')) t[p].m = notDef(SAT_LEDER, 'glatt');
+    if (keys.includes('buegel')) { t.buegel.m = notDef(SAT_BUEGEL, 'silber'); if (t.buegel.m === 'bunt') t.buegel.c = notDef(SAT_COLORS, 'silber'); }
+    if (keys.includes('deko.t')) { t.deko.t = notDef(SAT_DEKO.filter(d => d.id !== 'initiale'), 'keine'); }
+    if (keys.includes('deko.c')) t.deko.c = notDef(SAT_COLORS, 'gold');
+    if (keys.includes('form')) t.form = cu[1] === 'Cowboy Jim' ? 'western' : notDef(SAT_FORMS, 'english');
+    return { cu, target: t, reqs: keys.map(k => Object.assign({ k }, REQ[k](t))) };
+  }
+
+  // ---------- Werkbank (für Aufträge und eigene Sättel) ----------
+  // opts: { sd, mode: 'order'|'own', top: () => html, foot: html, onChange(), onFoot(btn) }
+  function bench(a, opts) {
+    const sd = opts.sd;
+    let part = 'korpus', tab = 'farbe', drag = null;
+    a.innerHTML = `<div class="sbench"><div class="sb-top"></div>
+      <div class="sb-view"><svg viewBox="12 0 176 182" preserveAspectRatio="xMidYMid meet"></svg><div class="sb-hint">Zieh Farben & Materialien auf den Sattel – oder Teil antippen und dann die Farbe.</div></div>
+      <div class="sb-parts"></div><div class="sb-tabs"></div><div class="sb-sw"></div><div class="sb-foot">${opts.foot}</div></div>`;
+    const $b = sel => a.querySelector(sel);
+    const TABS = [['farbe', '🎨 Farben'], ['leder', '🟫 Material'], ['buegel', '🥾 Bügel'], ['deko', '✨ Deko'], ['form', '📐 Form']];
+    const priceTag = p => opts.mode === 'own' && p ? `<em>${fmt(p)}</em>` : '';
+    function renderView() {
+      $b('.sb-view svg').innerHTML = saddleSVG(sd, { uid: 'bench', hit: true, sel: part, girth: 178, initial: S.horse && S.horse.name });
+      $b('.sb-parts').innerHTML = [['alle', '✨ Alles']].concat(SAT_PARTS.map(p => [p.id, p.name])).map(([id, n]) => `<button class="${part === id ? 'on' : ''}" data-part-chip="${id}">${n}</button>`).join('');
+      $b('.sb-top').innerHTML = opts.top();
+      opts.onChange && opts.onChange();
+    }
+    function renderSw() {
+      $b('.sb-tabs').innerHTML = TABS.map(([id, n]) => `<button class="${tab === id ? 'on' : ''}" data-tab="${id}">${n}</button>`).join('');
+      const pc = part === 'buegel' ? sd.buegel.c : part === 'deko' ? sd.deko.c : part === 'alle' ? sd.korpus.c : (sd[part] || sd.korpus).c;
+      let h = '';
+      if (tab === 'farbe') h = SAT_COLORS.map(c => `<button class="sw" data-k="c" data-v="${c.id}"><i style="background:${c.c}"></i><small>${c.name}</small></button>`).join('');
+      else if (tab === 'leder') h = SAT_LEDER.map(m => `<button class="sw big" data-k="m" data-v="${m.id}"><i><svg viewBox="0 0 30 30">${satDefs('swm' + m.id, sd)}${satFill('M2,4 Q2,2 4,2 L26,2 Q28,2 28,4 L28,26 Q28,28 26,28 L4,28 Q2,28 2,26 Z', m.id, pc === 'silber' || !pc ? 'cognac' : pc, 'swm' + m.id)}</svg></i><small>${m.name}</small>${priceTag(m.price)}</button>`).join('');
+      else if (tab === 'buegel') h = SAT_BUEGEL.map(b => `<button class="sw big" data-k="b" data-v="${b.id}"><i><svg viewBox="70 120 60 46">${satDefs('swb' + b.id, sd)}${satBuegel(Object.assign({}, sd, { form: 'english', buegel: { m: b.id, c: sd.buegel.c } }), 'swb' + b.id)}</svg></i><small>${b.name}${b.id === 'bunt' ? ' (Farbe)' : ''}</small>${priceTag(b.price)}</button>`).join('');
+      else if (tab === 'deko') h = SAT_DEKO.map(d => `<button class="sw big" data-k="d" data-v="${d.id}"><i><svg viewBox="62 70 76 56">${d.id === 'keine' ? '<path d="M80,80 L120,116 M120,80 L80,116" stroke="#ADB5BD" stroke-width="5" stroke-linecap="round"/>' : satDeko(Object.assign({}, sd, { form: 'english', deko: { t: d.id, c: sd.deko.c } }), 'swd', S.horse && S.horse.name)}</svg></i><small>${d.name}</small>${priceTag(d.price)}</button>`).join('');
+      else h = SAT_FORMS.map(fm => `<button class="sw big form ${sd.form === fm.id ? 'on' : ''}" data-k="f" data-v="${fm.id}"><i style="width:84px">${saddleIcon(Object.assign({}, sd, { form: fm.id }), 84)}</i><small>${fm.name}</small>${priceTag(fm.price)}</button>`).join('');
+      $b('.sb-sw').innerHTML = `<div class="swgrid ${tab}">${h}</div>`;
+    }
+    function flash(msg) { const el = $b('.sb-hint'); el.textContent = msg; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    function apply(p, k, v) {
+      if (k === 'f') { sd.form = v; Snd.play('pop'); flash(satName(SAT_FORMS, v)); }
+      else if (k === 'b') { sd.buegel.m = v; Snd.play('knock'); flash('Steigbügel: ' + satName(SAT_BUEGEL, v) + (v === 'bunt' ? ' – Farbe auf die Bügel ziehen!' : '')); part = 'buegel'; }
+      else if (k === 'd') { sd.deko.t = v; Snd.play('sparkle'); flash('Verzierung: ' + satName(SAT_DEKO, v)); if (v !== 'keine') part = 'deko'; }
+      else if (k === 'm') {
+        const ps = p === 'alle' ? ['korpus', 'blatt', 'riemen'] : [p];
+        if (!ps.every(x => ['korpus', 'blatt', 'riemen'].includes(x))) { Snd.play('nope'); flash('Material passt auf Korpus, Sattelblatt oder Riemen.'); return; }
+        ps.forEach(x => { sd[x].m = v; }); Snd.play('brushSoft'); flash(satName(SAT_LEDER, v) + ' → ' + (p === 'alle' ? 'alles' : satName(SAT_PARTS, p)));
+      } else if (k === 'c') {
+        if (p === 'buegel') { sd.buegel.m = 'bunt'; sd.buegel.c = v; }
+        else if (p === 'deko') { if (sd.deko.t === 'keine') sd.deko.t = 'naht'; sd.deko.c = v; }
+        else (p === 'alle' ? ['korpus', 'blatt', 'riemen'] : [p]).forEach(x => { sd[x].c = v; });
+        Snd.play('pop'); flash(satName(SAT_COLORS, v) + ' → ' + (p === 'alle' ? 'alles' : satName(SAT_PARTS, p)));
+      }
+      renderView(); if (k !== 'c' || tab === 'leder') renderSw();
+    }
+    renderView(); renderSw();
+    // Tippen
+    a.onclick = e => {
+      const chip = e.target.closest('[data-part-chip]'); if (chip) { part = chip.dataset.partChip; Snd.play('click'); renderView(); return; }
+      const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; Snd.play('click'); renderSw(); return; }
+      const fb = e.target.closest('.sb-foot button'); if (fb) { opts.onFoot(fb); return; }
+      const top = e.target.closest('.sb-top button'); if (top && opts.onTop) { opts.onTop(top); return; }
+    };
+    // Sattelteil antippen = auswählen
+    $b('.sb-view').addEventListener('pointerdown', e => {
+      const g = e.target.closest('[data-part]'); if (!g || drag) return;
+      part = g.dataset.part; Snd.play('click'); renderView();
+    });
+    // Ziehen & Ablegen (Finger und Maus)
+    const sw = $b('.sb-sw');
+    sw.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.sw'); if (!b) return;
+      e.preventDefault();
+      drag = { b, x: e.clientX, y: e.clientY, on: false, ghost: null, id: e.pointerId };
+      try { sw.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    sw.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) {
+        drag.on = true;
+        const g = document.createElement('div'); g.className = 'sw-ghost'; g.innerHTML = drag.b.querySelector('i').outerHTML; document.body.appendChild(g); drag.ghost = g;
+      }
+      if (drag.on) {
+        drag.ghost.style.transform = `translate(${e.clientX - 26}px,${e.clientY - 60}px)`;
+        const el = document.elementFromPoint(e.clientX, e.clientY - 34), gp = el && el.closest && el.closest('[data-part]');
+        a.querySelectorAll('.sp.hov').forEach(x => x.classList.remove('hov')); if (gp) gp.classList.add('hov');
+      }
+    });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      a.querySelectorAll('.sp.hov').forEach(x => x.classList.remove('hov'));
+      if (d.ghost) d.ghost.remove();
+      const { k, v } = d.b.dataset;
+      if (!d.on) { apply(part, k, v); return; }
+      if (e.type === 'pointercancel') return;
+      const el = document.elementFromPoint(e.clientX, e.clientY - 34), gp = el && el.closest && el.closest('[data-part]');
+      if (gp) { part = gp.dataset.part; apply(gp.dataset.part, k, v); }
+      else if (k === 'b' || k === 'd' || k === 'f') apply(part, k, v);
+      else flash('Lass es direkt auf einem Teil vom Sattel los.');
+    };
+    sw.addEventListener('pointerup', end); sw.addEventListener('pointercancel', end);
+    return { render: () => { renderView(); renderSw(); }, cleanup: () => { a.onclick = null; document.querySelectorAll('.sw-ghost').forEach(x => x.remove()); } };
+  }
+
+  // ---------- Aufträge (das eigentliche Minispiel) ----------
+  function Sattel() {
+    const a = K.area(), lvl = K.diff(), N = 3, LIMIT = [0, 90, 60][lvl];
+    a.style.background = 'linear-gradient(180deg,#FFF4E6,#FFE8CC)';
+    let idx = 0, order = null, sd = null, left = LIMIT, coins = 0, correct = 0, perfect = 0, tq = null, B = null, busy = false;
+    const reqList = live => `<ul class="sb-req">${order.reqs.map(r => `<li class="${live && r.ok(sd) ? 'ok' : ''}">${live ? (r.ok(sd) ? '✅' : '⬜') : '•'} ${r.txt}</li>`).join('')}</ul>`;
+    function hud() { K.hud(`👤 ${idx + 1}/${N}`, `🪙 ${coins}${LIMIT ? ` · ⏱️ ${Math.max(0, Math.ceil(left))} s` : ''}`); }
+    function next() {
+      order = makeOrder(lvl); sd = saddleDefault(); left = LIMIT; busy = false;
+      B && B.cleanup();
+      B = bench(a, {
+        sd, mode: 'order',
+        top: () => `<div class="sb-order"><div class="sb-cu"><span class="em">${order.cu[0]}</span><div><b>${order.cu[1]}</b><small>für ${order.cu[2]} 🐴</small></div>
+          <div class="sb-tgt">${saddleIcon(order.target, 74, order.cu[2])}</div></div>${reqList(lvl === 0)}<small class="sb-rest">Alles andere ist egal.</small></div>`,
+        foot: `<button class="btn" data-reset="1" style="flex:none">↺ Neu</button><button class="btn pri" data-done="1">✔ Sattel übergeben</button>`,
+        onFoot: b => {
+          if (b.dataset.reset) { Object.assign(sd, saddleDefault()); B.render(); Snd.play('click'); return; }
+          if (b.dataset.done) deliver();
+        },
+      });
+      hud();
+    }
+    async function deliver() {
+      if (busy) return; busy = true;
+      const res = order.reqs.map(r => r.ok(sd)), r = res.filter(Boolean).length, n = res.length;
+      let c = r + (r === n ? 3 : 0) + (LIMIT && left > LIMIT / 2 && r === n ? 1 : 0);
+      coins += c; correct += r; if (r === n) perfect++;
+      hud();
+      const stars = r === n ? 3 : r >= n * 0.6 ? 2 : r > 0 ? 1 : 0;
+      Snd.play(stars === 3 ? 'win' : stars ? 'coin' : 'nope');
+      const say = stars === 3 ? rnd(['Perfekt! Genau so wollte ich ihn! 😍', `${order.cu[2]} wird ihn lieben! 💖`, 'Wunderschön, vielen Dank! 🤩']) : stars === 2 ? rnd(['Fast genau richtig! 🙂', 'Schön – nur eine Kleinigkeit fehlt.']) : stars ? 'Hmm… das hatte ich mir anders vorgestellt. 🤔' : 'Oh nein, das ist ja ganz anders! 😟';
+      await modal(`<div class="emoji">${order.cu[0]}</div><h2>${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</h2><p><b>${order.cu[1]}:</b> „${say}“</p>
+        <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin:4px 0"><div style="text-align:center"><small>Bestellt</small>${saddleIcon(order.target, 82, order.cu[2])}</div><div style="font-size:22px">→</div><div style="text-align:center"><small>Dein Sattel</small>${saddleIcon(sd, 82, order.cu[2])}</div></div>
+        <ul class="sb-req">${order.reqs.map((q, i) => `<li class="${res[i] ? 'ok' : 'bad'}">${res[i] ? '✅' : '❌'} ${q.txt}</li>`).join('')}</ul><div class="won" style="font-size:22px">+${c} 🪙</div>`,
+        [{ label: idx + 1 < N ? 'Nächster Kunde ➜' : 'Feierabend 🏁', pri: true }]);
+      if (!K.cur() || !K.cur().running) return;
+      idx++;
+      if (idx >= N) { clearInterval(tq); B.cleanup(); K.finish('sattel', correct, coins, `${perfect} von ${N} Kunden waren rundum glücklich (${correct} Wünsche erfüllt).`); return; }
+      next();
+    }
+    next();
+    tq = setInterval(() => {
+      const cur = K.cur(); if (!cur || !cur.running || cur.paused || busy || !LIMIT) return;
+      left -= 0.25; if (Math.ceil(left) !== Math.ceil(left + 0.25)) hud();
+      if (left <= 10 && Math.abs(left - Math.round(left)) < 0.01) Snd.play('click');
+      if (left <= 0) deliver();
+    }, 250);
+    Games._dbgS = { order: () => order, sd: () => sd, deliver };
+    return { stop() { clearInterval(tq); B && B.cleanup(); } };
+  }
+
+  // ---------- Startbildschirm: Aufträge · eigener Sattel · Sattelkammer ----------
+  function start(a, g, api) {
+    a.style.background = 'linear-gradient(180deg,#FFF4E6,#FFE8CC)';
+    const slots = () => Math.min(SADDLE_SLOTS_MAX, S.saddleSlots || SADDLE_SLOTS);
+    const render = () => {
+      const list = S.saddles || [], tired = S.stats.energy < g.energy, worn = S.horse.equip && S.horse.equip.sattel;
+      const cards = list.map((sd, i) => `<div class="sk-card ${worn === sd.id ? 'on' : ''}">${saddleIcon(sd, 96)}<b>${esc(sd.name)}</b>
+        <div class="sk-btns"><button class="btn ${worn === sd.id ? '' : 'pri'}" data-wear="${i}">${worn === sd.id ? 'Absatteln' : '🐴 Auf'}</button><button class="btn" data-edit="${i}">✏️</button><button class="btn" data-del="${i}">🗑️</button></div></div>`).join('');
+      const free = slots() - list.length;
+      const canMore = slots() < SADDLE_SLOTS_MAX;
+      a.innerHTML = `<div class="sk"><div class="sk-head"><div class="emoji">🪡</div><h2>Sattlerei</h2></div>
+        <div class="sk-box"><b>📋 Kundenaufträge</b><p>Kunden bestellen Sättel – bau sie genau nach Wunsch! 3 Kunden, für jeden erfüllten Wunsch gibt es Münzen.</p>
+          ${K.diffPicker('sattel')}<p class="sk-diff">🟢 3 Wünsche, Häkchen helfen · 🟠 5 Wünsche, 90 s · 🔴 7 Wünsche, 60 s</p>
+          <p style="font-size:13px;font-weight:800;color:${tired ? '#E8590C' : '#2B8A3E'}">⚡ Braucht ${g.energy} Energie · dein Pferd hat ${Math.floor(S.stats.energy)}</p>
+          <button class="btn pri" data-go="1" ${tired ? 'disabled' : ''}>${tired ? '😴 Zu müde' : 'Werkstatt öffnen 🧵'}</button></div>
+        <div class="sk-box"><b>🐴 Meine Sättel</b><p>Bau deinen eigenen Sattel. Er hängt im Stall, und du kannst ihn deinem Pferd auflegen. Leder und Grundfarben sind gratis, Feines kostet Münzen.</p>
+          <div class="sk-grid">${cards}${free > 0 ? `<button class="sk-card new" data-new="1"><span>＋</span><b>Neuer Sattel</b><small>${free} Platz${free > 1 ? 'e' : ''} frei</small></button>` : ''}
+          ${canMore ? `<button class="sk-card new" data-slot="1"><span>🪝</span><b>Sattelhalter +1</b><small>${curLevel() < SADDLE_SLOT_EXTRA.lvl ? `🔒 ab Level ${SADDLE_SLOT_EXTRA.lvl}` : fmt(SADDLE_SLOT_EXTRA.price) + ' 🪙'}</small></button>` : ''}</div></div>
+        <button class="btn" data-back="1" style="flex:none">Zurück</button></div>`;
+    };
+    render();
+    a.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      Snd.play('click');
+      if (b.dataset.back) { a.onclick = null; api.close(); return; }
+      if (b.dataset.d) { K.setDiff('sattel', +b.dataset.d); render(); return; }
+      if (b.dataset.go) { a.onclick = null; if (!api.launch(0)) render(); return; }
+      if (b.dataset.wear) { const sd = S.saddles[+b.dataset.wear]; wearSaddle(S.horse.equip.sattel === sd.id ? null : sd.id); render(); return; }
+      if (b.dataset.del) {
+        const sd = S.saddles[+b.dataset.del];
+        const ok = await modal(`<div style="width:120px;margin:0 auto">${saddleIcon(sd, 120)}</div><h2>„${esc(sd.name)}“ wegwerfen?</h2><p>Die Münzen bekommst du nicht zurück.</p>`, [{ label: 'Behalten', pri: true }, { label: '🗑️ Wegwerfen', value: true }]);
+        if (ok) { S.saddles.splice(+b.dataset.del, 1); if (S.horse.equip.sattel === sd.id) delete S.horse.equip.sattel; save(); refreshHorses(true); renderScene(); }
+        render(); return;
+      }
+      if (b.dataset.slot) {
+        if (curLevel() < SADDLE_SLOT_EXTRA.lvl) { lockMsg(SADDLE_SLOT_EXTRA.lvl); return; }
+        if (!(await buy('Sattelhalter', SADDLE_SLOT_EXTRA.price))) { render(); return; }
+        S.saddleSlots = slots() + 1; save(); renderScene(); toast('🪝 Neuer Sattelhalter im Stall!'); render(); return;
+      }
+      if (b.dataset.new || b.dataset.edit) { a.onclick = null; own(b.dataset.edit != null ? +b.dataset.edit : -1); }
+    };
+    // eigener Sattel (ohne Energie, ohne Münzgewinn)
+    function own(i) {
+      const old = i >= 0 ? S.saddles[i] : null;
+      const sd = old ? saddleFix(JSON.parse(JSON.stringify(old))) : saddleDefault();
+      const paid = old ? saddleCost(old) : 0;
+      const due = () => Math.max(0, saddleCost(sd) - paid);
+      const B = bench(a, {
+        sd, mode: 'own',
+        top: () => `<div class="sb-own"><b>${old ? '✏️ ' + esc(old.name) : '🐴 Dein eigener Sattel'}</b><span class="pill">${due() ? `Kostet ${fmt(due())} 🪙` : 'Gratis ✨'}</span></div>`,
+        foot: `<button class="btn" data-cancel="1" style="flex:none">Abbrechen</button><button class="btn pri" data-save="1">✔ Fertig</button>`,
+        onFoot: async b => {
+          if (b.dataset.cancel) { B.cleanup(); start(a, g, api); return; }
+          if (!b.dataset.save) return;
+          const cost = due();
+          const r = await modal(`<div class="colbtns" style="width:150px;margin:0 auto">${saddleIcon(sd, 150)}</div><h2>${old ? 'Änderungen speichern?' : 'Sattel fertig!'}</h2>
+            <p>Name: <input id="sdName" maxlength="16" value="${esc(old ? old.name : 'Sattel für ' + S.horse.name)}" style="font:inherit;font-weight:800;padding:6px 8px;border-radius:10px;border:2px solid #FFC9DE;width:70%"></p>
+            <p style="font-weight:800">${cost ? `Kostet ${fmt(cost)} 🪙` : 'Kostet nichts ✨'}</p>`,
+            [{ label: '🐴 Speichern & aufsatteln', pri: true, value: 'wear' }, { label: '🪝 In den Stall hängen', value: 'hang' }, { label: 'Weiterbauen', value: null }]);
+          if (!r) return;
+          const name = (($('#sdName') && $('#sdName').value) || '').trim() || (old ? old.name : 'Mein Sattel');
+          if (cost && !spend(cost)) return;
+          if (cost) renderTop();
+          const rec = Object.assign(JSON.parse(JSON.stringify(sd)), { id: old ? old.id : 's' + Date.now().toString(36), name: name.slice(0, 16) });
+          S.saddles = S.saddles || [];
+          if (old) S.saddles[i] = rec; else S.saddles.push(rec);
+          if (!old) addXP(5, true);
+          save();
+          B.cleanup();
+          if (r === 'wear') wearSaddle(rec.id); else { refreshHorses(true); renderScene(); }
+          toast(old ? '✏️ Sattel geändert!' : '🪝 Dein Sattel hängt jetzt im Stall!');
+          start(a, g, api);
+        },
+      });
+    }
+  }
+  // Kundenwunsch-Prüfung für Tests
+  Games._satMake = makeOrder;
+  Object.assign(Games.FNS, { sattel: Sattel });
+  Games.CUSTOM.sattel = start;
 })();
 
 </script>
