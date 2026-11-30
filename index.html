@@ -72,7 +72,7 @@ input { font-family: inherit; }
 .coins.bump { animation: bump .45s; }
 @keyframes bump { 40% { transform: scale(1.18); } }
 .iconbtn { width: 40px; height: 40px; border-radius: 14px; background: var(--card); font-size: 20px; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); flex: none; }
-.bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .bar { background: var(--card); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 14px; padding: 5px 7px 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .07); }
 .bar .lbl { display: flex; justify-content: space-between; gap: 2px; white-space: nowrap; font-size: 13px; font-weight: 800; color: var(--ink2); margin-bottom: 3px; }
 .bar .track { height: 11px; background: rgba(58, 45, 74, .1); border-radius: 8px; overflow: hidden; }
@@ -348,6 +348,22 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .namepill .xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #FFD43B, #FF922B); border-radius: 2px; }
 .item .pr.lock { color: #868E96; font-size: 11px; }
 
+/* Heuraufe & Tränke (1.18) */
+.feeder { position: absolute; bottom: 100px; z-index: 2; background: none; border: 0; padding: 0; cursor: pointer; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); -webkit-tap-highlight-color: transparent; }
+.feeder svg { display: block; width: 100%; height: auto; }
+.feeder.heu { left: 2px; width: 92px; }
+.feeder.wasser { right: 2px; width: 100px; }
+.feeder.lv2.heu, .feeder.lv3.heu { width: 100px; }
+.feeder:active { transform: scale(.94); }
+.feeder .fdcount { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 900; background: rgba(255,255,255,.88); color: #343a40; border-radius: 9px; padding: 1px 6px; }
+.feeder.low .fdcount { background: #FFE066; }
+.feeder.empty .fdcount { background: #FF8787; color: #fff; }
+.feeder .fdwarn { position: absolute; top: -4px; right: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FA5252; color: #fff; font-weight: 900; font-size: 15px; line-height: 22px; text-align: center; animation: fdpulse 1s infinite; }
+@keyframes fdpulse { 50% { transform: scale(1.2); } }
+
+.gbox:has(.fdmodal) .row { flex-direction: column; align-items: stretch; }
+.gbox:has(.fdmodal) .row .btn { width: 100%; }
+
 </style>
 </head>
 <body>
@@ -365,6 +381,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
         <div class="bar" id="bHunger"><div class="lbl"><span>🍎</span><span class="val"></span></div><div class="track"><div class="fill"></div></div></div>
         <div class="bar" id="bFun"><div class="lbl"><span>😄</span><span class="val"></span></div><div class="track"><div class="fill"></div></div></div>
         <div class="bar" id="bClean"><div class="lbl"><span>🛁</span><span class="val"></span></div><div class="track"><div class="fill"></div></div></div>
+        <div class="bar" id="bThirst"><div class="lbl"><span>💧</span><span class="val"></span></div><div class="track"><div class="fill"></div></div></div>
         <div class="bar" id="bEnergy"><div class="lbl"><span>⚡</span><span class="val"></span></div><div class="track"><div class="fill"></div></div></div>
       </div>
     </div>
@@ -383,6 +400,8 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
         <section class="panel" id="centerStage">
           <div id="flies" style="position:absolute;left:25%;right:25%;top:35%;height:30%;pointer-events:none"></div>
           <div class="horsebox" id="centerBox"><div class="hwrap"></div></div>
+          <button class="feeder" id="fdHeu" aria-label="Heuraufe"></button>
+          <button class="feeder" id="fdWasser" aria-label="Tränke"></button>
           <div id="awayHint" class="hidden" style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:24px;padding:18px 20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.18);width:min(300px,80%);z-index:3"><div style="font-size:42px">🌙</div><div style="font-weight:900;font-size:18px;margin:4px 0"><span id="awayName"></span> schläft im Stall</div><div style="color:var(--ink2);font-weight:700;font-size:14px;margin-bottom:12px">Schlafenszeit ist von 20 bis 7 Uhr</div><button class="btn pri" id="awayGo" style="width:100%">🛏️ Zum Stall</button></div>
           <div class="sidebtns">
             <button class="sidebtn" id="btnShop">🛍️<span>Shop</span></button>
@@ -453,7 +472,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.18.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -461,6 +480,7 @@ const APP_VERSION = '1.17.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.18.0', items: ['💧 Neuer Balken: Durst! Dein Pferd braucht jetzt auch Wasser', '🌾 Heuraufe und Tränke stehen jetzt neben deinem Pferd – füll sie auf, dann bedient es sich selbst, wenn du nicht da bist', '⬆️ Raufe und Tränke kannst du verbessern: schöner und mit Platz für mehr Futter und Wasser', '🧃 Neues Getränk: Apfel-Wasser'] },
   { v: '1.17.0', items: ['⭐ Neu: Dein Pferd hat jetzt ein Level (1 bis 15)! Für Minispiele und Pflege gibt es Erfahrungspunkte', '🍬 Bei jedem Level-Aufstieg gibt es ein besonderes Sammel-Bonbon für dein Bonbon-Glas', '⚡ Mit jedem Level mehr Energie und die Balken sinken langsamer', '🔒 Manche Sachen im Shop gibt es erst ab einem bestimmten Level – was du schon hast, bleibt dir', '🇫🇷 Französisch: 160 neue Wörter auf Uni-Niveau (Geschichte, wissenschaftliches Arbeiten, Gesellschaft, Verbindungswörter, Fachverben)'] },
   { v: '1.16.0', items: ['🇫🇷 Französisch: Oben steht jetzt immer das französische Wort – du suchst die deutsche Bedeutung', '⏱️ Viel mehr Zeit: 2 Minuten zum Schreiben, 25 Sekunden zum Antippen'] },
   { v: '1.15.0', items: ['✍️ Französisch: Jetzt auch selbst schreiben! Leicht = antippen, Mittel = halb antippen, halb schreiben, Schwer = alles selbst schreiben (Französisch → Deutsch)', '😊 Kleine Tippfehler, Groß/klein und der Artikel zählen nicht als Fehler'] },
@@ -552,16 +572,17 @@ const EYE_COLORS = [
 // hunger = wie satt es macht, fun = Spaß, price 0 = gratis
 const FOODS = [
   { id: 'heu', name: 'Heu', icon: '🌾', price: 0, hunger: 14, fun: 0, text: 'Mampf mampf…' },
-  { id: 'wasser', name: 'Wasser', icon: '💧', price: 0, hunger: 6, fun: 0, text: 'Schlürf!' },
+  { id: 'wasser', name: 'Wasser', icon: '💧', price: 0, hunger: 0, thirst: 30, fun: 0, text: 'Schlürf!' },
   { id: 'gras', name: 'Gras', icon: '🌿', price: 0, hunger: 10, fun: 2, text: 'Frisch von der Wiese!' },
   { id: 'karotte', name: 'Karotte', icon: '🥕', price: 3, hunger: 16, fun: 6, text: 'Knack! Lecker!' },
   { id: 'apfel', name: 'Apfel', icon: '🍎', price: 4, hunger: 18, fun: 7, text: 'Mmmh, saftig!' },
   { id: 'banane', name: 'Banane', icon: '🍌', price: 5, hunger: 18, fun: 9, text: 'Ungewöhnlich, aber gut!' },
   { id: 'zucker', name: 'Zuckerstück', icon: '🧊', price: 20, hunger: 3, fun: 10, energy: 20, sweet: true, text: 'Süüüß! Ich bin wieder wach!' },
   { id: 'leckerli', name: 'Leckerli', icon: '🍪', price: 60, hunger: 8, fun: 16, energy: 20, sweet: true, text: 'Mehr davon! Jetzt hab ich Power!' },
-  { id: 'melone', name: 'Melone', icon: '🍉', price: 8, hunger: 22, fun: 12, text: 'Erfrischend!' },
+  { id: 'melone', name: 'Melone', icon: '🍉', price: 8, hunger: 22, thirst: 12, fun: 12, text: 'Erfrischend!' },
   { id: 'muesli', name: 'Pferdemüsli', icon: '🥣', price: 10, hunger: 40, fun: 5, text: 'Das macht richtig satt!' },
   { id: 'kraeuter', name: 'Kräuterheu', icon: '🌼', price: 12, hunger: 45, fun: 8, text: 'Wie das duftet!' },
+  { id: 'apfelwasser', name: 'Apfel-Wasser', icon: '🧃', price: 6, hunger: 0, thirst: 45, fun: 6, text: 'Mmh, mit Apfelgeschmack!' },
   { id: 'kuchen', name: 'Pferdekuchen', icon: '🎂', price: 25, hunger: 50, fun: 30, text: 'Ist heute Party?!' },
 ];
 
@@ -691,6 +712,19 @@ const GAMES = [
 ];
 
 // Wie schnell die Balken sinken (Punkte pro Stunde) und wie tief höchstens (sanft)
+// ---------- Heuraufe & Tränke (seit 1.18) ----------
+// Das Pferd bedient sich selbst, wenn Hunger/Durst unter 65 % fallen – so kann man es länger allein lassen.
+// Eine Portion: Heu +15 Hunger, Wasser +20 Durst. Auffüllen ist gratis, Verbessern kostet Münzen (mit Level-Sperre).
+const FEEDERS = {
+  heu: { name: 'Heuraufe', stat: 'hunger', per: 15, icon: '🌾', unit: 'Portionen Heu', levels: [
+    { name: 'Heunetz', cap: 3, price: 0, lvl: 1 }, { name: 'Holzraufe', cap: 6, price: 1500, lvl: 2 },
+    { name: 'Raufe mit Dach', cap: 10, price: 4000, lvl: 5 }, { name: 'Königliche Raufe', cap: 16, price: 8000, lvl: 10 }] },
+  wasser: { name: 'Tränke', stat: 'thirst', per: 20, icon: '💧', unit: 'Portionen Wasser', levels: [
+    { name: 'Wassereimer', cap: 3, price: 0, lvl: 1 }, { name: 'Holztrog', cap: 6, price: 1500, lvl: 2 },
+    { name: 'Steintränke mit Pumpe', cap: 10, price: 4000, lvl: 5 }, { name: 'Goldene Tränke', cap: 16, price: 8000, lvl: 10 }] },
+};
+const FEED_BELOW = 65;
+
 // ---------- Level-System (seit 1.17) ----------
 const LEVEL_MAX = 15;
 // EP von Level L nach L+1: bis Level 5 schnell, danach jedes Level ~30 % länger
@@ -711,7 +745,7 @@ const BONBONS = [
 const levelForPrice = p => !p ? 1 : p <= 1000 ? 1 : p <= 2000 ? 2 : p <= 3000 ? 3 : p <= 4000 ? 5 : p <= 5000 ? 6 : p <= 6000 ? 8 : p <= 8000 ? 10 : 12;
 const XP_CARE_PER_DAY = 60;
 
-const DECAY = { hunger: 6, fun: 8, clean: 5 };   // Punkte pro Stunde (im Schlaf halb so viel)
+const DECAY = { hunger: 6, fun: 8, clean: 5, thirst: 8 };   // Punkte pro Stunde (im Schlaf halb so viel)
 const GAME_FUN = 6;                                // Spaß pro Minispiel
 const BORED_AFTER = 300000, BORED_EVERY = 120000, BORED_DROP = 3;  // Langeweile: nach 5 Min, dann alle 2 Min −3 Spaß
 const FLOOR = 8;
@@ -1802,7 +1836,7 @@ const NAMES = ['Blitz', 'Luna', 'Sternchen', 'Karamell', 'Wolke', 'Sunny', 'Merl
 function defaultState() {
   return {
     v: 1, owner: 'Alea', horse: null,
-    stats: { hunger: 80, fun: 80, clean: 85, energy: 100 },
+    stats: { hunger: 80, fun: 80, clean: 85, energy: 100, thirst: 85 }, hay: { lvl: 0, fill: 3 }, water: { lvl: 0, fill: 3 },
     coins: 30, owned: [], scene: 'weide', last: Date.now(), best: {}, lastBonus: '',
     sound: true, sparkleUntil: 0, tutorial: false, gamesPlayed: 0, dayNight: true, toolSel: {},
     musicOn: true, musicVol: 0.6, sfxVol: 0.9,
@@ -1819,6 +1853,9 @@ function migrate(st) {
   if (!Array.isArray(st.owned)) st.owned = [];
   if (!st.stats) st.stats = {};
   for (const k of ['hunger', 'fun', 'clean']) if (typeof st.stats[k] !== 'number' || isNaN(st.stats[k])) st.stats[k] = 70;
+  if (typeof st.stats.thirst !== 'number' || isNaN(st.stats.thirst)) st.stats.thirst = 80;   // ab 1.18: Durst
+  if (!st.hay || typeof st.hay !== 'object') st.hay = { lvl: 0, fill: 3 };
+  if (!st.water || typeof st.water !== 'object') st.water = { lvl: 0, fill: 3 };
   if (typeof st.stats.energy !== 'number' || isNaN(st.stats.energy)) st.stats.energy = 100; // ab 1.4: neue Pferde-Energie
   if (!st.sweets || typeof st.sweets !== 'object') st.sweets = { day: '', zucker: 0, leckerli: 0 };
   if (st.horse) {
@@ -1938,6 +1975,7 @@ async function syncFromCloud(maxMs) {
 }
 // Balken sinken mit der Zeit (sanft: nie unter FLOOR)
 // Im Schlaf sinken die anderen Balken nur halb so schnell, Energie steigt doppelt so schnell.
+let lastSelf = '';
 function applyDecay() {
   const now = Date.now();
   let t = S.last || now;
@@ -1948,11 +1986,12 @@ function applyDecay() {
     const step = Math.min(600000, now - t), hrs = step / 3600000, mid = new Date(t + step / 2);
     const bed = isBedtime(mid);
     const asleep = bed ? mid.getTime() >= (S.awakeUntil || 0) : !!S.napping;
-    for (const k of ['hunger', 'fun', 'clean']) {
+    for (const k of ['hunger', 'fun', 'clean', 'thirst']) {
       const v = S.stats[k];
       if (v > FLOOR) S.stats[k] = Math.max(FLOOR, v - DECAY[k] * hrs * (asleep ? 0.5 : 1) * decayMul());
     }
     S.stats.energy = Math.min(energyMax(), (S.stats.energy || 0) + (asleep ? ENERGY_SLEEP : ENERGY_AWAKE) * hrs);
+    const ate = selfServe(); if (ate) lastSelf = ate;
     if (bed && S.napping) { S.napping = false; if (S.napReturn) { S.scene = S.napReturn; S.napReturn = null; } }
     t += step;
   }
@@ -2030,8 +2069,8 @@ function sleepTick() {
   if (old[1] === 'nightAwake' && sleepState() === 'night') { say('Gähn… Gute Nacht 😴', 1800); }
 }
 function moodOf() {
-  const { hunger, fun, clean } = S.stats;
-  const min = Math.min(hunger, fun, clean), avg = (hunger + fun + clean) / 3;
+  const { hunger, fun, clean } = S.stats, thirst = S.stats.thirst ?? 80;
+  const min = Math.min(hunger, fun, clean, thirst), avg = (hunger + fun + clean + thirst) / 4;
   if (min < 25 || avg < 38) return 'sad';
   if (avg >= 62 && min >= 40) return 'happy';
   return 'ok';
@@ -2253,6 +2292,112 @@ function placeHorse(box, area, opts = {}) {
   box.style.bottom = 'auto';
 }
 
+// ---------- Heuraufe & Tränke ----------
+function feederState(k) {
+  if (!S[k === 'heu' ? 'hay' : 'water']) S[k === 'heu' ? 'hay' : 'water'] = { lvl: 0, fill: 3 };
+  return S[k === 'heu' ? 'hay' : 'water'];
+}
+function hayHeap(cx, baseY, w, f) {
+  // Heuhaufen: Höhe nach Füllstand, mit Halmen
+  if (f <= 0) return '';
+  const h = 6 + f * 26;
+  let straws = '';
+  for (let i = 0; i < 9; i++) { const x = cx - w / 2 + 4 + i * (w - 8) / 8, y = baseY - h * (0.55 + (i % 3) * 0.15); straws += `<path d="M${x} ${y + 6} l${(i % 2 ? 4 : -4)} -9" stroke="#C99A12" stroke-width="1.6" stroke-linecap="round"/>`; }
+  return `<path d="M${cx - w / 2} ${baseY} Q${cx - w / 2} ${baseY - h} ${cx} ${baseY - h - 4} Q${cx + w / 2} ${baseY - h} ${cx + w / 2} ${baseY} Z" fill="#F2C94C"/>
+    <path d="M${cx - w / 2 + 6} ${baseY - 3} Q${cx - w / 4} ${baseY - h * 0.7} ${cx} ${baseY - h * 0.6}" stroke="#E0B02A" stroke-width="2" fill="none"/>${straws}`;
+}
+function feederSVG(k, lvl, fill, cap) {
+  const f = cap ? fill / cap : 0;
+  if (k === 'heu') {
+    if (lvl === 0) return `<svg viewBox="0 0 100 120"><rect x="12" y="10" width="9" height="108" rx="3" fill="#8B5A2B"/><rect x="12" y="10" width="4" height="108" fill="#A9713C"/>
+      <path d="M21 24 h22" stroke="#6B4320" stroke-width="5" stroke-linecap="round"/><path d="M42 24 q8 0 8 6" stroke="#ADB5BD" stroke-width="3" fill="none"/>
+      <g transform="translate(50 32)"><ellipse cx="0" cy="34" rx="${22 + f * 8}" ry="${30 + f * 6}" fill="${f > 0 ? '#F2C94C' : 'rgba(255,255,255,.15)'}"/>
+      ${f > 0 ? '<path d="M-14 20 l6 -8 M4 14 l5 -9 M-4 44 l7 -6" stroke="#C99A12" stroke-width="1.8"/>' : ''}
+      <ellipse cx="0" cy="34" rx="${22 + f * 8}" ry="${30 + f * 6}" fill="none" stroke="#7A4B22" stroke-width="2.5"/>
+      ${[-20, -10, 0, 10, 20].map(x => `<path d="M${x} 6 Q${x * 1.4} 34 ${x} 64" stroke="#7A4B22" stroke-width="1.6" fill="none"/>`).join('')}
+      ${[16, 28, 40, 52].map(y => `<path d="M-26 ${y} Q0 ${y + 6} 26 ${y}" stroke="#7A4B22" stroke-width="1.6" fill="none"/>`).join('')}</g></svg>`;
+    const wood = lvl === 3 ? '#F8F9FA' : '#A9713C', dark = lvl === 3 ? '#DEE2E6' : '#7A4B22', trim = lvl === 3 ? '#F59F00' : '#6B4320';
+    let roof = '';
+    if (lvl >= 2) {
+      const rc = lvl === 3 ? '#F06595' : '#C92A2A', rd = lvl === 3 ? '#C2255C' : '#862E2E';
+      roof = `<rect x="10" y="18" width="7" height="72" fill="${dark}"/><rect x="83" y="18" width="7" height="72" fill="${dark}"/>
+        <path d="M2 24 L50 2 L98 24 Z" fill="${rc}"/><path d="M2 24 L50 2 L98 24" stroke="${rd}" stroke-width="3" fill="none"/>
+        ${lvl === 3 ? '<path d="M50 10 c-3 -4 -9 -1 -5 4 l5 5 l5 -5 c4 -5 -2 -8 -5 -4z" fill="#fff"/><circle cx="50" cy="2" r="3.5" fill="#FCC419"/>' : ''}`;
+    }
+    return `<svg viewBox="0 0 100 120">${roof}
+      <rect x="20" y="86" width="7" height="32" fill="${dark}"/><rect x="73" y="86" width="7" height="32" fill="${dark}"/>
+      ${hayHeap(50, 58, 66, f)}
+      <path d="M14 46 L86 46 L76 92 L24 92 Z" fill="${wood}" opacity=".25"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => { const t = i / 6, x1 = 16 + t * 68, x2 = 26 + t * 48; return `<path d="M${x1} 46 L${x2} 92" stroke="${wood}" stroke-width="5" stroke-linecap="round"/>`; }).join('')}
+      <rect x="10" y="40" width="80" height="8" rx="3" fill="${trim}"/><rect x="20" y="88" width="60" height="8" rx="3" fill="${trim}"/>
+      ${lvl === 3 ? '<circle cx="14" cy="44" r="4" fill="#FCC419"/><circle cx="86" cy="44" r="4" fill="#FCC419"/>' : ''}</svg>`;
+  }
+  // Tränke
+  const wl = f;   // Wasserstand
+  if (lvl === 0) return `<svg viewBox="0 0 110 90"><path d="M30 30 Q55 0 80 30" stroke="#868E96" stroke-width="3" fill="none"/>
+    <path d="M26 32 L84 32 L76 86 L34 86 Z" fill="#ADB5BD"/><path d="M26 32 L84 32 L82 44 L28 44 Z" fill="#CED4DA"/>
+    <rect x="30" y="58" width="50" height="4" fill="#868E96"/><ellipse cx="55" cy="32" rx="29" ry="6" fill="#495057"/>
+    ${wl > 0 ? `<ellipse cx="55" cy="${32 + (1 - wl) * 10}" rx="${27 - (1 - wl) * 2}" ry="5" fill="#4DABF7"/><ellipse cx="50" cy="${31 + (1 - wl) * 10}" rx="10" ry="1.6" fill="#D0EBFF"/>` : ''}</svg>`;
+  const body = lvl === 1 ? '#A9713C' : lvl === 2 ? '#ADB5BD' : '#F8F9FA', side = lvl === 1 ? '#7A4B22' : lvl === 2 ? '#868E96' : '#DEE2E6', rim = lvl === 1 ? '#6B4320' : lvl === 2 ? '#6C757D' : '#F59F00';
+  const top = 40, depth = 18, wy = top + 4 + (1 - wl) * (depth - 6);
+  let extra = '';
+  if (lvl === 2) extra = `<rect x="92" y="14" width="10" height="72" rx="3" fill="#495057"/><path d="M97 18 l-14 -10" stroke="#495057" stroke-width="4" stroke-linecap="round"/><path d="M92 30 h-10 v8" stroke="#495057" stroke-width="5" fill="none"/>`;
+  if (lvl === 3) extra = `<rect x="88" y="16" width="12" height="70" rx="4" fill="#F8F9FA" stroke="#F59F00" stroke-width="2"/><circle cx="94" cy="14" r="6" fill="#FCC419"/>
+    <path d="M88 28 q-10 0 -12 10" stroke="#F59F00" stroke-width="4" fill="none" stroke-linecap="round"/>${wl > 0 ? '<path d="M76 38 q-2 6 -4 10" stroke="#74C0FC" stroke-width="3" fill="none" stroke-linecap="round"/>' : ''}`;
+  return `<svg viewBox="0 0 110 90">${extra}
+    <path d="M4 ${top} L92 ${top} L86 84 L10 84 Z" fill="${body}"/>
+    ${lvl === 1 ? [52, 66].map(y => `<path d="M6 ${y} L90 ${y}" stroke="${side}" stroke-width="2"/>`).join('') + '<rect x="18" y="40" width="5" height="44" fill="#495057"/><rect x="72" y="40" width="5" height="44" fill="#495057"/>' : ''}
+    ${lvl === 2 ? '<path d="M14 58 h22 M44 70 h26 M20 76 h14" stroke="#868E96" stroke-width="2"/>' : ''}
+    ${lvl === 3 ? '<path d="M18 64 c6 -8 14 -8 20 0 c6 -8 14 -8 20 0 c6 -8 14 -8 20 0" stroke="#F59F00" stroke-width="2" fill="none"/>' : ''}
+    <rect x="2" y="${top - 6}" width="92" height="8" rx="3" fill="${rim}"/>
+    <rect x="8" y="${top + 2}" width="80" height="${depth - 4}" fill="${side}" opacity=".6"/>
+    ${wl > 0 ? `<rect x="8" y="${wy}" width="80" height="${top + depth - 2 - wy}" fill="#4DABF7"/><rect x="12" y="${wy}" width="60" height="2.5" fill="#D0EBFF"/>` : ''}
+    <path d="M2 ${top - 2} h92" stroke="rgba(255,255,255,.4)" stroke-width="2"/></svg>`;
+}
+function renderFeeders() {
+  for (const k of ['heu', 'wasser']) {
+    const st = feederState(k), L = FEEDERS[k].levels[st.lvl], el = $(k === 'heu' ? '#fdHeu' : '#fdWasser');
+    if (!el) continue;
+    const warn = st.fill === 0 ? 'empty' : st.fill <= 1 ? 'low' : '';
+    el.className = `feeder ${k} lv${st.lvl} ${warn}`;
+    el.innerHTML = feederSVG(k, st.lvl, st.fill, L.cap) + `<span class="fdcount">${FEEDERS[k].icon} ${st.fill}/${L.cap}</span>${warn === 'empty' ? '<span class="fdwarn">!</span>' : ''}`;
+  }
+}
+// Pferd bedient sich selbst (wird in applyDecay je 10-Minuten-Schritt aufgerufen)
+function selfServe() {
+  let ate = '';
+  for (const k of ['heu', 'wasser']) {
+    const F = FEEDERS[k], st = feederState(k);
+    if (st.fill > 0 && (S.stats[F.stat] ?? 100) < FEED_BELOW) { st.fill--; S.stats[F.stat] = Math.min(100, S.stats[F.stat] + F.per); ate = k; }
+  }
+  return ate;
+}
+async function openFeeder(k) {
+  touchAwake();
+  const F = FEEDERS[k], st = feederState(k), L = F.levels[st.lvl], next = F.levels[st.lvl + 1];
+  const pct = Math.round(st.fill / L.cap * 100);
+  const lockL = next && curLevel() < next.lvl ? next.lvl : 0;
+  const hours = Math.round(L.cap * F.per / ((F.stat === 'hunger' ? DECAY.hunger : DECAY.thirst) * decayMul()));
+  const btns = [];
+  if (st.fill < L.cap) btns.push({ label: `${F.icon} Auffüllen`, pri: true, value: 'fill' });
+  if (next) btns.push({ label: lockL ? `🔒 ${next.name} ab Level ${lockL}` : `⬆️ ${next.name} für ${fmt(next.price)} 🪙`, value: lockL ? 'lock' : 'up' });
+  btns.push({ label: 'Schließen', value: null });
+  const r = await modal(`<div class="fdmodal" style="width:120px;margin:0 auto">${feederSVG(k, st.lvl, st.fill, L.cap)}</div>
+    <h2>${L.name}</h2>
+    <div style="height:14px;border-radius:7px;background:rgba(0,0,0,.08);overflow:hidden;margin:6px 0"><div style="height:100%;width:${pct}%;background:${k === 'heu' ? '#F2C94C' : '#4DABF7'}"></div></div>
+    <p style="font-size:14px;font-weight:800">${st.fill} von ${L.cap} ${F.unit}</p>
+    <p style="font-size:12px;color:var(--ink2)">${esc(S.horse.name)} ${k === 'heu' ? 'frisst' : 'trinkt'} selbst daraus, wenn ${k === 'heu' ? 'Hunger' : 'Durst'} unter ${FEED_BELOW} % fällt. Voll reicht es etwa ${hours} Stunden.${next ? `<br>⬆️ ${next.name}: Platz für ${next.cap} Portionen` : '<br>⭐ Beste Ausführung!'}</p>`, btns);
+  if (r === 'fill') {
+    st.fill = L.cap; save(); renderFeeders(); Snd.play(k === 'heu' ? 'crunch' : 'splash'); addXP(2, true);
+    const b = $(k === 'heu' ? '#fdHeu' : '#fdWasser').getBoundingClientRect(); plusText(b.left + b.width / 2, b.top, `${F.icon} voll!`);
+    say(k === 'heu' ? 'Juhu, frisches Heu! 🌾' : 'Danke für das frische Wasser! 💧', 1800);
+  } else if (r === 'up') {
+    if (!spend(next.price)) return;
+    st.lvl++; st.fill = F.levels[st.lvl].cap; save(); renderFeeders(); Snd.play('win');
+    toast(`${F.icon} Neu: ${next.name} – voll aufgefüllt!`);
+  } else if (r === 'lock') lockMsg(lockL);
+}
+
 // ---------- Level-System ----------
 function levelInfo(xp) {
   let l = 1, rest = Math.max(0, xp == null ? (S.xp || 0) : xp);
@@ -2341,7 +2486,7 @@ function renderTop() {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function barColor(v) { return v < 25 ? '#FF5A6E' : v < 50 ? '#FFB03B' : v < 75 ? '#9ED84C' : '#3CCB7A'; }
 function renderBars() {
-  [['hunger', 'bHunger'], ['fun', 'bFun'], ['clean', 'bClean'], ['energy', 'bEnergy']].forEach(([k, id]) => {
+  [['hunger', 'bHunger'], ['fun', 'bFun'], ['clean', 'bClean'], ['thirst', 'bThirst'], ['energy', 'bEnergy']].forEach(([k, id]) => {
     const raw = Math.round(S.stats[k]), el = $('#' + id);
     const v = k === 'energy' ? Math.round(raw / energyMax() * 100) : raw;
     el.querySelector('.fill').style.width = v + '%';
@@ -2433,6 +2578,9 @@ function chatter() {
   if (sleepState() === 'nightAwake') lines.push('Gähn… 😴', 'Ich bin sooo müde…', `Gute Nacht, ${S.owner}! 🌙`, 'Bringst du mich ins Bett? 🛏️');
   else if (energy < 25) lines.push('Ich bin so müde… 😴', 'Ein Nickerchen wäre toll…', 'Mir fallen gleich die Augen zu…');
   if (hunger < 35) lines.push('Ich hab Hunger! 🥕', 'Mein Bauch knurrt…', 'Gibt es bald Futter?');
+  if ((S.stats.thirst ?? 80) < 35) lines.push('Ich hab Durst! 💧', 'Ist die Tränke leer?', 'Ein Schluck Wasser wäre toll…');
+  if (feederState('heu').fill === 0) lines.push('Meine Heuraufe ist leer… 🌾');
+  if (feederState('wasser').fill === 0) lines.push('Füllst du meine Tränke auf? 💧');
   if (fun < 35) lines.push('Mir ist langweilig…', 'Spielst du mit mir? 🎮', 'Komm, lass uns was machen!');
   if (clean < 35) lines.push('Ich bin ganz schmutzig! 🧽', 'Bürstest du mich?', 'Iiih, Matsch!');
   if (!lines.length) lines.push(`Ich hab dich lieb, ${S.owner}! 💕`, 'Was für ein schöner Tag!', 'Hihi! 😄', 'Kraulst du mich?', 'Ich fühl mich super!', 'Wieherrr! 🐴');
@@ -2578,7 +2726,7 @@ function renderFood() {
   sweetsReset();
   $('#foodGrid').innerHTML = FOODS.map(f => {
     const left = f.sweet ? SWEETS_PER_DAY - (S.sweets[f.id] || 0) : null;
-    return `<button class="food ${f.price > S.coins || left === 0 ? 'poor' : ''}" data-food="${f.id}"><div class="fi">${f.icon}</div><div class="fn">${f.name}</div><div class="fs">🍎+${f.hunger}${f.fun ? ' 😄+' + f.fun : ''}${f.energy ? ' ⚡+' + f.energy : ''}</div>${f.sweet ? `<div class="fs">noch ${left}× heute</div>` : ''}<div class="fp ${f.price ? '' : 'free'}">${f.price ? fmt(f.price) + ' 🪙' : 'Gratis'}</div></button>`;
+    return `<button class="food ${f.price > S.coins || left === 0 ? 'poor' : ''}" data-food="${f.id}"><div class="fi">${f.icon}</div><div class="fn">${f.name}</div><div class="fs">${f.hunger ? '🍎+' + f.hunger : ''}${f.thirst ? ' 💧+' + f.thirst : ''}${f.fun ? ' 😄+' + f.fun : ''}${f.energy ? ' ⚡+' + f.energy : ''}</div>${f.sweet ? `<div class="fs">noch ${left}× heute</div>` : ''}<div class="fp ${f.price ? '' : 'free'}">${f.price ? fmt(f.price) + ' 🪙' : 'Gratis'}</div></button>`;
   }).join('');
 }
 function foodSound(id) {
@@ -2600,9 +2748,10 @@ function feed(id, btn) {
   if (f.sweet && (S.sweets[f.id] || 0) >= SWEETS_PER_DAY) {
     Snd.play('nope'); v.anim('nope', 900); sayFood('Mir ist schon ganz zuckrig 🤢 Morgen wieder!'); return;
   }
-  if (S.stats.hunger >= 97 && f.hunger >= 8 && !f.sweet) {
+  if (S.stats.hunger >= 97 && f.hunger >= 8 && !f.sweet && !(f.thirst && S.stats.thirst < 90)) {
     Snd.play('nope'); v.anim('nope', 900); sayFood('Ich bin pappsatt! 😮‍💨'); return;
   }
+  if (f.thirst && !f.hunger && S.stats.thirst >= 97) { Snd.play('nope'); v.anim('nope', 900); sayFood('Ich hab gar keinen Durst! 😊'); return; }
   if (f.price && !spend(f.price)) return;
   if (f.sweet) { S.sweets[f.id] = (S.sweets[f.id] || 0) + 1; save(); }
   feeding = true;
@@ -2617,8 +2766,8 @@ function feed(id, btn) {
     v.chew = true; v.render();
     v.anim('eating', 2100);
     const fs = foodSound(f.id); Snd.play(fs); if (fs !== 'slurp') setTimeout(() => Snd.play(fs), 800);
-    plusText(m.x, m.y - 50, `🍎+${f.hunger}${f.fun ? '  😄+' + f.fun : ''}${f.energy ? '  ⚡+' + f.energy : ''}`);
-    change({ hunger: f.hunger, fun: f.fun, energy: f.energy || 0 });
+    plusText(m.x, m.y - 50, `${f.hunger ? '🍎+' + f.hunger : ''}${f.thirst ? '  💧+' + f.thirst : ''}${f.fun ? '  😄+' + f.fun : ''}${f.energy ? '  ⚡+' + f.energy : ''}`.trim());
+    change({ hunger: f.hunger, fun: f.fun, energy: f.energy || 0, thirst: f.thirst || 0 });
     addXP(2, true);
     sayFood(f.text);
   }, 520);
@@ -2882,7 +3031,7 @@ function creatorNav(dir) {
       if (changed && !spend(RESTYLE_PRICE)) return;
     }
     S.horse = C_draft;
-    if (first) { S.stats = { hunger: 80, fun: 80, clean: 85, energy: 100 }; S.last = Date.now(); }
+    if (first) { S.stats = { hunger: 80, fun: 80, clean: 85, energy: 100, thirst: 85 }; S.hay = { lvl: 0, fill: 3 }; S.water = { lvl: 0, fill: 3 }; S.last = Date.now(); }
     saveNow();
     closeCreator();
     startMain(first);
@@ -3042,7 +3191,7 @@ window.addEventListener('resize', () => setTimeout(layout, 60));
 let timersOn = false;
 function startMain(first) {
   $('#main').classList.remove('hidden');
-  renderScene(); renderTop(); renderBars(); renderTools(); renderFood(); renderGames();
+  renderScene(); renderTop(); renderBars(); renderTools(); renderFood(); renderGames(); renderFeeders();
   views.center = new HorseView($('#centerBox'));
   views.food = new HorseView($('#foodBox'));
   lastSleepKey = ''; sleepTick();
@@ -3060,7 +3209,13 @@ function startMain(first) {
         blink();
       }, 2200 + Math.random() * 3500);
     })();
-    setInterval(() => { applyDecay(); renderBars(); refreshHorses(); save(); }, 20000);
+    setInterval(() => {
+      applyDecay(); renderBars(); refreshHorses(); renderFeeders(); save();
+      if (lastSelf && panel === 1 && sleepState() !== 'night' && sleepState() !== 'nap' && document.visibilityState === 'visible') { say(lastSelf === 'heu' ? 'Mampf! Heu aus der Raufe 🌾' : 'Schlürf! Ein Schluck aus der Tränke 💧', 2200); Snd.play(lastSelf === 'heu' ? 'munch' : 'slurp'); }
+      lastSelf = '';
+    }, 20000);
+    $('#fdHeu').onclick = () => { Snd.play('click'); openFeeder('heu'); };
+    $('#fdWasser').onclick = () => { Snd.play('click'); openFeeder('wasser'); };
     setInterval(() => { if (Math.random() < 0.6) chatter(); }, 14000);
     setInterval(applyPhase, 60000);
     setInterval(sleepTick, 5000);
