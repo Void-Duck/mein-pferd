@@ -441,6 +441,8 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .wl-coord { position: absolute; right: 8px; bottom: 10px; font-weight: 800; font-size: 10px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; }
 .wl-help { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(0,0,0,.5); color: #fff; font-weight: 800; font-size: 13px; border-radius: 14px; padding: 6px 12px; white-space: nowrap; pointer-events: none; transition: opacity .6s; }
 .wl-help.hide { opacity: 0; }
+.wl-say { position: absolute; left: 50%; top: 110px; transform: translate(-50%, -8px); max-width: 82%; background: #fff; color: #343a40; font-weight: 800; font-size: 14px; line-height: 1.35; border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.22); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; text-align: center; }
+.wl-say.show { opacity: 1; transform: translate(-50%, 0); }
 
 </style>
 </head>
@@ -551,7 +553,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.2';
+const APP_VERSION = '1.19.3';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -945,7 +947,7 @@ function horseSVG(horse, opts = {}) {
   const white = '#F7F4EF';
 
   const poses = { stand: [0, 0, 0, 0], run1: [24, -16, -30, 16], run2: [-16, 22, 18, -28], jump: [40, 30, -62, -50] };
-  const P = poses[pose] || poses.stand;
+  const P = opts.legs || poses[pose] || poses.stand;
 
   function leg(x, front, near, angle) {
     const top = cy + ry * 0.15;
@@ -7715,7 +7717,7 @@ const WELT_TEST = (() => {
     return sessionStorage.getItem('weltTest') === '1';
   } catch (e) { return false; }
 })();
-const WELT_PHASE = 'Alpha';
+const WELT_PHASE = 'Bravo';
 
 (() => {
   const K = Games.kit;
@@ -7751,10 +7753,11 @@ const WELT_PHASE = 'Alpha';
   const riverX = y => 92 + 5 * Math.sin(y / 10) + 2.5 * Math.sin(y / 3.7 + 1);
   const PATHS = [
     [[60, 66], [61, 50], [64, 34]],                                   // Hof → Dorf
-    [[64, 34], [64, 22], [63, 12], [60, 6]],                          // Dorf → Berge (Aussichtspunkt)
+    [[64, 34], [64, 22], [63, 12], [60, 6], [60, 0]],                 // Dorf → Berge → Tor zum Kalten Norden
     [[64, 34], [48, 32], [34, 38], [25, 46], [24, 49]],               // Dorf → Waldsee
-    [[60, 66], [72, 63], [82, 57], [100, 55], [112, 44], [118, 30]],  // Hof → Brücke → Blumenwiesen
-    [[100, 55], [103, 70], [104, 82]],                                // Wiesen → Strand
+    [[60, 66], [72, 63], [80, 57.5], [104, 57.5], [112, 44], [118, 30]],  // Hof → Brücke (gerade) → Blumenwiesen
+    [[104, 57.5], [103, 70], [104, 82]],                              // Wiesen → Strand
+    [[25, 46], [12, 44.5], [0, 44.5]],                                // Waldsee → Tor zum Feenwald
     [[60, 66], [59, 76], [56, 83]],                                   // Hof → Südstrand
     [[34, 38], [30, 24], [24, 14]],                                   // Wald nach Norden
   ];
@@ -7768,6 +7771,12 @@ const WELT_PHASE = 'Alpha';
     { k: 'house', x0: 57, x1: 60, y1: 26, d: 1.2, v: 2 }, { k: 'house', x0: 68, x1: 71, y1: 26, d: 1.2, v: 0 },
   ];
   const PADDOCK = [66, 67, 77, 75];   // Koppel (Zaun)
+  const BRIDGE_Y0 = 56, BRIDGE_Y1 = 58;   // Brücke über den Silberfluss (Kachelzeilen)
+  // Tore zu den späteren Gebieten (Bravo: noch zu)
+  const GATES = [
+    { id: 'nord', x: 60, y: 3.2, dir: 'h', icon: 'decke', msg: 'Brrr! Dahinter liegt der Kalte Norden. Ohne warme Decke friert dein Pony – hier geht es noch nicht weiter. 🚧' },
+    { id: 'feen', x: 2.6, y: 44.5, dir: 'v', icon: 'laterne', msg: 'Dahinter beginnt der Feenwald – so dunkel zwischen den Bäumen, dass sich dein Pony ohne Laterne nicht hineintraut. 🚧' },
+  ];
   const FIELDS = [40, 60, 51, 72];
 
   let tiles, plat, objs, buckets, mini, ready = false;
@@ -7815,7 +7824,10 @@ const WELT_PHASE = 'Alpha';
     // Wege, Brücken, Dorfplatz, Hof
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
       const i = y * MW + x, cx = x + 0.5, cy = y + 0.5, t = tiles[i];
-      if (pd[i] < 1.15) tiles[i] = (t === DEEP || t === SHALLOW) ? BRIDGE : PATH;
+      if (pd[i] < 1.15) {
+        if (t !== DEEP && t !== SHALLOW) tiles[i] = PATH;
+        else if (y >= BRIDGE_Y0 && y <= BRIDGE_Y1 && Math.abs(cx - riverX(cy)) < 6) tiles[i] = BRIDGE;   // nur die eine, gerade Brücke
+      }
       if (Math.hypot(cx - VILLAGE[0], cy - VILLAGE[1]) < 5.5 + (fbm(x, y, 9) - 0.5) * 1.5) tiles[i] = STONE;
       if (Math.hypot(cx - HOME[0], (cy - HOME[1]) * 1.3) < 3.6) tiles[i] = PATH;
     }
@@ -7844,6 +7856,13 @@ const WELT_PHASE = 'Alpha';
     const fenceV = (x, y0, y1) => { for (let y = y0; y < y1; y++) objs.push({ k: 'fenceV', x: x * TS, y: (y + 1) * TS, rect: { x0: x * TS - 4, x1: x * TS + 4, y0: y * TS, y1: (y + 1) * TS } }); };
     fenceH(px0, px1, py0); fenceH(px0, px1, py1); fenceV(px0, py0, py0 + 3); fenceV(px0, py0 + 5, py1); fenceV(px1, py0, py1);
     mark(px0, py0, px1 + 1, py1 + 1); mark(FIELDS[0], FIELDS[1], FIELDS[2], FIELDS[3]);
+    // Tore
+    for (const g of GATES) {
+      const gx = g.x * TS, gy = g.y * TS;
+      const rect = g.dir === 'h' ? { x0: gx - 2.2 * TS, x1: gx + 2.2 * TS, y0: gy - 6, y1: gy + 6 } : { x0: gx - 6, x1: gx + 6, y0: gy - 2.2 * TS, y1: gy + 2.2 * TS };
+      objs.push({ k: 'gate', g, x: gx, y: g.dir === 'h' ? gy : gy + 2.2 * TS, rect });
+      mark(Math.floor(g.x) - 4, Math.floor(g.y) - 4, Math.floor(g.x) + 5, Math.floor(g.y) + 5);
+    }
     // Wegweiser und Baustellenschild
     objs.push({ k: 'sign', x: 61.5 * TS, y: 52 * TS, r: 6 });
     objs.push({ k: 'cone', x: 66.5 * TS, y: 36.6 * TS, r: 6 }, { k: 'construct', x: 68.5 * TS, y: 37 * TS, r: 10 });
@@ -7888,7 +7907,7 @@ const WELT_PHASE = 'Alpha';
     if (Math.hypot((tx - LAKE[0]) / 10, (ty - LAKE[1]) / 8) < 1) return '💧 Waldsee';
     if (Math.abs(tx - riverX(ty)) < 4 && ty < 84) return t === BRIDGE ? '🌉 Alte Brücke' : '🌊 Silberfluss';
     if (t === FOREST && tx > 100) return '🌲 Kiefernhain';
-    if (t === FOREST || tx < 38) return '🌳 Flüsterwald';
+    if (t === FOREST || tx < 38) return '🌳 Waldrand';
     if (tx > 95) return '🌼 Blumenwiesen';
     return '🌾 Weideland';
   }
@@ -7946,10 +7965,12 @@ const WELT_PHASE = 'Alpha';
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       if (T(x, y) !== BRIDGE) continue;
       const X = x * TS, Y = y * TS, up = T(x, y - 1) === BRIDGE, dn = T(x, y + 1) === BRIDGE;
-      c.fillStyle = '#A47148'; c.fillRect(X - 1, Y - (up ? 1 : -3), TS + 2, TS + (up ? 1 : -3) + (dn ? 1 : -3));
-      c.strokeStyle = '#7A5230'; c.lineWidth = 1.5; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(X + 4 + k * 8, Y + (up ? 0 : 3)); c.lineTo(X + 4 + k * 8, Y + TS - (dn ? 0 : 3)); c.stroke(); }
-      if (!up) { c.fillStyle = '#6B4320'; c.fillRect(X - 1, Y, TS + 2, 4); }
-      if (!dn) { c.fillStyle = '#6B4320'; c.fillRect(X - 1, Y + TS - 5, TS + 2, 5); for (let k = 0; k < 2; k++) c.fillRect(X + 3 + k * 16, Y + TS - 12, 4, 10); }
+      const lf = T(x - 1, y) === BRIDGE, rt = T(x + 1, y) === BRIDGE, ex = lf ? 0 : 6, ex2 = rt ? 0 : 6;
+      if (!dn) { c.fillStyle = 'rgba(0,40,80,.25)'; c.fillRect(X - ex, Y + TS, TS + ex + ex2, 6); }
+      c.fillStyle = '#A47148'; c.fillRect(X - ex, Y, TS + ex + ex2, TS);
+      c.strokeStyle = 'rgba(90,55,25,.55)'; c.lineWidth = 1.4; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(X + 4 + k * 8, Y); c.lineTo(X + 4 + k * 8, Y + TS); c.stroke(); }
+      if (!up) { c.fillStyle = '#5E3D20'; c.fillRect(X - ex, Y - 6, TS + ex + ex2, 6); c.fillStyle = '#8B5A2B'; c.fillRect(X - ex, Y - 6, TS + ex + ex2, 2); c.fillStyle = '#5E3D20'; for (const px of [X + 2, X + 18]) c.fillRect(px, Y - 14, 5, 10); c.fillRect(X - ex, Y - 14, TS + ex + ex2, 3); }
+      if (!dn) { c.fillStyle = '#5E3D20'; c.fillRect(X - ex, Y + TS - 6, TS + ex + ex2, 6); c.fillStyle = '#8B5A2B'; c.fillRect(X - ex, Y + TS - 6, TS + ex + ex2, 2); for (const px of [X + 2, X + 18]) { c.fillStyle = '#5E3D20'; c.fillRect(px, Y + TS - 16, 5, 12); } c.fillRect(X - ex, Y + TS - 16, TS + ex + ex2, 3); }
     }
     // Felskanten der Hochebene
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
@@ -8047,6 +8068,23 @@ const WELT_PHASE = 'Alpha';
     } else if (o.k === 'cone') {
       c.fillStyle = '#FD7E14'; c.beginPath(); c.moveTo(x, y - 18); c.lineTo(x + 7, y); c.lineTo(x - 7, y); c.closePath(); c.fill();
       c.fillStyle = '#FFF'; c.fillRect(x - 4, y - 10, 8, 3);
+    } else if (o.k === 'gate') {
+      const g = o.g, gx = g.x * TS, gy = g.y * TS;
+      const post = (px, py) => { c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(px, py, 9, 3.5, 0, 0, 7); c.fill(); c.fillStyle = '#6B4320'; rr(c, px - 5, py - 46, 10, 46, 3); c.fill(); c.fillStyle = '#8B5A2B'; rr(c, px - 5, py - 46, 4, 46, 2); c.fill(); c.fillStyle = '#5E3D20'; rr(c, px - 7, py - 50, 14, 6, 2); c.fill(); };
+      const sign = (sx, sy) => {
+        c.fillStyle = '#C99A63'; rr(c, sx - 20, sy - 16, 40, 28, 5); c.fill(); c.strokeStyle = '#6B4320'; c.lineWidth = 2; rr(c, sx - 20, sy - 16, 40, 28, 5); c.stroke();
+        if (g.icon === 'decke') { c.fillStyle = '#7048E8'; rr(c, sx - 12, sy - 9, 24, 15, 3); c.fill(); c.strokeStyle = '#FCC419'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx - 12, sy - 3); c.lineTo(sx + 12, sy - 3); c.moveTo(sx - 12, sy + 2); c.lineTo(sx + 12, sy + 2); c.stroke(); }
+        else { c.fillStyle = 'rgba(255,224,102,.5)'; c.beginPath(); c.arc(sx, sy, 11, 0, 7); c.fill(); c.fillStyle = '#495057'; c.fillRect(sx - 6, sy - 10, 12, 3); c.fillRect(sx - 6, sy + 5, 12, 3); c.fillStyle = '#FFE066'; c.fillRect(sx - 5, sy - 7, 10, 12); c.strokeStyle = '#495057'; c.lineWidth = 1.5; c.strokeRect(sx - 5, sy - 7, 10, 12); c.beginPath(); c.arc(sx, sy - 12, 3, Math.PI, 0); c.stroke(); }
+      };
+      const stripes = (x0, y0, x1, y1) => { const n = 8; for (let k = 0; k < n; k++) { c.strokeStyle = k % 2 ? '#FFFFFF' : '#E03131'; c.lineWidth = 6; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n); c.lineTo(x0 + (x1 - x0) * (k + 1) / n, y0 + (y1 - y0) * (k + 1) / n); c.stroke(); } };
+      if (g.dir === 'h') {
+        const xl = gx - 2.2 * TS, xr = gx + 2.2 * TS;
+        post(xl, gy); post(xr, gy); stripes(xl + 5, gy - 22, xr - 5, gy - 22);
+        c.fillStyle = '#6B4320'; c.fillRect(xl, gy - 54, xr - xl, 6); sign(gx, gy - 66);
+      } else {
+        const yt = gy - 2.2 * TS, yb = gy + 2.2 * TS;
+        post(gx, yt); stripes(gx, yt - 22, gx, yb - 22); post(gx, yb); sign(gx + 26, gy - 30);
+      }
     } else if (o.k === 'construct') {
       c.fillStyle = '#495057'; c.fillRect(x - 16, y - 26, 3, 26); c.fillRect(x + 13, y - 26, 3, 26);
       c.fillStyle = '#FCC419'; c.fillRect(x - 20, y - 34, 40, 12);
@@ -8157,6 +8195,55 @@ const WELT_PHASE = 'Alpha';
     }
   }
 
+  // ---------- Pferd als echtes Spielfigur-Bild (wie im Hauptbild, mit Gangarten) ----------
+  // Beinwinkel-Reihenfolge in horseSVG: [hinten nah, hinten fern, vorn nah, vorn fern]
+  const GAITS = {
+    walk: { amp: 17, off: [0, 0.5, 0.25, 0.75] },     // Schritt: Viertakt
+    trot: { amp: 24, off: [0, 0.5, 0.5, 0] },          // Trab: diagonal
+    gallop: { amp: 34, off: [0.12, 0, 0.5, 0.38] },    // Galopp
+  };
+  const NF = 8;
+  let SPR = null;
+  function buildSprites(dpr) {
+    const br = byId(BREEDS, S.horse.breed) || BREEDS[5];
+    const kc = 0.27 * (0.55 + br.scale * 0.45);         // Bildmaßstab in CSS-Pixeln je SVG-Einheit
+    const W = Math.round(340 * kc * dpr), Hh = Math.round(360 * kc * dpr);
+    const spr = { kc, ready: false, n: 0, total: 1 + NF * 3, stand: null, walk: [], trot: [], gallop: [] };
+    const make = legs => {
+      const img = new Image();
+      const svg = horseSVG(S.horse, { anim: false, legs, clean: S.stats.clean, mood: 'happy' }).replace('<svg ', `<svg width="${W}" height="${Hh}" `);
+      img.onload = () => { if (++spr.n >= spr.total) spr.ready = true; };
+      img.onerror = () => { spr.failed = true; };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return img;
+    };
+    spr.stand = make([0, 0, 0, 0]);
+    for (const g of ['walk', 'trot', 'gallop']) for (let f = 0; f < NF; f++) spr[g].push(make(GAITS[g].off.map(o => Math.round(GAITS[g].amp * Math.sin(Math.PI * 2 * (f / NF + o))))));
+    return spr;
+  }
+  function drawHorseSprite(c, H, t) {
+    const s = SPR, kc = s.kc, mv = H.gait > 0;
+    const img = !mv ? s.stand : s[['', 'walk', 'trot', 'gallop'][H.gait]][Math.floor(H.phase * NF) % NF];
+    const bob = mv ? Math.abs(Math.sin(H.phase * Math.PI * 2)) * [0, 1, 2.2, 4][H.gait] : Math.sin(t * 2) * 0.4;
+    const pitch = H.gait === 3 ? Math.sin(H.phase * Math.PI * 2) * 0.05 : 0;
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(H.x, H.y, 30 * kc / 0.27, 6, 0, 0, 7); c.fill();
+    c.save(); c.translate(H.x, H.y); if (H.face < 0) c.scale(-1, 1); c.rotate(pitch);
+    c.drawImage(img, -158 * kc, -285 * kc - bob, 340 * kc, 360 * kc);
+    c.restore();
+    if (H.wade) {
+      c.fillStyle = 'rgba(110,193,228,.75)'; c.beginPath(); c.ellipse(H.x, H.y - 2, 34 * kc / 0.24, 7, 0, 0, 7); c.fill();
+      c.strokeStyle = `rgba(255,255,255,${0.5 + Math.sin(t * 6) * 0.3})`; c.lineWidth = 1.5; c.beginPath(); c.ellipse(H.x, H.y - 2, 37 * kc / 0.24 + Math.sin(t * 4) * 3, 8, 0, 0, 7); c.stroke();
+    }
+  }
+
+  // ---------- Erkundet: Nebel auf der Übersichtskarte ----------
+  function loadSeen() {
+    const bits = new Uint8Array(Math.ceil(MW * MH / 8));
+    try { if (S.weltSeen) { const s = atob(S.weltSeen); for (let i = 0; i < Math.min(s.length, bits.length); i++) bits[i] = s.charCodeAt(i); } } catch (e) { }
+    return bits;
+  }
+  function saveSeen(bits) { let s = ''; for (let i = 0; i < bits.length; i++) s += String.fromCharCode(bits[i]); S.weltSeen = btoa(s); }
+
   // ---------- Das Spiel (Herumreiten) ----------
   function Welt() {
     if (!ready) generate();
@@ -8171,12 +8258,27 @@ const WELT_PHASE = 'Alpha';
     const ctx = cv.getContext('2d');
     a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">🚧 ${WELT_PHASE}</span><span class="wl-reg"></span></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
-      <div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
+      <div class="wl-say"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     const L = horseLook();
+    SPR = buildSprites(dpr);
+    const seen = loadSeen(); let seenDirty = 0, lastSeenTile = -1;
+    const fog = document.createElement('canvas'); fog.width = MW; fog.height = MH;
+    const fctx = fog.getContext('2d'); fctx.fillStyle = 'rgba(28,30,48,.88)'; fctx.fillRect(0, 0, MW, MH);
+    for (let i = 0; i < MW * MH; i++) if (seen[i >> 3] & (1 << (i & 7))) fctx.clearRect(i % MW, Math.floor(i / MW), 1, 1);
+    const reveal = (tx, ty) => {
+      const R2 = 7;
+      for (let y = ty - R2; y <= ty + R2; y++) for (let x = tx - R2; x <= tx + R2; x++) {
+        if (x < 0 || y < 0 || x >= MW || y >= MH || (x - tx) * (x - tx) + (y - ty) * (y - ty) > R2 * R2) continue;
+        const i = y * MW + x; if (seen[i >> 3] & (1 << (i & 7))) continue;
+        seen[i >> 3] |= 1 << (i & 7); fctx.clearRect(x, y, 1, 1); seenDirty++;
+      }
+    };
+    let sayT = 0; const gateSaid = {};
+    const say = msg => { const el = a.querySelector('.wl-say'); el.textContent = msg; el.classList.add('show'); sayT = 4.5; };
     const st = S.welt && typeof S.welt.x === 'number' ? S.welt : { x: HOME[0] * TS, y: (HOME[1] + 1.5) * TS };
-    const H = { x: st.x, y: st.y, vx: 0, vy: 0, dir: 'down', phase: 0, gait: 0, wade: false };
+    const H = { x: st.x, y: st.y, vx: 0, vy: 0, dir: 'down', face: 1, phase: 0, gait: 0, wade: false };
     let camX = H.x - VW / 2, camY = H.y - VH / 2, t = 0, joy = null, region = '', big = false, stepT = 0;
     const keys = {};
     const dust = [];
@@ -8245,6 +8347,7 @@ const WELT_PHASE = 'Alpha';
       H.vx += (tx - H.vx) * acc; H.vy += (ty - H.vy) * acc;
       const sp = Math.hypot(H.vx, H.vy);
       H.gait = sp < 8 ? 0 : sp < 85 * slow ? 1 : sp < 160 * slow ? 2 : 3;
+      if (Math.abs(H.vx) > 8) H.face = H.vx > 0 ? 1 : -1;
       if (sp > 8) H.dir = Math.abs(H.vx) > Math.abs(H.vy) * 0.85 ? (H.vx > 0 ? 'right' : 'left') : (H.vy > 0 ? 'down' : 'up');
       H.phase = (H.phase + dt * [0, 1.5, 2.3, 2.8][H.gait]) % 1;
       // Bewegung mit Gleiten an Hindernissen
@@ -8267,6 +8370,13 @@ const WELT_PHASE = 'Alpha';
       camX = Math.max(0, Math.min(MW * TS - VW, camX)); camY = Math.max(0, Math.min(MH * TS - VH, camY));
       // Anzeige
       const rg = regionAt(ctx0, cty0);
+      // erkunden, Tore, Sprechblase
+      const ti = cty0 * MW + ctx0; if (ti !== lastSeenTile) { lastSeenTile = ti; reveal(ctx0, cty0); }
+      if (sayT > 0) { sayT -= dt; if (sayT <= 0) a.querySelector('.wl-say').classList.remove('show'); }
+      for (const g of GATES) {
+        const d = Math.hypot(H.x - g.x * TS, H.y - g.y * TS);
+        if (d < 3.2 * TS && !(gateSaid[g.id] > t - 6)) { gateSaid[g.id] = t; say(g.msg); Snd.play('nope'); }
+      }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
       gaitEl.textContent = ['', '🐴 Schritt', '🐎 Trab', '💨 Galopp'][H.gait] + (H.wade ? ' · 💦 im Wasser' : '');
       coordEl.textContent = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`;
@@ -8308,11 +8418,11 @@ const WELT_PHASE = 'Alpha';
       for (let j = bby0; j <= bby1; j++) for (let i = bbx0; i <= bbx1; i++) { const l = buckets.get(i + ',' + j); if (l) for (const o of l) list.push(o); }
       list.push(H); list.sort((p, q) => p.y - q.y);
       for (const o of list) {
-        if (o === H) { drawHorse(c, H, L, t); continue; }
+        if (o === H) { if (SPR && SPR.ready) drawHorseSprite(c, H, t); else drawHorse(c, H, L, t); continue; }
         let fade = false;
         if (o.y > H.y && o.y - H.y < (o.rect ? 110 : 70)) {
-          if (o.rect) fade = H.x > o.rect.x0 - 6 && H.x < o.rect.x1 + 6;
-          else if (o.k === 'tree' || o.k === 'pine') fade = Math.abs(H.x - o.x) < 26;
+          if (o.k === 'barn' || o.k === 'house') fade = H.x > o.rect.x0 - 6 && H.x < o.rect.x1 + 6;
+          else if (o.k === 'tree' || o.k === 'pine') fade = Math.abs(H.x - o.x) < 40;
         }
         drawObj(c, o, fade);
       }
@@ -8326,18 +8436,19 @@ const WELT_PHASE = 'Alpha';
         c.fillStyle = 'rgba(255,77,157,.85)'; c.beginPath(); c.arc(joy.ox + joy.dx * k, joy.oy + joy.dy * k, 9, 0, 7); c.fill();
       }
       // Übersichtskarte
-      mctx.clearRect(0, 0, MW, MH); mctx.drawImage(mini, 0, 0);
+      mctx.clearRect(0, 0, MW, MH); mctx.drawImage(mini, 0, 0); mctx.drawImage(fog, 0, 0);
       mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1; mctx.strokeRect(cx / TS, cy / TS, VW / TS, VH / TS);
       mctx.fillStyle = '#FF4D9D'; mctx.beginPath(); mctx.arc(H.x / TS, H.y / TS, big ? 2 : 2.6, 0, 7); mctx.fill();
     }
     draw();
     K.loop(step);
-    Games._dbgW = { H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length };
+    const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(seen); } }, 5000);
+    Games._dbgW = { H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen };
     return {
       noConfirm: true,
       stop() {
-        S.welt = { x: Math.round(H.x), y: Math.round(H.y) }; save();
-        window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
+        S.welt = { x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(seen); save();
+        clearInterval(saveIv); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
       },
     };
   }
