@@ -551,7 +551,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.1';
+const APP_VERSION = '1.19.2';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -3341,7 +3341,7 @@ function init() {
   load();
   applyDecay();
   // Elemente verdrahten
-  $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (t) { Snd.play('click'); goPanel(+t.dataset.p); } });
+  $('#tabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; Snd.play('click'); if (t.dataset.welt) { Games.open('welt'); return; } goPanel(+t.dataset.p); });
   $('#tools').addEventListener('click', e => { const t = e.target.closest('[data-tool]'); if (t) useTool(t.dataset.tool, t); });
   $('#foodGrid').addEventListener('click', e => { const t = e.target.closest('[data-food]'); if (t) feed(t.dataset.food, t); });
   $('#gameList').addEventListener('click', e => {
@@ -3500,7 +3500,8 @@ const Games = (() => {
 
   // ---------- Rahmen ----------
   function open(id) {
-    const g = GAMES.find(x => x.id === id);
+    const g = GAMES.find(x => x.id === id) || (Games.EXTRA || {})[id];
+    if (!g) return;
     Snd.play('click');
     closeShop();
     Music.forGame(id);
@@ -7718,7 +7719,13 @@ const WELT_PHASE = 'Alpha';
 
 (() => {
   const K = Games.kit;
-  if (WELT_TEST) GAMES.unshift({ id: 'welt', energy: 0, name: 'Ausreit-Welt 🚧', icon: '🗺️', desc: `Baustelle · ${WELT_PHASE}: frei herumreiten in der neuen Welt (nur Testversion)`, color: '#5C940D' });
+  // eigener Reiter unten (nur Testversion); als Spiel-Eintrag versteckt, damit Games.open('welt') funktioniert
+  const WELT_GAME = { id: 'welt', energy: 0, name: 'Welt 🚧', icon: '🗺️', desc: '', color: '#5C940D' };
+  Games.EXTRA = Object.assign(Games.EXTRA || {}, { welt: WELT_GAME });
+  if (WELT_TEST) document.addEventListener('DOMContentLoaded', () => {
+    const tabs = document.getElementById('tabs'); if (!tabs) return;
+    tabs.insertAdjacentHTML('beforeend', `<button class="tab" data-welt="1"><span class="ic">🗺️</span>Welt 🚧</button>`);
+  });
 
   // ---------- Welt-Karte ----------
   const TS = 32, MW = 128, MH = 96, CH = 8;   // Kachelgröße (px), Kartengröße (Kacheln), Kachelblock fürs Zwischenspeichern
