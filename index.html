@@ -455,40 +455,67 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .wl-tpbox { background: #fff; border-radius: 18px; padding: 12px; width: min(86%, 340px); max-height: 80%; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 .wl-tpbox b { grid-column: 1 / -1; text-align: center; font-size: 16px; }
 .wl-tpbox button { border: 0; background: #F1F3F5; border-radius: 10px; padding: 8px 6px; font-weight: 800; font-size: 12.5px; text-align: left; }
-/* Welt: Pony-Fenster (Charakter, Ausrüstung, Taschen, Baum) */
+/* Welt: Pony-Fenster (Charakter, Ausrüstung mit Taschen, Baum) */
 .wl-btns { display: flex; gap: 4px; }
 .wl-invbtn { pointer-events: auto; border: 0; background: #FF4D9D; color: #fff; font-weight: 900; font-size: 12px; border-radius: 10px; padding: 4px 9px; }
-.wl-inv { position: absolute; inset: 0; z-index: 6; display: none; background: rgba(0,0,0,.45); align-items: center; justify-content: center; }
+.wl-inv { position: absolute; inset: 0; z-index: 6; display: none; background: rgba(10,6,24,.55); align-items: center; justify-content: center; touch-action: none; }
 .wl-inv.show { display: flex; }
-.wl-invbox { background: #fff; border-radius: 20px; width: min(92%, 380px); max-height: 86%; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.3); overflow: hidden; }
-.wl-invtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; background: #F8F0FC; }
-.wl-invtabs button { border: 0; background: transparent; border-radius: 10px; padding: 7px 2px; font-weight: 800; font-size: 11.5px; color: #495057; }
-.wl-invtabs button.on { background: #fff; color: #7048E8; box-shadow: 0 2px 6px rgba(112,72,232,.2); }
-.wl-invbody { padding: 12px 14px; overflow: auto; }
-.wl-invclose { border: 0; background: #7048E8; color: #fff; font-weight: 900; font-size: 14px; padding: 11px; }
-.wl-pony { display: flex; gap: 10px; align-items: center; }
-.wl-ponyimg { width: 120px; flex: none; }
-.wl-ponyimg svg { width: 100%; height: auto; }
-.wl-pony h3 { margin: 0; font-size: 20px; }
-.wl-sub { font-size: 12px; color: #868E96; font-weight: 700; }
-.wl-stat { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; padding: 4px 0; border-bottom: 1px solid #F1F3F5; }
-.wl-bars { margin-top: 8px; }
-.wl-note { font-size: 12px; color: #868E96; font-weight: 700; text-align: center; margin: 10px 0 0; }
-.wl-slots, .wl-items { display: flex; flex-direction: column; gap: 6px; }
-.wl-slot, .wl-item { display: flex; gap: 10px; align-items: center; background: #F8F9FA; border-radius: 12px; padding: 8px; }
-.wl-slotic { width: 48px; height: 48px; flex: none; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 2px dashed #DEE2E6; }
-.wl-empty { color: #ADB5BD; font-weight: 800; font-size: 13px; }
-.wl-tree { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 8px; }
-.wl-branches, .wl-roots { display: grid; gap: 6px; width: 100%; }
-.wl-branches { grid-template-columns: repeat(3, 1fr); }
-.wl-roots { grid-template-columns: repeat(4, 1fr); }
-.wl-branch, .wl-root { background: #F1F3F5; border-radius: 12px; padding: 8px 4px; text-align: center; font-weight: 800; font-size: 13px; color: #868E96; }
-.wl-root { background: #EBFBEE; color: #2B8A3E; }
-.wl-trunk { width: 22px; height: 30px; background: #8B5A2B; border-radius: 4px; }
-.wl-pips { display: flex; gap: 4px; justify-content: center; margin-top: 4px; }
-.wl-pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #2B8A3E; }
-.wl-gold { margin-top: 10px; background: #FFF9DB; color: #E67700; border-radius: 12px; padding: 8px 12px; font-weight: 900; text-align: center; width: 100%; box-sizing: border-box; }
-.wl-gold small { display: block; font-weight: 700; color: #AD8B2E; }
+.wl-invbox { position: relative; width: min(96%, 420px); max-height: 94%; display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 60% at 50% 0%, #4B3C8A 0%, #2E2456 55%, #1C1638 100%); border: 3px solid #E5B22B; box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255,255,255,.06); }
+.wl-invhead { display: flex; align-items: center; justify-content: center; padding: 12px 14px 6px; position: relative; }
+.wl-invhead b { font-size: 19px; letter-spacing: .5px; color: #FFE8A3; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.wl-invclose { position: absolute; right: 10px; top: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; font-weight: 900; }
+.wl-invtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 12px 10px; }
+.wl-invtabs button { border: 0; border-radius: 14px; padding: 8px 4px; background: rgba(255,255,255,.08); color: #D0C8F0; font-weight: 800; font-size: 12.5px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.wl-invtabs button span { font-size: 18px; }
+.wl-invtabs button.on { background: linear-gradient(180deg, #FFE066, #F59F00); color: #3B2A00; box-shadow: 0 3px 0 #B07A00; }
+.wl-invbody { flex: 1; overflow: auto; padding: 4px 14px 14px; }
+.pc-top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.pc-portrait { width: 118px; height: 118px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #6C5BB8, #3B2F6B); border: 3px solid #E5B22B; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+.pc-portrait svg { width: 128%; height: auto; margin-bottom: -6%; }
+.pc-name { font-size: 22px; font-weight: 900; color: #FFE8A3; }
+.pc-sub { font-size: 12.5px; font-weight: 700; color: #B9B0E0; }
+.pc-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pc-badges span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; }
+.pc-bar { margin: 7px 0; }
+.pc-bl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: #E5DEFF; margin-bottom: 3px; }
+.pc-bt { height: 10px; border-radius: 6px; background: rgba(0,0,0,.35); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+.pc-bt i { display: block; height: 100%; border-radius: 6px; }
+.pc-h { font-size: 12px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #FFD43B; margin: 12px 0 6px; }
+.pc-rast { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pc-rast span { display: flex; flex-direction: column; align-items: center; color: rgba(255,255,255,.18); }
+.pc-rast span svg { width: 30px; height: 30px; }
+.pc-rast span.on { color: #FF6B6B; }
+.pc-rast small { font-size: 9px; font-weight: 800; color: #B9B0E0; white-space: nowrap; }
+.pc-note { font-size: 12px; color: #B9B0E0; font-weight: 700; text-align: center; margin: 12px 0 0; }
+.eq { display: flex; gap: 10px; }
+.eq-bag { flex: none; width: 102px; }
+.eq-grid { display: grid; grid-template-columns: repeat(2, 46px); gap: 6px; }
+.eq-cell { width: 46px; height: 46px; border-radius: 10px; background: rgba(0,0,0,.28); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+.eq-cell.full { background: linear-gradient(180deg, #5B4AA8, #3B2F6B); border: 2px solid #8C7BD6; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.eq-cell.lift { opacity: .35; }
+.eq-cell svg { pointer-events: none; }
+.ii { font-size: 26px; line-height: 1; pointer-events: none; }
+.ii.dim { opacity: .45; filter: grayscale(1); font-size: 20px; }
+.eq-horse { flex: 1; min-width: 0; }
+.eq-stage { position: relative; width: 100%; aspect-ratio: 320 / 330; border-radius: 18px; background: radial-gradient(circle at 50% 70%, rgba(255,224,102,.22), rgba(0,0,0,0) 60%), rgba(255,255,255,.05); margin-top: 8px; }
+.eq-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eq-slot { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 2px dashed rgba(255,232,163,.7); background: rgba(30,22,60,.72); display: flex; align-items: center; justify-content: center; transition: transform .15s, box-shadow .15s; }
+.eq-slot small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 1px; font-size: 9.5px; font-weight: 900; color: #FFE8A3; white-space: nowrap; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.eq-slot.full { border: 2px solid #FFD43B; background: rgba(75,60,138,.9); box-shadow: 0 0 12px rgba(255,212,59,.45); }
+.eq-slot.want { border-color: #8CE99A; box-shadow: 0 0 14px rgba(140,233,154,.6); }
+.eq-slot.over { transform: scale(1.18); background: rgba(43,138,62,.85); }
+.eq-ghost { position: absolute; z-index: 9; transform: translate(-50%, -60%) scale(1.15); pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.eq-info { margin-top: 14px; background: rgba(0,0,0,.25); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #E5DEFF; text-align: center; min-height: 2.6em; }
+.tr-pts { text-align: center; font-size: 13px; font-weight: 800; color: #B9B0E0; }
+.tr-pts b { color: #FFD43B; font-size: 16px; }
+.wl-treesvg { width: 100%; height: auto; display: block; margin-top: 4px; overflow: visible; }
+.wl-treesvg .tl { fill: #B9B0E0; font: 800 12px system-ui, sans-serif; text-anchor: middle; }
+.wl-treesvg .ti { font-size: 20px; text-anchor: middle; }
+.wl-treesvg .tr { fill: #8CE99A; font: 800 10.5px system-ui, sans-serif; text-anchor: middle; }
+.wl-treesvg .tg { fill: #FFE066; font: 900 18px system-ui, sans-serif; text-anchor: middle; letter-spacing: 4px; opacity: .8; }
+.wl-treesvg .tn { cursor: pointer; }
+.wl-tpbox button span { margin-right: 6px; }
 
 </style>
 </head>
@@ -599,7 +626,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.7';
+const APP_VERSION = '1.19.8';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -7840,11 +7867,11 @@ const WELT_PHASE = 'Charlie+';
 (() => {
   const K = Games.kit;
   // eigener Reiter unten (nur Testversion); als Spiel-Eintrag versteckt, damit Games.open('welt') funktioniert
-  const WELT_GAME = { id: 'welt', energy: 0, name: 'Welt 🚧', icon: '🗺️', desc: '', color: '#5C940D' };
+  const WELT_GAME = { id: 'welt', energy: 0, name: 'Welt', icon: '🗺️', desc: '', color: '#5C940D' };
   Games.EXTRA = Object.assign(Games.EXTRA || {}, { welt: WELT_GAME });
   if (WELT_TEST) document.addEventListener('DOMContentLoaded', () => {
     const tabs = document.getElementById('tabs'); if (!tabs) return;
-    tabs.insertAdjacentHTML('beforeend', `<button class="tab" data-welt="1"><span class="ic">🗺️</span>Welt 🚧</button>`);
+    tabs.insertAdjacentHTML('beforeend', `<button class="tab" data-welt="1"><span class="ic">🗺️</span>Welt</button>`);
   });
 
   // ---------- Welt-Karte ----------
@@ -7897,8 +7924,8 @@ const WELT_PHASE = 'Charlie+';
   const BRIDGE_Y0 = 56, BRIDGE_Y1 = 58;   // Brücke über den Silberfluss (Kachelzeilen)
   // Tore zu den späteren Gebieten (Bravo: noch zu)
   const GATES = [
-    { id: 'nord', x: 60, y: 3.2, dir: 'h', icon: 'decke', msg: 'Brrr! Dahinter liegt der Kalte Norden. Ohne warme Decke friert dein Pony – hier geht es noch nicht weiter. 🚧' },
-    { id: 'feen', x: 2.6, y: 44.5, dir: 'v', icon: 'laterne', msg: 'Dahinter beginnt der Feenwald – so dunkel zwischen den Bäumen, dass sich dein Pony ohne Laterne nicht hineintraut. 🚧' },
+    { id: 'nord', x: 60, y: 3.2, dir: 'h', icon: 'decke', msg: 'Brrr! Dahinter liegt der Kalte Norden. Ohne warme Decke friert dein Pony – hier geht es noch nicht weiter.' },
+    { id: 'feen', x: 2.6, y: 44.5, dir: 'v', icon: 'laterne', msg: 'Dahinter beginnt der Feenwald – so dunkel zwischen den Bäumen, dass sich dein Pony ohne Laterne nicht hineintraut.' },
   ];
   const FIELDS = [40, 60, 51, 72];
 
@@ -8012,16 +8039,16 @@ const WELT_PHASE = 'Charlie+';
   function regionAt(tx, ty) {
     if (REGION && REGION.id !== 'heimat') return REGION.def.name;
     const t = T(tx, ty);
-    if (P(tx, ty)) return t === SNOW ? '🏔️ Gipfel' : '⛰️ Nebelberge';
-    if (ty > 82) return '⛰️ Felsenhügel · Mine';
-    if (Math.hypot(tx - HOME[0], ty - HOME[1]) < 13) return '🏠 Heimathof';
-    if (Math.hypot(tx - VILLAGE[0], ty - VILLAGE[1]) < 12) return '🏘️ Dorf Lindenau';
-    if (Math.hypot((tx - LAKE[0]) / 10, (ty - LAKE[1]) / 8) < 1) return '💧 Waldsee';
-    if (Math.abs(tx - riverX(ty)) < 4 && ty < 84) return t === BRIDGE ? '🌉 Alte Brücke' : '🌊 Silberfluss';
-    if (t === FOREST && tx > 100) return '🌲 Kiefernhain';
-    if (t === FOREST || tx < 38) return '🌳 Waldrand';
-    if (tx > 95) return '🌼 Blumenwiesen';
-    return '🌾 Weideland';
+    if (P(tx, ty)) return t === SNOW ? 'Gipfel' : 'Nebelberge';
+    if (ty > 82) return 'Felsenhügel · Mine';
+    if (Math.hypot(tx - HOME[0], ty - HOME[1]) < 13) return 'Heimathof';
+    if (Math.hypot(tx - VILLAGE[0], ty - VILLAGE[1]) < 12) return 'Dorf Lindenau';
+    if (Math.hypot((tx - LAKE[0]) / 10, (ty - LAKE[1]) / 8) < 1) return 'Waldsee';
+    if (Math.abs(tx - riverX(ty)) < 4 && ty < 84) return t === BRIDGE ? 'Alte Brücke' : 'Silberfluss';
+    if (t === FOREST && tx > 100) return 'Kiefernhain';
+    if (t === FOREST || tx < 38) return 'Waldrand';
+    if (tx > 95) return 'Blumenwiesen';
+    return 'Weideland';
   }
 
   // =====================================================================
@@ -8139,7 +8166,7 @@ const WELT_PHASE = 'Charlie+';
     addB('barn', f[0], f[1], f[2], 2, 0, { small: true });
     const dx = (f[0] + f[1]) / 2;
     objs.push({ k: 'restpt', x: dx * TS, y: (f[2] + 0.55) * TS });
-    objs.push({ k: 'exitsign', x: (f[1] + 0.6) * TS, y: (f[2] + 0.9) * TS, txt: '💤 Rast', r: 6 });
+    objs.push({ k: 'exitsign', x: (f[1] + 0.6) * TS, y: (f[2] + 0.9) * TS, txt: 'Rast', r: 6 });
     for (let y = f[2]; y <= f[2] + 1; y++) for (let x = Math.floor(dx) - 1; x <= Math.floor(dx) + 1; x++) if (inb(x, y) && !SOLID(tiles[y * MW + x])) put(x, y, PATH);
   }
   // verstreut Objekte je Bodenart: rules[t] = [[art, wahrscheinlichkeit, extra], …]
@@ -8181,7 +8208,7 @@ const WELT_PHASE = 'Charlie+';
   // exits: zone (Kacheln, x0..x1 / y0..y1 einschließlich), to = Ziel-Gebiet, in = Ankunftspunkt hier, wenn man von „to“ kommt
   const REG = {
     heimat: {
-      name: '🏠 Heimatdorf', short: 'Heimatdorf', w: 128, h: 96, ground: GRASS, fence: 'wood',
+      name: 'Heimatdorf', icon: '🏠', short: 'Heimatdorf', w: 128, h: 96, ground: GRASS, fence: 'wood',
       exits: [
         { to: 'nord', x0: 56, x1: 64, y0: 0, y1: 0, in: [60, 6.5] },
         { to: 'feenwald', x0: 0, x1: 0, y0: 41, y1: 48, in: [6, 44.6] },
@@ -8190,7 +8217,7 @@ const WELT_PHASE = 'Charlie+';
       build() { BLK = new Uint8Array(128 * 96); generate(); },
     },
     nord: {
-      name: '❄️ Kalter Norden', short: 'Kalter Norden', w: 128, h: 96, ground: SNOW, fence: 'snow', col: { [PATH]: '#DDE6EE', [GRASS]: '#E8F0F6', [FOREST]: '#D3E2EC' },
+      name: 'Kalter Norden', icon: '❄️', short: 'Kalter Norden', w: 128, h: 96, ground: SNOW, fence: 'snow', col: { [PATH]: '#DDE6EE', [GRASS]: '#E8F0F6', [FOREST]: '#D3E2EC' },
       exits: [
         { to: 'heimat', x0: 60, x1: 68, y0: 95, y1: 95, in: [64, 90] },
         { to: 'pass', x0: 127, x1: 127, y0: 36, y1: 44, in: [122, 40] },
@@ -8215,7 +8242,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     pass: {
-      name: '⚒️ Schmiede-Pass', short: 'Schmiede-Pass', w: 128, h: 96, ground: MOUNT, fence: 'wood', col: { [MOUNT]: '#A8A29A', [ROCK]: '#7D7468' },
+      name: 'Schmiede-Pass', icon: '⚒️', short: 'Schmiede-Pass', w: 128, h: 96, ground: MOUNT, fence: 'wood', col: { [MOUNT]: '#A8A29A', [ROCK]: '#7D7468' },
       exits: [
         { to: 'nord', x0: 0, x1: 0, y0: 26, y1: 34, in: [5, 30] },
         { to: 'moor', x0: 76, x1: 84, y0: 95, y1: 95, in: [80, 90] },
@@ -8236,7 +8263,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     moor: {
-      name: '🟤 Moor', short: 'Moor', w: 128, h: 96, ground: MUD, fence: 'rope', fog: true, dark: 0.12, col: { [GRASS]: '#7E8F5A', [DEEP]: '#3F5446', [SHALLOW]: '#5E7457' },
+      name: 'Moor', icon: '🟤', short: 'Moor', w: 128, h: 96, ground: MUD, fence: 'rope', fog: true, dark: 0.12, col: { [GRASS]: '#7E8F5A', [DEEP]: '#3F5446', [SHALLOW]: '#5E7457' },
       exits: [
         { to: 'pass', x0: 76, x1: 84, y0: 0, y1: 0, in: [80, 5] },
         { to: 'kueste', x0: 127, x1: 127, y0: 56, y1: 64, in: [122, 60] },
@@ -8256,7 +8283,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     kueste: {
-      name: '🌊 Küste & Inseln', short: 'Küste', w: 128, h: 96, ground: GRASS, fence: 'rope',
+      name: 'Küste & Inseln', icon: '🌊', short: 'Küste', w: 128, h: 96, ground: GRASS, fence: 'rope',
       exits: [{ to: 'moor', x0: 0, x1: 0, y0: 56, y1: 64, in: [5, 60] }],
       build() {
         newMap(this.w, this.h, DEEP);
@@ -8280,7 +8307,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     feenwald: {
-      name: '🧚 Feenwald', short: 'Feenwald', w: 128, h: 96, dark: 0.42, fireflies: true, col: { [GRASS]: '#3F7F57' },
+      name: 'Feenwald', icon: '🧚', short: 'Feenwald', w: 128, h: 96, dark: 0.42, fireflies: true, col: { [GRASS]: '#3F7F57' },
       exits: [
         { to: 'heimat', x0: 127, x1: 127, y0: 44, y1: 52, in: [122, 48] },
         { to: 'burg', x0: 60, x1: 68, y0: 95, y1: 95, in: [64, 90] },
@@ -8299,7 +8326,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     burg: {
-      name: '🏰 Burg Cockington', short: 'Burg Cockington', w: 160, h: 128, music: 'battle', col: { [HIWALL]: '#E4DDF0' },
+      name: 'Burg Cockington', icon: '🏰', short: 'Burg Cockington', w: 160, h: 128, music: 'battle', col: { [HIWALL]: '#E4DDF0' },
       exits: [{ to: 'feenwald', x0: 76, x1: 84, y0: 0, y1: 0, in: [80, 5] }],
       build() {
         newMap(this.w, this.h, GRASS);
@@ -8358,7 +8385,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     mine1: {
-      name: '⛏️ Mine · Oben', short: 'Mine', w: 112, h: 84, dark: 0.6, cave: true, col: { [ROCK]: '#4A4038' },
+      name: 'Mine · Oben', icon: '⛏️', short: 'Mine', w: 112, h: 84, dark: 0.6, cave: true, col: { [ROCK]: '#4A4038' },
       exits: [
         { to: 'heimat', x0: 52, x1: 60, y0: 0, y1: 0, in: [56, 4] },
         { to: 'mine2', x0: 92, x1: 96, y0: 76, y1: 78, in: [94, 72] },
@@ -8366,7 +8393,7 @@ const WELT_PHASE = 'Charlie+';
       build() { caveMap(this, 1); },
     },
     mine2: {
-      name: '🟡 Mine · Goldader', short: 'Goldader', w: 112, h: 84, dark: 0.74, cave: true, col: { [ROCK]: '#463A30', [CAVE]: '#64564A' },
+      name: 'Mine · Goldader', icon: '🟡', short: 'Goldader', w: 112, h: 84, dark: 0.74, cave: true, col: { [ROCK]: '#463A30', [CAVE]: '#64564A' },
       exits: [
         { to: 'mine1', x0: 14, x1: 18, y0: 6, y1: 8, in: [16, 11] },
         { to: 'mine3', x0: 92, x1: 96, y0: 76, y1: 78, in: [94, 72] },
@@ -8374,7 +8401,7 @@ const WELT_PHASE = 'Charlie+';
       build() { caveMap(this, 2); },
     },
     mine3: {
-      name: '💎 Mine · Diamantader', short: 'Diamantader', w: 112, h: 84, dark: 0.86, cave: true, col: { [ROCK]: '#3A3140', [CAVE]: '#55495A' },
+      name: 'Mine · Diamantader', icon: '💎', short: 'Diamantader', w: 112, h: 84, dark: 0.86, cave: true, col: { [ROCK]: '#3A3140', [CAVE]: '#55495A' },
       exits: [
         { to: 'mine2', x0: 14, x1: 18, y0: 6, y1: 8, in: [16, 11] },
         { to: 'festungswald', x0: 108, x1: 111, y0: 70, y1: 74, in: [103, 72] },
@@ -8383,7 +8410,7 @@ const WELT_PHASE = 'Charlie+';
       build() { caveMap(this, 3); },
     },
     festungswald: {
-      name: '🌑 Festungswald', short: 'Festungswald', w: 128, h: 128, dark: 0.5, fog: true, secret: true, music: 'evil', tint: 'rgba(60,20,90,.12)', col: { [GRASS]: '#3E4A3A', [FOREST]: '#2F3B30', [PATH]: '#7A6E62', [SHALLOW]: '#4F7F96', [DEEP]: '#2E5670', [STONE]: '#6E6878', [HIWALL]: '#4A4458' },
+      name: 'Festungswald', icon: '🌑', short: 'Festungswald', w: 128, h: 128, dark: 0.5, fog: true, secret: true, music: 'evil', tint: 'rgba(60,20,90,.12)', col: { [GRASS]: '#3E4A3A', [FOREST]: '#2F3B30', [PATH]: '#7A6E62', [SHALLOW]: '#4F7F96', [DEEP]: '#2E5670', [STONE]: '#6E6878', [HIWALL]: '#4A4458' },
       exits: [
         { to: 'mine3', x0: 61, x1: 67, y0: 127, y1: 127, in: [64, 122] },
         { to: 'festung', x0: 63, x1: 65, y0: 79, y1: 79, in: [64, 81.6] },
@@ -8430,7 +8457,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     festung: {
-      name: '🖤 Nachtwinds Festung', short: 'Festung', w: 72, h: 64, dark: 0.45, inside: true, secret: true, music: 'evil', col: { [WALL]: '#2B2638', [CASTLE]: '#5A5468', [HIWALL]: '#4A4458', [CARPET]: '#7A1F3A' },
+      name: 'Nachtwinds Festung', icon: '🖤', short: 'Festung', w: 72, h: 64, dark: 0.45, inside: true, secret: true, music: 'evil', col: { [WALL]: '#2B2638', [CASTLE]: '#5A5468', [HIWALL]: '#4A4458', [CARPET]: '#7A1F3A' },
       exits: [{ to: 'festungswald', x0: 34, x1: 37, y0: 63, y1: 63, in: [35.5, 59] }],
       build() {
         newMap(this.w, this.h, WALL);
@@ -8523,7 +8550,7 @@ const WELT_PHASE = 'Charlie+';
 
   const SUB = {
     scheune: {
-      name: '🐴 Scheune', short: 'Scheune', w: 40, h: 30, inside: true, col: { [WALL]: '#8B5A2B', [PATH]: '#C9A46A', [SAND]: '#E9D38A' },
+      name: 'Scheune', icon: '🐴', short: 'Scheune', w: 40, h: 30, inside: true, col: { [WALL]: '#8B5A2B', [PATH]: '#C9A46A', [SAND]: '#E9D38A' },
       exits: [{ to: 'heimat', x0: 19, x1: 21, y0: 29, y1: 29, in: [20, 25] }],
       build() {
         newMap(this.w, this.h, WALL);
@@ -8537,11 +8564,11 @@ const WELT_PHASE = 'Charlie+';
         for (const [hx, hy] of [[14, 5], [26, 5], [15, 20], [25, 20], [13, 26]]) addO('haybale', hx, hy, { r: 14 });
         for (const [lx, ly] of [[12, 3.4], [28, 3.4], [20, 3.4]]) addO('lantern', lx, ly, { light: 130 });
         addO('saddlerack', 34.5, 27, { r: 10 }); addO('bucket', 17, 15, { r: 8 });
-        npc(24, 13, 'haflinger', 'haflinger', 'Gut, dass du wach bist! Ruh dich im Stroh aus, so lange du willst. 🌾', { face: -1 });
+        npc(24, 13, 'haflinger', 'haflinger', 'Gut, dass du wach bist! Ruh dich im Stroh aus, so lange du willst. :)', { face: -1 });
       },
     },
     eishoehle: {
-      name: '🧊 Eishöhle', short: 'Eishöhle', w: 112, h: 84, dark: 0.32, cave: true, col: { [ROCK]: '#9DBBD0', [CAVE]: '#C7DCEA', [ICE]: '#DDF0FA' },
+      name: 'Eishöhle', icon: '🧊', short: 'Eishöhle', w: 112, h: 84, dark: 0.32, cave: true, col: { [ROCK]: '#9DBBD0', [CAVE]: '#C7DCEA', [ICE]: '#DDF0FA' },
       exits: [{ to: 'nord', x0: 54, x1: 58, y0: 0, y1: 0, in: [56, 4] }],
       build() {
         caveGeneric(this, {
@@ -8550,12 +8577,12 @@ const WELT_PHASE = 'Charlie+';
           halls: [[36, 28, 9, 7], [24, 46, 8, 7], [64, 64, 12, 7], [88, 40, 9, 9], [76, 18, 7, 5]],
           pools: [[64, 66, 5, 3]],
           scatter: { [ICE]: [['crystal', 0.03, { v: 0, light: 50 }], ['icicle', 0.03]] },
-          before() { addO('icefall', 92, 30.5, { light: 140, r: 16 }); npc(40, 30, 'kaltblut', 'apfelschimmel', 'Die heilige Eishöhle des Frost-Clans. Hier ist es so kalt, dass selbst die Kristalle frieren. ❄️', { equip: { ruecken: 'decke_rot' } }); },
+          before() { addO('icefall', 92, 30.5, { light: 140, r: 16 }); npc(40, 30, 'kaltblut', 'apfelschimmel', 'Die heilige Eishöhle des Frost-Clans. Hier ist es so kalt, dass selbst die Kristalle frieren.', { equip: { ruecken: 'decke_rot' } }); },
         });
       },
     },
     stollen: {
-      name: '⚒️ Stollen der Schmiede', short: 'Stollen', w: 128, h: 96, dark: 0.6, cave: true, col: { [ROCK]: '#4A3A30', [CAVE]: '#6E5546' },
+      name: 'Stollen der Schmiede', icon: '⚒️', short: 'Stollen', w: 128, h: 96, dark: 0.6, cave: true, col: { [ROCK]: '#4A3A30', [CAVE]: '#6E5546' },
       exits: [{ to: 'pass', x0: 62, x1: 66, y0: 0, y1: 0, in: [64, 4] }],
       build() {
         caveGeneric(this, {
@@ -8566,13 +8593,13 @@ const WELT_PHASE = 'Charlie+';
           before() {
             carve([[[64, 12], [64, 46]], [[64, 46], [60, 76]]], 2.2, CAVE, { keep: [] });
             addO('anvil', 60, 48, { r: 10 }); addO('ember', 68, 48, { light: 120 }); addO('orepile', 70, 44, { r: 10 });
-            npc(57, 44, 'kaltblut', 'rappe', 'Psst – das hier ist mein Stollen. Nur hier gibt es Sterneneisen, das härteste Eisen für die besten Hufeisen. ⚒️', { face: 1 });
+            npc(57, 44, 'kaltblut', 'rappe', 'Psst – das hier ist mein Stollen. Nur hier gibt es Sterneneisen, das härteste Eisen für die besten Hufeisen. ;)', { face: 1 });
           },
         });
       },
     },
     ruinen: {
-      name: '🗿 Versunkene Ruinen', short: 'Ruinen', w: 112, h: 84, dark: 0.35, fog: true, col: { [WALL]: '#6E7B5C', [STONE]: '#8E9A80', [GRASS]: '#6F8A55' },
+      name: 'Versunkene Ruinen', icon: '🗿', short: 'Ruinen', w: 112, h: 84, dark: 0.35, fog: true, col: { [WALL]: '#6E7B5C', [STONE]: '#8E9A80', [GRASS]: '#6F8A55' },
       exits: [{ to: 'moor', x0: 54, x1: 58, y0: 83, y1: 83, in: [56, 79] }],
       build() {
         newMap(this.w, this.h, MUD);
@@ -8589,14 +8616,14 @@ const WELT_PHASE = 'Charlie+';
         addO('altar', 56, 39, { r: 14, light: 120 });
         for (const [px, py] of [[48, 34], [64, 34], [48, 46], [64, 46]]) addO('pillar', px, py, { r: 12, moss: true });
         for (const [rx, ry] of [[30, 22], [84, 24], [30, 62], [84, 62]]) addO('glowstone', rx, ry, { light: 130, r: 12 });
-        npc(60, 52, 'pony', 'cremello', 'Willkommen in den Ruinen der alten Druiden. Die Steine erinnern sich an alles. 🍃', { mane: 'mint', face: -1, give: 'tempelschluessel',
-          giveTalk: 'Warte! Wir Druiden hüten diesen alten Schlüssel seit Ewigkeiten. Was er öffnet, weiß keiner mehr – die Alten sagten nur: „irgendwas mit der Mine“. Aber eine Mine haben wir hier nicht. Nimm du ihn! 🗝️',
-          afterTalk: 'Hat dir der alte Schlüssel schon etwas geöffnet? Die Steine flüstern von einem Tempel tief unter der Erde … 🍃' });
+        npc(60, 52, 'pony', 'cremello', 'Willkommen in den Ruinen der alten Druiden. Die Steine erinnern sich an alles.', { mane: 'mint', face: -1, give: 'tempelschluessel',
+          giveTalk: 'Warte! Wir Druiden hüten diesen alten Schlüssel seit Ewigkeiten. Was er öffnet, weiß keiner mehr – die Alten sagten nur: „irgendwas mit der Mine“. Aber eine Mine haben wir hier nicht. Nimm du ihn! :)',
+          afterTalk: 'Hat dir der alte Schlüssel schon etwas geöffnet? Die Steine flüstern von einem Tempel tief unter der Erde …' });
         scatter({ [MUD]: [['deadtree', 0.03], ['reed', 0.05]], [BOG]: [['reed', 0.1]], [GRASS]: [['bigtree', 0.05, { v: 2 }], ['flowerglow', 0.03, { light: 40 }]] }, pd, 162);
       },
     },
     turm: {
-      name: '🔮 Magierturm', short: 'Magierturm', w: 48, h: 40, inside: true, dark: 0.3, col: { [WALL]: '#4C4A7A', [CASTLE]: '#3B4A7A', [CARPET]: '#6741D9' },
+      name: 'Magierturm', icon: '🔮', short: 'Magierturm', w: 48, h: 40, inside: true, dark: 0.3, col: { [WALL]: '#4C4A7A', [CASTLE]: '#3B4A7A', [CARPET]: '#6741D9' },
       exits: [{ to: 'kueste', x0: 22, x1: 25, y0: 39, y1: 39, in: [23.5, 35] }],
       build() {
         newMap(this.w, this.h, WALL);
@@ -8606,11 +8633,11 @@ const WELT_PHASE = 'Charlie+';
         addO('orb', 24, 20.5, { light: 150, r: 14 });
         for (const [sx, sy] of [[10, 12], [14, 8], [34, 8], [38, 12]]) addO('shelf', sx, sy, { r: 14 });
         addO('cauldron', 12, 28, { light: 110, r: 12 }); addO('telescope', 36, 28, { r: 12 }); addO('stairs', 24, 6, { r: 14 });
-        npc(28, 24, 'araber', 'schimmel', 'Ein Gast im Turm! Der Magier-Zirkel forscht hier an Licht, das selbst die tiefste Dunkelheit vertreibt. ✨', { mane: 'lila', face: -1, equip: { ruecken: 'schab_sterne' } });
+        npc(28, 24, 'araber', 'schimmel', 'Ein Gast im Turm! Der Magier-Zirkel forscht hier an Licht, das selbst die tiefste Dunkelheit vertreibt.', { mane: 'lila', face: -1, equip: { ruecken: 'schab_sterne' } });
       },
     },
     elfenhain: {
-      name: '🌸 Elfenhain', short: 'Elfenhain', w: 112, h: 84, dark: 0.22, fireflies: true, col: { [GRASS]: '#4E9A6A', [FAIRY]: '#2F6B48' },
+      name: 'Elfenhain', icon: '🌸', short: 'Elfenhain', w: 112, h: 84, dark: 0.22, fireflies: true, col: { [GRASS]: '#4E9A6A', [FAIRY]: '#2F6B48' },
       exits: [{ to: 'feenwald', x0: 54, x1: 58, y0: 83, y1: 83, in: [56, 79] }],
       build() {
         newMap(this.w, this.h, FAIRY);
@@ -8620,13 +8647,13 @@ const WELT_PHASE = 'Charlie+';
         addO('mothertree', 56, 42, { r: 40, light: 160 });
         const ring = [[34, 30], [78, 30], [36, 50], [80, 52], [52, 22], [64, 64]];
         treeVillage(ring.map(([x, y], k) => [x, y, k % 4]), [[4, 1], [1, 3], [3, 5], [5, 2], [2, 0], [0, 4]]);
-        npc(48, 56, 'araber', 'palomino', 'Ponys im Elfenhain? Hm. Benimm dich, dann reden wir vielleicht weiter. 🏹', { mane: 'gold', face: 1 });
-        npc(66, 58, 'araber', 'cremello', 'Die Mutter aller Bäume wacht über uns. Sie leuchtet, solange wir zusammenhalten. 🌳', { mane: 'mint', face: -1 });
+        npc(48, 56, 'araber', 'palomino', 'Ponys im Elfenhain? Hm. Benimm dich, dann reden wir vielleicht weiter. ;)', { mane: 'gold', face: 1 });
+        npc(66, 58, 'araber', 'cremello', 'Die Mutter aller Bäume wacht über uns. Sie leuchtet, solange wir zusammenhalten.', { mane: 'mint', face: -1 });
         scatter({ [FAIRY]: [['bigtree', 0.25], ['mushroom', 0.05, { light: 55 }]], [GRASS]: [['flowerglow', 0.06, { light: 40 }], ['mushroom', 0.02, { light: 55 }]] }, pd, 183, 2.4);
       },
     },
     thronsaal: {
-      name: '👑 Thronsaal', short: 'Thronsaal', w: 64, h: 52, inside: true, music: 'royal', col: { [WALL]: '#BFB4D6', [CASTLE]: '#E4DDF0', [CARPET]: '#7048E8', [HIWALL]: '#D9D0E8' },
+      name: 'Thronsaal', icon: '👑', short: 'Thronsaal', w: 64, h: 52, inside: true, music: 'royal', col: { [WALL]: '#BFB4D6', [CASTLE]: '#E4DDF0', [CARPET]: '#7048E8', [HIWALL]: '#D9D0E8' },
       exits: [{ to: 'burg', x0: 30, x1: 33, y0: 51, y1: 51, in: [31.5, 47] }],
       build() {
         newMap(this.w, this.h, WALL);
@@ -8637,17 +8664,17 @@ const WELT_PHASE = 'Charlie+';
         for (let y = 20; y < 50; y += 8) { addO('pillar', 23, y, { r: 12, white: true }); addO('pillar', 41, y, { r: 12, white: true }); }
         addO('royalthrone', 31.6, 14.2, { r: 44 });
         const BRAUN = { id: 'patrickbraun', name: 'Braun', body: '#8A5528', mane: '#5C3A1E', legs: null, muzzle: '#6E4220' };
-        npc(31.6, 16.4, 'minishetty', 'patrickbraun', 'Willkommen, Held! Ich bin König Patrick von Cockington. Klein, aber oho! 👑', { face: 1, coatObj: BRAUN, mane: 'natur', facemark: 'keins', equip: { kopf: 'krone', ruecken: 'schab_sterne', halfter: 'halfter_gold' }, king: true });
+        npc(31.6, 16.4, 'minishetty', 'patrickbraun', 'Willkommen, Held! Ich bin König Patrick von Cockington. Klein, aber oho! :)', { face: 1, coatObj: BRAUN, mane: 'natur', facemark: 'keins', equip: { kopf: 'krone', ruecken: 'schab_sterne', halfter: 'halfter_gold' }, king: true });
         // Garde entlang des Teppichs
-        for (let k = 0; k < 4; k++) for (const gx of [27.2, 36.2]) npc(gx, 22 + k * 7, 'warmblut', 'brauner', k === 0 ? 'Ehre dem König! Seit die Esel vor den Mauern stehen, halten wir hier Wache. 🛡️' : '', { face: gx < 30 ? 1 : -1, equip: { ruecken: 'schab_blau' } });
+        for (let k = 0; k < 4; k++) for (const gx of [27.2, 36.2]) npc(gx, 22 + k * 7, 'warmblut', 'brauner', k === 0 ? 'Ehre dem König! Seit die Esel vor den Mauern stehen, halten wir hier Wache.' : '', { face: gx < 30 ? 1 : -1, equip: { ruecken: 'schab_blau' } });
         for (const [gx, gy] of [[24.4, 14], [38.8, 14]]) addO('chest', gx, gy, { r: 12 });
         // Festtafel links, Bibliothek und Kamin rechts
         for (const ty of [22, 34]) objs.push({ k: 'table', x: 12 * TS, y: ty * TS, w2: 200, rect: { x0: 12 * TS - 100, x1: 12 * TS + 100, y0: ty * TS - 18, y1: ty * TS } });
-        npc(12, 30, 'araber', 'schimmel', 'Ich bin die Hofmagierin. Die Esel haben Katapulte – aber unsere Mauern halten. Noch. ✨', { mane: 'lila', face: 1, equip: { ruecken: 'schab_sterne' } });
-        npc(8, 26.5, 'haflinger', 'haflinger', 'Der Koch, zu Diensten! Solange die Belagerung dauert, gibt es nur Hafersuppe. 🥣', { face: 1 });
-        npc(17, 38.5, 'pony', 'schecke', 'Ich bin der Hofnarr! Warum hat der König so kurze Beine? Damit die Krone nicht so weit runterfällt! 🤡', { mane: 'rosa', face: -1 });
+        npc(12, 30, 'araber', 'schimmel', 'Ich bin die Hofmagierin. Die Esel haben Katapulte – aber unsere Mauern halten. Noch.', { mane: 'lila', face: 1, equip: { ruecken: 'schab_sterne' } });
+        npc(8, 26.5, 'haflinger', 'haflinger', 'Der Koch, zu Diensten! Solange die Belagerung dauert, gibt es nur Hafersuppe. ;)', { face: 1 });
+        npc(17, 38.5, 'pony', 'schecke', 'Ich bin der Hofnarr! Warum hat der König so kurze Beine? Damit die Krone nicht so weit runterfällt! ;)', { mane: 'rosa', face: -1 });
         for (const sx of [47, 51, 55]) addO('shelf', sx, 10.4, { r: 14 });
-        npc(52, 22, 'friese', 'rappe', 'Ich bin der Hauptmann der Garde. Ohne die Hilfe der Fraktionen halten wir keine große Schlacht durch. ⚔️', { face: -1, equip: { ruecken: 'schab_blau' } });
+        npc(52, 22, 'friese', 'rappe', 'Ich bin der Hauptmann der Garde. Ohne die Hilfe der Fraktionen halten wir keine große Schlacht durch.', { face: -1, equip: { ruecken: 'schab_blau' } });
         objs.push({ k: 'rug', x: 52 * TS, y: 32 * TS, rx: 70, col: '#5233B8' });
         objs.push({ k: 'rug', x: 12 * TS, y: 46 * TS, rx: 60 });
         for (let y = 14; y <= 46; y += 8) { addO('armor', 4.6, y, { r: 10 }); addO('armor', 59, y, { r: 10 }); }
@@ -8658,10 +8685,10 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     tiefe: {
-      name: '🕳️ Die Tiefe', short: 'Tiefe', w: 112, h: 84, dark: 0.9, cave: true, abyss: true, secret: true, music: 'deep', col: { [ROCK]: '#2E2630', [CAVE]: '#4A4048', [DEEP]: '#07050A' },
+      name: 'Die Tiefe', icon: '🕳️', short: 'Tiefe', w: 112, h: 84, dark: 0.9, cave: true, abyss: true, secret: true, music: 'deep', col: { [ROCK]: '#2E2630', [CAVE]: '#4A4048', [DEEP]: '#07050A' },
       exits: [
         { to: 'mine3', x0: 98, x1: 102, y0: 4, y1: 5, in: [100, 10] },
-        { to: 'tempel', x0: 13, x1: 15, y0: 60, y1: 60, in: [14, 63.5], need: 'tempelschluessel', lockMsg: 'Die Tempeltür ist fest verschlossen. In der Mitte ist ein uraltes, rundes Schlüsselloch … 🗝️' },
+        { to: 'tempel', x0: 13, x1: 15, y0: 60, y1: 60, in: [14, 63.5], need: 'tempelschluessel', lockMsg: 'Die Tempeltür ist fest verschlossen. In der Mitte ist ein uraltes, rundes Schlüsselloch …' },
       ],
       build() {
         caveGeneric(this, {
@@ -8687,7 +8714,7 @@ const WELT_PHASE = 'Charlie+';
       },
     },
     tempel: {
-      name: '🛕 Vergessener Tempel', short: 'Tempel', w: 56, h: 72, inside: true, dark: 0.4, secret: true, ruined: true, music: 'temple', col: { [WALL]: '#2E2A22', [CASTLE]: '#6B6450', [CARPET]: '#6E2A2A', [HIWALL]: '#5A5444', [STONE]: '#8A826A' },
+      name: 'Vergessener Tempel', icon: '🛕', short: 'Tempel', w: 56, h: 72, inside: true, dark: 0.4, secret: true, ruined: true, music: 'temple', col: { [WALL]: '#2E2A22', [CASTLE]: '#6B6450', [CARPET]: '#6E2A2A', [HIWALL]: '#5A5444', [STONE]: '#8A826A' },
       exits: [{ to: 'tiefe', x0: 26, x1: 29, y0: 71, y1: 71, in: [27.5, 67] }],
       build() {
         newMap(this.w, this.h, WALL);
@@ -8725,8 +8752,8 @@ const WELT_PHASE = 'Charlie+';
   const EXTRA = {
     heimat() {
       fencePath([[[72, 63], [80, 57.5]], [[61, 50], [63.4, 40]]], 1.15, [[61, 50, 3], [64, 38, 3]]);
-      npc(63, 37, 'pony', 'schecke', 'Willkommen in Lindenau! Der Brunnen hat das frischeste Wasser im ganzen Königreich. 💧', { mane: 'blond' });
-      npc(58, 67.5, 'haflinger', 'haflinger', 'In der Scheune liegt frisches Stroh. Und im Süden geht es in die alte Mine – sei vorsichtig! ⛏️');
+      npc(63, 37, 'pony', 'schecke', 'Willkommen in Lindenau! Der Brunnen hat das frischeste Wasser im ganzen Königreich. :)', { mane: 'blond' });
+      npc(58, 67.5, 'haflinger', 'haflinger', 'In der Scheune liegt frisches Stroh. Und im Süden geht es in die alte Mine – sei vorsichtig!');
     },
     nord() {
       for (let y = 0; y <= 10; y++) for (let x = 74; x <= 86; x++) put(x, y, ROCK);
@@ -8735,7 +8762,7 @@ const WELT_PHASE = 'Charlie+';
       objs.push({ k: 'caveentrance', x: 80.5 * TS, y: 11.15 * TS, ice: true });
       fencePath([[[70, 42], [96, 40], [126, 40]]], 1.3, [[70, 42, 4], [126, 40, 3]]);
       restBarn(52, 58);
-      npc(62, 50, 'kaltblut', 'rappschecke', 'Hoh! Ein Fremder im Frost-Clan-Dorf. Wer hier überleben will, braucht ein dickes Fell – oder eine warme Decke! ❄️', { equip: { ruecken: 'decke_rot' } });
+      npc(62, 50, 'kaltblut', 'rappschecke', 'Hoh! Ein Fremder im Frost-Clan-Dorf. Wer hier überleben will, braucht ein dickes Fell – oder eine warme Decke!', { equip: { ruecken: 'decke_rot' } });
     },
     pass() {
       for (let y = 22; y <= 29; y++) for (let x = 62; x <= 74; x++) put(x, y, ROCK);
@@ -8744,19 +8771,19 @@ const WELT_PHASE = 'Charlie+';
       objs.push({ k: 'shafthole', x: 68.5 * TS, y: 30.15 * TS });
       fencePath([[[0, 30], [20, 32], [36, 22], [52, 30]], [[62, 60], [74, 72], [80, 95]]], 1.2, [[52, 30, 3], [62, 60, 3]]);
       restBarn(80, 39);
-      npc(75, 44, 'kaltblut', 'dunkelfuchs', 'Ich bin der Schmied. Hinter der Schmiede liegt mein Stollen – dort gibt es das gute Eisen. 🔨', { face: -1 });
+      npc(75, 44, 'kaltblut', 'dunkelfuchs', 'Ich bin der Schmied. Hinter der Schmiede liegt mein Stollen – dort gibt es das gute Eisen.', { face: -1 });
     },
     moor() {
       blob(58, 58, 2.6, 1.8, STONE, 46, 0);
       objs.push({ k: 'stairsdown', x: 58.5 * TS, y: 58.9 * TS });
       fencePath([[[80, 0], [78, 18], [70, 34]], [[80, 58], [104, 60], [126, 60]]], 1.1, [[70, 34, 4], [80, 58, 4]]);
       restBarn(88, 66);
-      npc(70, 47, 'pony', 'apfelschimmel', 'Leise, Wanderer. Unter dem Steinkreis liegen die Ruinen unserer Ahnen. 🌿', { mane: 'mint', face: -1 });
+      npc(70, 47, 'pony', 'apfelschimmel', 'Leise, Wanderer. Unter dem Steinkreis liegen die Ruinen unserer Ahnen.', { mane: 'mint', face: -1 });
     },
     kueste() {
       fencePath([[[0, 60], [22, 58], [36, 56]]], 1.2, [[36, 56, 4]]);
       restBarn(26, 64);
-      npc(40, 57, 'haflinger', 'palomino', 'Ahoi! Zur großen Insel kommt man bei Ebbe über die Sandbank – später brauchst du ein Boot. ⛵', { face: 1 });
+      npc(40, 57, 'haflinger', 'palomino', 'Ahoi! Zur großen Insel kommt man bei Ebbe über die Sandbank – später brauchst du ein Boot. :)', { face: 1 });
     },
     feenwald() {
       carve([[[96, 46], [100, 30], [100, 22]]], 1.1, PATH, { bridge: true });
@@ -8765,31 +8792,31 @@ const WELT_PHASE = 'Charlie+';
       // Elfen-Dorf: Baumhäuser mit Hängebrücken (die drei alten Häuser stehen bei 59/44, 73/42, 75/56)
       treeVillage([[84, 36, 3], [86, 58, 1], [50, 52, 2], [46, 36, 0]], [[0, 1], [1, 3], [2, 4], [5, 0], [6, 0], [1, 2]], [[59, 44], [73, 42], [75, 56]]);
       restBarn(112, 58);
-      npc(66, 52, 'araber', 'cremello', 'Psst… Ponys sind bei den Elfen nicht gern gesehen. Der Weg zum Elfenhain liegt im Nordosten. 🧚', { mane: 'lila' });
-      npc(60, 46.5, 'araber', 'palomino', 'Wir Waldelfen wohnen oben in den Baumhäusern. Am Boden schleichen nachts die Schatten herum. 🏹', { mane: 'gold', face: 1 });
-      npc(85, 39, 'pony', 'schimmel', 'Über die Hängebrücken kommen wir von Haus zu Haus, ohne den Boden zu berühren. 🌉', { mane: 'mint', face: -1 });
+      npc(66, 52, 'araber', 'cremello', 'Psst… Ponys sind bei den Elfen nicht gern gesehen. Der Weg zum Elfenhain liegt im Nordosten.', { mane: 'lila' });
+      npc(60, 46.5, 'araber', 'palomino', 'Wir Waldelfen wohnen oben in den Baumhäusern. Am Boden schleichen nachts die Schatten herum.', { mane: 'gold', face: 1 });
+      npc(85, 39, 'pony', 'schimmel', 'Über die Hängebrücken kommen wir von Haus zu Haus, ohne den Boden zu berühren.', { mane: 'mint', face: -1 });
       for (const [tx, ty] of [[90, 46], [56, 40]]) { const s = findSpot(tx, ty, [FAIRY, GRASS], 3); if (s) addO('target', s[0], s[1], { r: 10 }); }
       // Feen wohnen in hohlen Bäumen
-      fairyTree(36, 72, 3, 'Hihi! Wir Feen wohnen im hohlen Baum. Wenn du leise bist, zeigen wir dir den Weg im Dunkeln. ✨');
-      fairyTree(98, 70, 2, 'Siehst du unser Licht? So finden sich die Feen in der Nacht. 🌟');
-      fairyTree(20, 26, 3, 'Pssst – der Bach erzählt Geschichten, wenn man ihm zuhört. 💧');
-      fairyTree(110, 30, 2, 'Die Elfen schießen mit Pfeilen, wir zaubern mit Glitzer! ✨');
+      fairyTree(36, 72, 3, 'Hihi! Wir Feen wohnen im hohlen Baum. Wenn du leise bist, zeigen wir dir den Weg im Dunkeln. :)');
+      fairyTree(98, 70, 2, 'Siehst du unser Licht? So finden sich die Feen in der Nacht.');
+      fairyTree(20, 26, 3, 'Pssst – der Bach erzählt Geschichten, wenn man ihm zuhört.');
+      fairyTree(110, 30, 2, 'Die Elfen schießen mit Pfeilen, wir zaubern mit Glitzer! ;)');
     },
     burg() {
       objs.push({ k: 'restpt', x: 62 * TS, y: 82.1 * TS });
-      npc(78, 36, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Schnell durch die Nordpforte – vorne am Haupttor stehen die Esel. 🛡️', { equip: { ruecken: 'schab_blau' }, face: 1 });
-      npc(76.5, 80.5, 'warmblut', 'brauner', 'Der König ist im Palas, durch das große Tor. Wir halten die Mauern! ⚔️', { equip: { ruecken: 'schab_blau' }, face: 1 });
-      npc(84.5, 80.5, 'friese', 'rappe', 'Hörst du die Katapulte? Die Außenmauer hat schon Kratzer – aber die innere Mauer ist noch nie gefallen. 🏰', { equip: { ruecken: 'schab_blau' }, face: -1 });
-      npc(82, 92, 'kaltblut', 'dunkelfuchs', 'Bleib lieber hinter dem Tor. Draußen lagert das ganze Esel-Heer. 🫏', { equip: { ruecken: 'schab_blau' }, face: -1 });
-      npc(66, 77, 'haflinger', 'haflinger', 'Ich bin der Stallmeister. Selbst in der Belagerung bekommt jedes Pferd sein Heu. 🌾', { face: 1 });
+      npc(78, 36, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Schnell durch die Nordpforte – vorne am Haupttor stehen die Esel.', { equip: { ruecken: 'schab_blau' }, face: 1 });
+      npc(76.5, 80.5, 'warmblut', 'brauner', 'Der König ist im Palas, durch das große Tor. Wir halten die Mauern!', { equip: { ruecken: 'schab_blau' }, face: 1 });
+      npc(84.5, 80.5, 'friese', 'rappe', 'Hörst du die Katapulte? Die Außenmauer hat schon Kratzer – aber die innere Mauer ist noch nie gefallen.', { equip: { ruecken: 'schab_blau' }, face: -1 });
+      npc(82, 92, 'kaltblut', 'dunkelfuchs', 'Bleib lieber hinter dem Tor. Draußen lagert das ganze Esel-Heer.', { equip: { ruecken: 'schab_blau' }, face: -1 });
+      npc(66, 77, 'haflinger', 'haflinger', 'Ich bin der Stallmeister. Selbst in der Belagerung bekommt jedes Pferd sein Heu. :)', { face: 1 });
     },
     elfenhain() {
       for (const [tx, ty] of [[44, 28], [70, 26], [88, 40]]) { const s = findSpot(tx, ty, [FAIRY, GRASS], 3); if (s) addO('target', s[0], s[1], { r: 10 }); }
-      npc(36, 33, 'araber', 'schimmel', 'Dieses Baumhaus gehört mir. Von hier oben sehe ich jeden Schatten, der sich nähert. 🏹', { mane: 'mint', face: 1 });
-      npc(77, 55, 'pony', 'palomino', 'Wir Elfen schlafen in den Wipfeln und laufen über die Hängebrücken. Unten ist es nur für Besucher. 🌉', { mane: 'gold', face: -1 });
-      fairyTree(22, 44, 3, 'Willkommen im Hain! Die Feen hüten die Lichter, die Elfen hüten die Bäume. ✨');
-      fairyTree(92, 66, 2, 'Wir Feen tanzen jede Nacht um den Mutterbaum. 💫');
-      fairyTree(88, 16, 2, 'Pssst, hier oben wohnen wir! 🌟');
+      npc(36, 33, 'araber', 'schimmel', 'Dieses Baumhaus gehört mir. Von hier oben sehe ich jeden Schatten, der sich nähert.', { mane: 'mint', face: 1 });
+      npc(77, 55, 'pony', 'palomino', 'Wir Elfen schlafen in den Wipfeln und laufen über die Hängebrücken. Unten ist es nur für Besucher.', { mane: 'gold', face: -1 });
+      fairyTree(22, 44, 3, 'Willkommen im Hain! Die Feen hüten die Lichter, die Elfen hüten die Bäume. :)');
+      fairyTree(92, 66, 2, 'Wir Feen tanzen jede Nacht um den Mutterbaum.');
+      fairyTree(88, 16, 2, 'Pssst, hier oben wohnen wir! :)');
     },
   };
 
@@ -9671,7 +9698,7 @@ const WELT_PHASE = 'Charlie+';
     const bits = new Uint8Array(Math.ceil(MW * MH / 8)); let src = seenStore()[id];
     const dim = MW + 'x' + MH + ':';
     if (src && src.indexOf(':') > 0) src = src.startsWith(dim) ? src.slice(dim.length) : null;
-    else if (src && atob(src).length !== bits.length) src = null;
+    else if (src && (atob(src).length !== bits.length || ['burg', 'festungswald', 'festung', 'thronsaal'].includes(id))) src = null;
     try { if (src) { const s = atob(src); for (let i = 0; i < Math.min(s.length, bits.length); i++) bits[i] = s.charCodeAt(i); } } catch (e) { }
     return bits;
   }
@@ -9679,7 +9706,7 @@ const WELT_PHASE = 'Charlie+';
 
   // ---------- Abenteuer-Inventar ----------
   const ITEMS = {
-    tempelschluessel: { name: 'Alter Schlüssel', icon: '🗝️', desc: 'Von den Druiden aus den Versunkenen Ruinen. Keiner weiß mehr, was er öffnet – „irgendwas mit der Mine“.' },
+    tempelschluessel: { name: 'Alter Schlüssel', icon: '🗝️', slot: null, desc: 'Von den Druiden aus den Versunkenen Ruinen. Keiner weiß mehr, was er öffnet – „irgendwas mit der Mine“.' },
   };
   const SLOTS = [
     { id: 'sattel', name: 'Sattel', icon: '🏇' }, { id: 'ruestung', name: 'Pferderüstung', icon: '🛡️' }, { id: 'hufe', name: 'Hufeisen', icon: '🧲' },
@@ -9700,7 +9727,7 @@ const WELT_PHASE = 'Charlie+';
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
     const ctx = cv.getContext('2d');
-    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">🚧 ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span></div><div class="wl-tp"></div><div class="wl-inv"></div>
+    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
       <div class="wl-say"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
@@ -9710,45 +9737,112 @@ const WELT_PHASE = 'Charlie+';
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
-    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).map(id => `<button data-tp="${id}">${REG[id].name}</button>`).join('') + '</div>';
+    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>';
     a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); tpEl.classList.toggle('show'); Snd.play('click'); });
-    // 🎒 Pony: Charakter, Ausrüstung, Taschen, Baum
-    const invEl = a.querySelector('.wl-inv'); let invTab = 'pony';
+    // Pony-Fenster: Charakter · Ausrüstung (mit Taschen, Ziehen aufs Pferd) · Baum
+    const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '';
+    const SLOTPOS = { sattel: [43.6, 33], ruestung: [67, 49], amulett: [81, 26], hufe: [32, 81], waffe: [9, 52] };
+    const bagItems = () => {
+      const R = rpg(), eq = S.horse.equip || {}, list = [];
+      for (const sd of S.saddles || []) if (sd.id !== eq.sattel) list.push({ kind: 'sattel', id: sd.id, slot: 'sattel', name: sd.name || 'Sattel', sd });
+      for (const it of R.items) { const d = ITEMS[it.id] || { name: it.id, icon: '❔' }; if (!Object.values(R.equip).includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
+      return list;
+    };
+    const slotItem = sl => {
+      const eq = S.horse.equip || {}, R = rpg();
+      if (sl === 'sattel') { const sd = (S.saddles || []).find(x => x.id === eq.sattel); return sd ? { kind: 'sattel', id: sd.id, name: sd.name || 'Sattel', sd } : null; }
+      const id = R.equip[sl]; if (!id) return null; const d = ITEMS[id] || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
+    };
+    const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : `<span class="ii">${it.icon || '❔'}</span>`;
+    function bar(lbl, v, max, col) { return `<div class="pc-bar"><div class="pc-bl"><span>${lbl}</span><b>${v}${max ? ' / ' + max : ''}</b></div><div class="pc-bt"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div></div>`; }
+    function treeSVG() {
+      const lock = (x, y, r, big) => `<g class="tn" data-info="${big ? 'Ultimative Fähigkeit – wird nach der Klassenwahl freigeschaltet.' : 'Gesperrt – nach der Klassenwahl kannst du hier Punkte verteilen.'}"><circle cx="${x}" cy="${y}" r="${r + 3}" fill="#1E1833" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r}" fill="${big ? '#4B3F78' : '#3D3466'}" stroke="${big ? '#B197FC' : '#6E62A0'}" stroke-width="2.5"/><path d="M${x - 5} ${y - 1}v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#9E94C9" stroke-width="2"/><rect x="${x - 7}" y="${y - 1}" width="14" height="10" rx="2.5" fill="#9E94C9"/></g>`;
+      const branch = (pts, lbl, lx, ly) => `<path d="M${pts.map(p => p.join(' ')).join(' L')}" fill="none" stroke="url(#bark)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>` + pts.slice(1).map((p, i) => lock(p[0], p[1], i === pts.length - 2 ? 17 : 12, i === pts.length - 2)).join('') + `<text x="${lx}" y="${ly}" class="tl">${lbl}</text>`;
+      const roots = [['❤️', 'Mehr Leben', 58], ['💪', 'Mehr Mana / Ausdauer', 139], ['🛡️', 'Mehr Rüstung', 221], ['🐎', 'Schneller reisen', 302]];
+      return `<svg viewBox="0 -30 360 520" class="wl-treesvg">
+        <defs><linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#A0714B"/><stop offset=".5" stop-color="#8B5A2B"/><stop offset="1" stop-color="#5E3D20"/></linearGradient>
+        <radialGradient id="leaf" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#63E6BE" stop-opacity=".35"/><stop offset="1" stop-color="#63E6BE" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gold" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD43B" stop-opacity=".55"/><stop offset="1" stop-color="#FFD43B" stop-opacity="0"/></radialGradient></defs>
+        <ellipse cx="180" cy="120" rx="175" ry="120" fill="url(#leaf)"/>
+        ${[[70, 70, 46], [180, 40, 52], [290, 70, 46], [125, 105, 40], [235, 105, 40]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2F9E44" opacity=".16"/>`).join('')}
+        <path d="M166 318 C170 260 168 220 172 175 L188 175 C192 220 190 260 194 318 Z" fill="url(#bark)"/>
+        <path d="M176 300 q4 -30 0 -60 M184 280 q-3 -25 1 -50" stroke="#5E3D20" stroke-width="2" fill="none" opacity=".6"/>
+        ${branch([[172, 190], [130, 160], [96, 120], [68, 82], [46, 42]], 'Ast 1', 36, 18)}
+        ${branch([[180, 180], [180, 140], [180, 100], [180, 62], [180, 22]], 'Ast 2', 180, -12)}
+        ${branch([[188, 190], [230, 160], [264, 120], [292, 82], [314, 42]], 'Ast 3', 324, 18)}
+        ${roots.map(([, , x]) => `<path d="M180 312 C${(180 + x) / 2} 318 ${x} 316 ${x} 352" fill="none" stroke="url(#bark)" stroke-width="8" stroke-linecap="round"/>`).join('')}
+        ${roots.map(([ic, n, x]) => `<g class="tn" data-info="Wurzel „${n}“ – 2 Punkte. Die Wurzeln stehen allen Klassen offen."><circle cx="${x}" cy="370" r="25" fill="#1E1833" opacity=".5"/><circle cx="${x}" cy="368" r="22" fill="#2B8A3E" stroke="#8CE99A" stroke-width="2.5"/><text x="${x}" y="376" class="ti">${ic}</text>
+          <circle cx="${x - 7}" cy="400" r="4.5" fill="none" stroke="#8CE99A" stroke-width="2"/><circle cx="${x + 7}" cy="400" r="4.5" fill="none" stroke="#8CE99A" stroke-width="2"/><text x="${x}" y="420" class="tr">${n.split(' ').length > 2 ? `<tspan x="${x}">${n.split(' ').slice(0, 2).join(' ')}</tspan><tspan x="${x}" dy="12">${n.split(' ').slice(2).join(' ')}</tspan>` : `<tspan x="${x}">${n.split(' ')[0]}</tspan><tspan x="${x}" dy="12">${n.split(' ').slice(1).join(' ')}</tspan>`}</text></g>`).join('')}
+        <g class="tn" data-info="Hier schläft etwas Goldenes … Vielleicht weckt es eines Tages ein alter Altar."><ellipse cx="180" cy="470" rx="130" ry="24" fill="url(#gold)"/><text x="180" y="476" class="tg">? ? ?</text></g>
+      </svg>`;
+    }
     function renderInv() {
       const R = rpg(), br = byId(BREEDS, S.horse.breed) || BREEDS[0], co = byId(COATS, S.horse.coat) || COATS[0], lv = levelInfo();
-      const tabs = [['pony', '🐴 Pony'], ['ausr', '🛡️ Ausrüstung'], ['tasche', '🎒 Taschen'], ['baum', '🌳 Baum']].map(([id, n]) => `<button data-tab="${id}" class="${invTab === id ? 'on' : ''}">${n}</button>`).join('');
+      const tabs = [['pony', '🐴', 'Pony'], ['ausr', '🛡️', 'Ausrüstung'], ['baum', '🌳', 'Baum']].map(([id, ic, n]) => `<button data-tab="${id}" class="${invTab === id ? 'on' : ''}"><span>${ic}</span>${n}</button>`).join('');
       let body = '';
       if (invTab === 'pony') {
-        const rast = Object.keys(R.rast).length;
-        body = `<div class="wl-pony"><div class="wl-ponyimg">${horseSVG(S.horse, { anim: false, mood: 'happy' })}</div><div>
-          <h3>${esc(S.horse.name || 'Pony')}</h3><div class="wl-sub">${br.name} · ${co.name}</div>
-          <div class="wl-stat"><span>⭐ Pferde-Level</span><b>${lv.level}</b></div>
-          <div class="wl-stat"><span>⚔️ Klasse</span><b>Abenteurer</b></div>
-          <div class="wl-stat"><span>📈 Klassen-Stufe</span><b>1</b></div></div></div>
-          <div class="wl-bars"><div class="wl-stat"><span>❤️ Leben</span><b>100</b></div><div class="wl-stat"><span>💪 Ausdauer</span><b>50</b></div><div class="wl-stat"><span>✨ Mana</span><b>50</b></div><div class="wl-stat"><span>🛡️ Rüstung</span><b>0</b></div>
-          <div class="wl-stat"><span>💤 Rast-Scheunen entdeckt</span><b>${rast} / 7</b></div></div>
-          <p class="wl-note">Die echte Klasse wählst du nach dem Prolog in der Scheune. 🚧</p>`;
+        const rast = ['scheune', 'nord', 'pass', 'moor', 'kueste', 'feenwald', 'burg'];
+        body = `<div class="pc-top"><div class="pc-portrait">${horseSVG(S.horse, { anim: false, mood: 'happy' })}</div><div class="pc-id"><div class="pc-name">${esc(S.horse.name || 'Pony')}</div><div class="pc-sub">${br.name} · ${co.name}</div>
+          <div class="pc-badges"><span>Pferde-Level ${lv.level}</span><span>Abenteurer · Stufe 1</span></div></div></div>
+          ${bar('Leben', 100, 100, 'linear-gradient(90deg,#FA5252,#FF8787)')}${bar('Ausdauer', 50, 50, 'linear-gradient(90deg,#40C057,#8CE99A)')}${bar('Mana', 50, 50, 'linear-gradient(90deg,#4C6EF5,#91A7FF)')}${bar('Rüstung', 0, 0, '#ADB5BD')}${bar('Klassen-EP', 0, 100, 'linear-gradient(90deg,#FAB005,#FFE066)')}
+          <div class="pc-h">Rast-Scheunen</div><div class="pc-rast">${rast.map(id => `<span class="${R.rast[id] ? 'on' : ''}" title="${REG[id].name}"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H3 Z" fill="currentColor"/><rect x="9" y="13" width="6" height="7" fill="rgba(0,0,0,.3)"/></svg><small>${({ scheune: 'Heimat', nord: 'Norden', pass: 'Pass', moor: 'Moor', kueste: 'Küste', feenwald: 'Feenwald', burg: 'Burg' })[id]}</small></span>`).join('')}</div>
+          <p class="pc-note">Die echte Klasse wählst du nach dem Prolog in der Scheune.</p>`;
       } else if (invTab === 'ausr') {
-        const sd = (S.saddles || []).find(x => x.id === (S.horse.equip || {}).sattel);
-        body = '<div class="wl-slots">' + SLOTS.map(sl => {
-          let inner = '<span class="wl-empty">leer</span>', icon = sl.icon;
-          if (sl.id === 'sattel' && sd) { inner = `<b>${esc(sd.name || 'Mein Sattel')}</b>`; icon = typeof saddleIcon === 'function' ? saddleIcon(sd, 44) : '🏇'; }
-          else if (R.equip[sl.id]) inner = `<b>${esc((ITEMS[R.equip[sl.id]] || {}).name || R.equip[sl.id])}</b>`;
-          return `<div class="wl-slot"><div class="wl-slotic">${icon}</div><div><div class="wl-sub">${sl.name}</div>${inner}</div></div>`;
-        }).join('') + '</div><p class="wl-note">Rüstung, Hufeisen, Amulett und Waffe findest du später im Abenteuer. Den Sattel legst du im Stall an.</p>';
-      } else if (invTab === 'tasche') {
-        body = R.items.length ? '<div class="wl-items">' + R.items.map(i => { const d = ITEMS[i.id] || { name: i.id, icon: '❔', desc: '' }; return `<div class="wl-item"><div class="wl-slotic">${d.icon}</div><div><b>${d.name}</b><div class="wl-sub">${d.desc}</div></div></div>`; }).join('') + '</div>' : '<p class="wl-note">Deine Taschen sind noch leer. Sprich mit den Bewohnern – manche haben etwas für dich. 🎒</p>';
+        const bag = bagItems(), cells = Math.max(10, Math.ceil(bag.length / 2) * 2);
+        body = `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
+          <div class="eq-horse"><div class="eq-stage">${horseSVG(S.horse, { anim: false, mood: 'happy' }).replace('viewBox="0 -60 340 360"', 'viewBox="10 -40 320 330"')}
+          ${SLOTS.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
+          <div class="eq-info">${invInfo || 'Zieh einen Gegenstand aus den Taschen auf den passenden Platz am Pferd. Antippen zeigt, was es ist.'}</div>`;
       } else {
-        const roots = [['❤️', 'Mehr Leben'], ['💪', 'Mehr Mana/Ausdauer'], ['🛡️', 'Mehr Rüstung'], ['🐎', 'Schneller reisen']];
-        body = `<div class="wl-sub" style="text-align:center">Fähigkeitspunkte: <b>0</b></div>
-          <div class="wl-tree"><div class="wl-branches">${[1, 2, 3].map(n => `<div class="wl-branch">🔒<br>Ast ${n}<br><small>nach der Klassenwahl</small></div>`).join('')}</div>
-          <div class="wl-trunk"></div><div class="wl-roots">${roots.map(([ic, n]) => `<div class="wl-root">${ic}<br><small>${n}</small><div class="wl-pips"><i></i><i></i></div></div>`).join('')}</div>
-          <div class="wl-gold">✨ ??? <small>Etwas Goldenes schläft hier noch …</small></div></div>`;
+        body = `<div class="tr-pts">Fähigkeitspunkte <b>0</b></div>${treeSVG()}<div class="eq-info tr-info">${invInfo || 'Tippe auf einen Punkt im Baum.'}</div>`;
       }
-      invEl.innerHTML = `<div class="wl-invbox"><div class="wl-invtabs">${tabs}</div><div class="wl-invbody">${body}</div><button class="wl-invclose">Schließen</button></div>`;
+      invEl.innerHTML = `<div class="wl-invbox"><div class="wl-invhead"><b>Abenteuer</b><button class="wl-invclose" aria-label="Schließen">✕</button></div><div class="wl-invtabs">${tabs}</div><div class="wl-invbody">${body}</div></div>`;
     }
-    a.querySelector('.wl-invbtn').addEventListener('pointerdown', e => { e.stopPropagation(); invTab = 'pony'; renderInv(); invEl.classList.add('show'); tpEl.classList.remove('show'); Snd.play('click'); });
-    invEl.addEventListener('pointerdown', e => { e.stopPropagation(); const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; renderInv(); Snd.play('click'); } else if (e.target === invEl || e.target.closest('.wl-invclose')) invEl.classList.remove('show'); });
+    const equip = (it, sl) => {
+      if (it.slot !== sl) { invInfo = `${it.name} passt nicht auf „${SLOTS.find(x => x.id === sl).name}“.`; Snd.play('nope'); return; }
+      if (it.kind === 'sattel') { S.horse.equip = S.horse.equip || {}; S.horse.equip.sattel = it.id; } else rpg().equip[sl] = it.id;
+      save(); SPR = buildSprites(dpr); invInfo = `${it.name} angelegt.`; Snd.play('sparkle');
+    };
+    const unequip = sl => {
+      const it = slotItem(sl); if (!it) return;
+      if (sl === 'sattel') delete S.horse.equip.sattel; else delete rpg().equip[sl];
+      save(); SPR = buildSprites(dpr); invInfo = `${it.name} abgelegt – liegt wieder in den Taschen.`; Snd.play('click');
+    };
+    let drag = null;
+    a.querySelector('.wl-invbtn').addEventListener('pointerdown', e => { e.stopPropagation(); invTab = 'ausr'; invInfo = ''; renderInv(); invEl.classList.add('show'); tpEl.classList.remove('show'); Snd.play('click'); });
+    invEl.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; invInfo = ''; renderInv(); Snd.play('click'); return; }
+      if (e.target === invEl || e.target.closest('.wl-invclose')) { invEl.classList.remove('show'); return; }
+      const tn = e.target.closest('.tn'); if (tn) { invInfo = tn.dataset.info; invEl.querySelector('.tr-info').textContent = invInfo; Snd.play('click'); return; }
+      const slot = e.target.closest('.eq-slot.full'); if (slot) { unequip(slot.dataset.slot); renderInv(); return; }
+      const cell = e.target.closest('[data-bag]'); if (!cell) return;
+      const it = bagItems()[+cell.dataset.bag]; if (!it) return;
+      const g = document.createElement('div'); g.className = 'eq-ghost'; g.innerHTML = itemIcon(it, 46); invEl.appendChild(g);
+      drag = { it, g, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
+      const r0 = invEl.getBoundingClientRect(); g.style.left = (e.clientX - r0.left) + 'px'; g.style.top = (e.clientY - r0.top) + 'px';
+      try { invEl.setPointerCapture(e.pointerId); } catch (_) {}
+      cell.classList.add('lift');
+      invEl.querySelectorAll('.eq-slot').forEach(sl => sl.classList.toggle('want', sl.dataset.slot === it.slot));
+    });
+    invEl.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+      const r0 = invEl.getBoundingClientRect(); drag.g.style.left = (e.clientX - r0.left) + 'px'; drag.g.style.top = (e.clientY - r0.top) + 'px';
+      drag.g.style.opacity = drag.moved ? 1 : 0;
+      invEl.querySelectorAll('.eq-slot').forEach(sl => sl.classList.remove('over'));
+      drag.g.style.display = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); drag.g.style.display = '';
+      const sl = under && under.closest('.eq-slot'); if (sl) sl.classList.add('over');
+    });
+    const endDrag = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; d.g.remove();
+      if (!d.moved) { invInfo = `${d.it.name}${d.it.desc ? ' – ' + d.it.desc : d.it.slot ? ' – gehört auf den Platz „' + SLOTS.find(x => x.id === d.it.slot).name + '“.' : ''}`; Snd.play('click'); renderInv(); return; }
+      const under = document.elementFromPoint(e.clientX, e.clientY), sl = under && under.closest('.eq-slot');
+      if (sl) equip(d.it, sl.dataset.slot);
+      renderInv();
+    };
+    invEl.addEventListener('pointerup', endDrag); invEl.addEventListener('pointercancel', endDrag);
     tpEl.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('[data-tp]'); if (b) { tpEl.classList.remove('show'); travel({ to: b.dataset.tp, tp: true }); } else if (e.target === tpEl) tpEl.classList.remove('show'); });
     let seen, fog, fctx, seenDirty = 0, lastSeenTile = -1;
     const titleEl = a.querySelector('.wl-title'), fadeEl = a.querySelector('.wl-fade');
@@ -9857,7 +9951,7 @@ const WELT_PHASE = 'Charlie+';
       setTimeout(() => {
         R.rast[REGION.id] = true; S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; S.welt.rast = { r: REGION.id, x: Math.round(o.x), y: Math.round(o.y + 30) }; save();
         fadeEl.classList.remove('on'); busy = false; Snd.play('yawn');
-        say(first ? '🏚️ Neue Rast-Scheune entdeckt! Ausgeruht und gespeichert. Wenn ein Kampf verloren geht, wachst du hier wieder auf.' : '💤 Gut ausgeruht! Hier wachst du auf, wenn ein Kampf verloren geht.');
+        say(first ? 'Neue Rast-Scheune entdeckt! Ausgeruht und gespeichert. Wenn ein Kampf verloren geht, wachst du hier wieder auf.' : 'Gut ausgeruht! Hier wachst du auf, wenn ein Kampf verloren geht.');
       }, 700);
     }
     function step(dt) {
@@ -9920,7 +10014,7 @@ const WELT_PHASE = 'Charlie+';
       if (sayT > 0) { sayT -= dt; if (sayT <= 0) a.querySelector('.wl-say').classList.remove('show'); }
       { const now = Date.now(); for (const o of REGCACHE[REGION.id].talk) if (Math.hypot(H.x - o.x, H.y - o.y) < 70 && !(o.said > now - 9000)) {
           o.said = now;
-          if (o.give && !hasItem(o.give)) { rpg().items.push({ id: o.give }); save(); say(o.giveTalk); Snd.play('sparkle'); setTimeout(() => { if (!busy) say(`${ITEMS[o.give].icon} ${ITEMS[o.give].name} – liegt jetzt in deinen Taschen (🎒 Pony).`); }, 5200); }
+          if (o.give && !hasItem(o.give)) { rpg().items.push({ id: o.give }); save(); say(o.giveTalk); Snd.play('sparkle'); setTimeout(() => { if (!busy) say(`${ITEMS[o.give].name} – liegt jetzt in deinen Taschen.`); }, 5200); }
           else { say(o.give ? o.afterTalk : o.talk); Snd.play('pop'); }
         }
         for (const e of locked()) { const cx2 = ((e.x0 + e.x1) / 2 + 0.5) * TS, cy2 = (e.y1 + 1) * TS; if (Math.hypot(H.x - cx2, H.y - cy2) < 70 && !(e.said > now - 6000)) { e.said = now; say(e.lockMsg || 'Verschlossen.'); Snd.play('nope'); } }
@@ -9928,7 +10022,7 @@ const WELT_PHASE = 'Charlie+';
       }
       for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1) { travel(e); break; }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
-      gaitEl.textContent = ['', '🐴 Schritt', '🐎 Trab', '💨 Galopp'][H.gait] + (H.wade ? ' · 💦 im Wasser' : '');
+      gaitEl.textContent = ['', 'Schritt', 'Trab', 'Galopp'][H.gait] + (H.wade ? ' · im Wasser' : '');
       coordEl.textContent = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`;
       draw();
     }
