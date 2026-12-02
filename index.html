@@ -816,6 +816,20 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .fg-prog { height: 12px; margin: 0 4px 12px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; } .fg-prog i { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, #FAB005, #51CF66); }
 .fg-btn { user-select: none; -webkit-user-select: none; touch-action: none; }
 .wl-inv.show ~ .wl-act, .wl-tp.show ~ .wl-act { display: none; }
+/* Kapitel 2: Kälte, Rennen, Takt-Minispiel */
+.wl-cold { position: absolute; right: 10px; top: 128px; z-index: 5; display: none; align-items: center; gap: 6px; background: rgba(28,22,56,.78); border: 2px solid #74C0FC; border-radius: 14px; padding: 4px 8px; }
+.wl-cold.show { display: flex; }
+.wl-coldbar { width: 92px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.15); overflow: hidden; }
+.wl-coldbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #1C7ED6, #74C0FC); transition: width .25s; }
+.wl-cold.low { border-color: #FA5252; animation: coldp .8s ease-in-out infinite; } .wl-cold.low i { background: linear-gradient(90deg, #C92A2A, #FA5252); }
+.wl-cold.warm i { background: linear-gradient(90deg, #F08C00, #FFD43B); }
+@keyframes coldp { 50% { transform: scale(1.05); } }
+.wl-race { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 6; display: none; background: #2E2456; color: #FFE8A3; border: 3px solid #FA5252; border-radius: 16px; padding: 6px 14px; font-weight: 900; font-size: 14px; }
+.wl-race.show { display: block; } .wl-race b { color: #fff; font-size: 17px; }
+.bg-pic { width: 150px; height: 112px; display: block; margin: 4px auto 8px; }
+.bg-bar { position: relative; height: 34px; margin: 6px 6px 8px; border-radius: 12px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.2); }
+.bg-zone { position: absolute; top: 3px; bottom: 3px; border-radius: 8px; background: rgba(81,207,102,.6); border: 2px solid #8CE99A; }
+.bg-mark { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; border-radius: 3px; background: #FFE8A3; box-shadow: 0 0 8px #FFD43B; }
 
 </style>
 </head>
@@ -926,7 +940,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.13';
+const APP_VERSION = '1.19.14';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -8315,6 +8329,8 @@ const RPG = (() => {
     ansturm: { vfx: 'quake', n: 'Vernichtender Ansturm', t: 'ae', p: 1.7, sch: 'phys' },
     zwicken: { n: 'Zwicken', t: 'e', p: 1.2, sch: 'phys', fx: { weak: 2 } },
     gift: { n: 'Giftbiss', t: 'e', p: 0.6, sch: 'nature', fx: { poison: [3, 0.3] } },
+    kanone: { vfx: 'big', n: 'Kanonenschuss', t: 'e', p: 1.55, sch: 'fire', fx: { burn: [2, 0.12] } },
+    eisfaust: { vfx: 'big', ice: 1, n: 'Eisfaust', t: 'e', p: 1.7, sch: 'ice', fx: { freeze: 0.25 } },
     stampfen: { vfx: 'quake', n: 'Stampfen', t: 'ae', p: 0.8, sch: 'phys', fx: { stun: 0.15 } },
     feuerspucke: { n: 'Feuerspucke', t: 'e', p: 1.2, sch: 'fire', fx: { burn: [2, 0.2] } },
     eishauch: { vfx: 'nova', n: 'Eishauch', t: 'ae', p: 0.8, sch: 'ice', fx: { slow: 2 } },
@@ -8384,12 +8400,14 @@ const RPG = (() => {
     schatten: { n: 'Schattenwesen', art: 'geist', v: 3, hp: 1.3, atk: 1.3, arm: 0.8, ab: ['dunkelblitz'] },
     schlange: { n: 'Moorschlange', art: 'schlange', v: 0, hp: 0.9, atk: 1, arm: 0.7, ab: ['biss', 'gift'] },
     grauohr: { n: 'Hauptmann Grauohr', art: 'esel', v: 3, hp: 4.2, atk: 1.45, arm: 1.6, ab: ['tritt', 'kriegsruf', 'ansturm'], esel: 1, boss: 1 },
+    eselkanonier: { n: 'Esel-Kanonier', art: 'esel', v: 4, hp: 1, atk: 1.15, arm: 0.9, ab: ['tritt', 'kanone'], esel: 1 },
+    eisgolem: { n: 'Eisgolem', art: 'golem', v: 2, hp: 5, atk: 1.35, arm: 2.2, ab: ['stampfen', 'eishauch', 'eisfaust'], boss: 1 },
     glutkaefer: { n: 'Glutkäfer', art: 'kaefer', v: 0, hp: 0.9, atk: 1, arm: 1.6, ab: ['biss', 'feuerspucke'] },
   };
   // Gegner in den Gebieten: id (bleibt gleich), Stelle, Stufe, Gruppe
   const SPAWNS = {
     heimat: [{ id: 'h1', at: [112, 72], lvl: 2, g: ['fuchs', 'fuchs'] }, { id: 'h2', at: [80, 80], lvl: 6, g: ['esel', 'eselspeer'], when: 'k1:6' }],
-    nord: [{ id: 'n1', at: [36, 64], lvl: 6, g: ['schneewolf', 'schneewolf', 'schneewolf'] }, { id: 'n2', at: [100, 46], lvl: 7, g: ['esel', 'eselspeer', 'eselschamane'] }],
+    nord: [{ id: 'n1', at: [36, 66], lvl: 6, g: ['schneewolf', 'schneewolf'] }, { id: 'n3', at: [26, 38], lvl: 7, g: ['schneewolf', 'schneewolf', 'schneewolf'] }, { id: 'n2', at: [100, 46], lvl: 7, g: ['esel', 'eselspeer', 'eselschamane'] }],
     pass: [{ id: 'p1', at: [62, 60], lvl: 9, g: ['felsgolem'] }, { id: 'p2', at: [96, 38], lvl: 10, g: ['esel', 'esel', 'eselspeer'] }],
     moor: [{ id: 'm1', at: [46, 70], lvl: 12, g: ['schlange', 'schlange'] }, { id: 'm2', at: [92, 40], lvl: 13, g: ['irrlicht', 'moorgeist'] }],
     kueste: [{ id: 'k1', at: [18, 72], lvl: 15, g: ['krabbe', 'krabbe'] }, { id: 'k2', at: [31, 44], lvl: 16, g: ['eselpirat', 'eselpirat', 'eselschamane'] }],
@@ -8563,12 +8581,13 @@ const RPG = (() => {
       g += `<ellipse cx="66" cy="64" rx="28" ry="15" fill="#868E96"/><path d="M42 60 L14 66 L42 74 Z" fill="#868E96"/><circle cx="14" cy="66" r="2.6" fill="#F783AC"/>`;
       g += `<circle cx="38" cy="52" r="8" fill="#ADB5BD"/><circle cx="38" cy="52" r="4.5" fill="#F783AC" opacity=".7"/><circle cx="28" cy="62" r="2.2" fill="#C92A2A"/>`;
     } else if (art === 'golem') {
-      const c1 = ['#8C7B66', '#74C0FC'][v], c2 = ['#6E604E', '#5C7CFA'][v], gl = ['#FFA94D', '#E599F7'][v];
+      const c1 = ['#8C7B66', '#74C0FC', '#E7F5FF'][v], c2 = ['#6E604E', '#5C7CFA', '#A5D8FF'][v], gl = ['#FFA94D', '#E599F7', '#1C7ED6'][v];
       g += `<rect x="38" y="68" width="16" height="24" rx="4" fill="${c2}"/><rect x="66" y="68" width="16" height="24" rx="4" fill="${c2}"/>`;
       g += `<path d="M32 30 L86 26 L94 70 L28 72 Z" fill="${c1}"/><path d="M32 30 L50 28 L44 72 L28 72 Z" fill="${c2}" opacity=".6"/>`;
       g += `<rect x="16" y="34" width="16" height="34" rx="6" fill="${c2}"/><rect x="88" y="34" width="16" height="34" rx="6" fill="${c2}"/>`;
       g += `<rect x="44" y="6" width="32" height="24" rx="6" fill="${c1}"/><rect x="50" y="14" width="7" height="5" fill="${gl}"/><rect x="63" y="14" width="7" height="5" fill="${gl}"/><circle cx="60" cy="48" r="6" fill="${gl}" opacity=".8"/>`;
       if (v === 1) g += `<path d="M46 26 L52 8 L56 26 Z M70 24 L76 4 L80 26 Z" fill="#D0BFFF"/>`;
+      if (v === 2) g += `<path d="M40 30 L46 10 L52 30 Z M58 28 L64 2 L70 28 Z M74 30 L80 12 L86 30 Z" fill="#D0EBFF" stroke="#74C0FC"/><path d="M18 68 L22 80 L26 68 Z M92 68 L96 82 L100 68 Z" fill="#D0EBFF"/>`;
     } else if (art === 'geist') {
       const c = ['#D8F5A2', '#A5D8FF', '#8CE99A', '#5F3DC4'][v];
       g = `<ellipse cx="60" cy="96" rx="24" ry="4" fill="rgba(0,0,0,.15)"/><circle cx="60" cy="50" r="40" fill="${c}" opacity=".18"/>`;
@@ -9227,8 +9246,8 @@ const RPG = (() => {
     for (const u of party) if (u.hp <= 0) u.hp = Math.round(u.hpMax * 0.2);
     const isEsel = sp.g.some(k => E[k].esel);
     const boss = sp.g.find(k => E[k].boss);
-    const r = await fight({ host: api.host, party, scene: api.scene(), music: fightMusic(api.region(), !!boss), lootRegion: api.region(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel ? sp.id : null });
-    if (r.result === 'win') await questFoe(sp.id, api);
+    const r = await fight({ host: api.host, party, scene: api.scene(), music: fightMusic(api.region(), !!boss), lootRegion: api.region(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel || sp.when ? sp.id : null });
+    if (r.result === 'win') { await questFoe(sp.id, api); await questFoe2(sp.id, api); }
     if (r.result === 'lose') { R.hp = {}; save(); await narrate(api.host, ['Du wachst in der Rast-Scheune wieder auf.', isEsel ? 'Die Esel, die du schon besiegt hast, bleiben besiegt.' : 'Ruh dich aus und versuch es noch einmal.']); }
     return r.result;
   }
@@ -9316,7 +9335,7 @@ const RPG = (() => {
   // ---------- Läden ----------
   const SHOPS = {
     heimat: { n: 'Kramladen Lindenau', who: 'Krämerin Rosa', look: LOOK('Rosa', 'haflinger', 'haflinger', 'blond'), L: 3 },
-    nord: { n: 'Fellhandel Frostwacht', who: 'Händlerin Frida', look: LOOK('Frida', 'kaltblut', 'apfelschimmel'), L: 7 },
+    nord: { n: 'Fellhandel Frostwacht', who: 'Händlerin Frida', look: LOOK('Frida', 'kaltblut', 'apfelschimmel'), L: 7, mats: { kohle: 18, holz: 8 } },
     pass: { n: 'Schmiedeladen', who: 'Schmiedin Erza', look: LOOK('Erza', 'kaltblut', 'dunkelfuchs'), L: 10 },
     moor: { n: 'Kräuterhütte', who: 'Kräuterfrau Ilse', look: LOOK('Ilse', 'pony', 'cremello', 'mint'), L: 13 },
     kueste: { n: 'Hafenmarkt', who: 'Kapitän Kuno', look: LOOK('Kuno', 'friese', 'rappe'), L: 16 },
@@ -9345,6 +9364,7 @@ const RPG = (() => {
         let body = '';
         if (tab === 'kaufen') {
           body = `<div class="sh-h">Tränke</div>${[['heil', 'Heiltrank'], ['mana', 'Manatrank'], ['aus', 'Ausdauertrank']].map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${icon('potion', 30)}</span><div class="sh-t"><b>${n}</b><small>Du hast ${R.potions[k]}</small></div><button data-buyp="${k}">${potPrice(k)} Münzen</button></div>`).join('')}
+            ${sh.mats ? `<div class="sh-h">Rohstoffe</div>${Object.entries(sh.mats).map(([k, pr]) => `<div class="sh-row"><span class="sh-ic">${matIcon(k, 40)}</span><div class="sh-t"><b>${MATS[k].n}</b><small>Du hast ${(R.mats || {})[k] || 0}</small></div><button data-buym="${k}">${pr} Münzen</button></div>`).join('')}` : ''}
             <div class="sh-h">Ausrüstung</div>${stock.map((g, i) => `<div class="sh-row"><span class="sh-ic">${gearIcon(g, 40)}</span><div class="sh-t"><b style="color:${RAR[g.r].c}">${g.name}</b><small>${RAR[g.r].n} · Stufe ${g.L} · ${gearStats(g)}</small></div>${g.sold ? '<button disabled>verkauft</button>' : `<button data-buyg="${i}">${g.val} Münzen</button>`}</div>`).join('')}`;
         } else {
           const gear = R.gear.filter(g => !eq.includes(g.uid)), mats = Object.entries(R.mats).filter(([, n]) => n > 0);
@@ -9363,6 +9383,7 @@ const RPG = (() => {
         if (t.classList.contains('kc-no')) { save(); el.remove(); return res(); }
         if (t.dataset.tab) tab = t.dataset.tab;
         else if (t.dataset.buyp) { const k = t.dataset.buyp; if (pay(potPrice(k))) { R.potions[k]++; msg = `${sh.who}: Gute Wahl! Gut gegen Kratzer.`; } }
+        else if (t.dataset.buym) { const k = t.dataset.buym; if (pay(sh.mats[k])) { R.mats[k] = (R.mats[k] || 0) + 1; msg = `${sh.who}: Bitte schön, ${MATS[k].n}.`; } }
         else if (t.dataset.buyg) { const g = shopStock(id)[+t.dataset.buyg]; if (g && !g.sold && pay(g.val)) { g.sold = 1; const c = Object.assign({}, g); delete c.sold; c.uid = 'g' + (++gearN) + 'k'; c.val = Math.round(g.val / 2.2); R.gear.push(c); msg = `${sh.who}: ${c.name} – liegt jetzt in deinen Taschen.`; } }
         else if (t.dataset.sellg) { const i = R.gear.findIndex(g => g.uid === t.dataset.sellg); if (i >= 0) { const g = R.gear[i]; S.coins += Math.round(g.val * 0.4); R.gear.splice(i, 1); Snd.play('coin'); msg = `${sh.who}: Danke! Das kann ich gut gebrauchen.`; } }
         else if (t.dataset.sellm || t.dataset.sellma) { const k = t.dataset.sellm || t.dataset.sellma, n = t.dataset.sellma ? R.mats[k] : 1; R.mats[k] -= n; S.coins += n * MATS[k].val; Snd.play('coin'); msg = `${sh.who}: ${n}× ${MATS[k].n}, sehr schön!`; }
@@ -9446,6 +9467,9 @@ const RPG = (() => {
   K1.scouts.forEach(o => o.when = 'k1:2'); K1.bridge.forEach(o => o.when = 'k1:3'); K1.boss.when = 'k1:4';
   ITEMS_RPG = {
     goldeneerdbeere: { name: 'Goldene Erdbeere', icon: '🍓', desc: 'Sie glänzt seltsam warm. Niemand weiß, wofür sie gut ist. Noch nicht.' },
+    eisstollen: { name: 'Eisstollen', icon: '🧊', desc: 'Geschenk des Frost-Clans. Damit rutscht dein Pony auf keinem Eis mehr aus.' },
+    wolle: { name: 'Wollballen', icon: '🧶', desc: 'Weiche Wolle von Ingas Schafen. Für Mina in Lindenau.' },
+    frostdecke: { name: 'Frostdecke', icon: '🧣', desc: 'Doppelt gewebt von Mina. Im Norden frierst du nur noch halb so schnell.' },
     angel: { name: 'Angel', icon: '🎣', desc: 'Die zweite Angel von Fischer Ole. Am Ufer auswerfen und Geduld haben.' },
     gustav: { name: 'Der Alte Gustav', icon: '🐟', desc: 'Ein riesiger Wels. Ole wartet am Waldsee.' },
     spitzhacke: { name: 'Spitzhacke', icon: '⛏️', desc: 'Eine alte, aber scharfe Spitzhacke aus der Mine. Damit kannst du Erze abbauen.' },
@@ -9459,12 +9483,15 @@ const RPG = (() => {
     if (c === 'frei') return R.story === 'frei';
     const sm = /^side:(\w+):(\d+)$/.exec(c);
     if (sm) return R.story === 'frei' && ((R.side || {})[sm[1]] || 0) === +sm[2];
+    const m2 = /^k2:(\d+)(?:-(\d+))?$/.exec(c);
+    if (m2) { if (R.story !== 'frei' || !R.k2) return false; const s0 = R.k2.step; return s0 >= +m2[1] && s0 <= +(m2[2] ?? m2[1]); }
     const m = /^k1:(\d+)(?:-(\d+))?$/.exec(c);
     if (m) { if (R.story !== 'frei') return false; const s0 = k1().step; return s0 >= +m[1] && s0 <= +(m[2] ?? m[1]); }
     return true;
   }
   function questLine() {
     const R = st(); if (R.story !== 'frei' || !R.k1) return null;
+    if (k1().step >= 6) return R.k2 ? questLine2() : ['Kapitel 2', 'Reise durch das Nordtor in den Kalten Norden.'];
     const s0 = k1().step, dn = ids => ids.filter(o => R.defeated[o.id]).length;
     return [
       ['Kapitel 1', 'Sprich mit der Dorfältesten auf dem Dorfplatz.'],
@@ -9477,7 +9504,9 @@ const RPG = (() => {
     ][s0];
   }
   // Ziele für die Übersichtskarte (Kacheln)
-  function questMarks() {
+  function questMarks(region = 'heimat') {
+    if (region === 'nord') return questMarks2();
+    if (region !== 'heimat') return [];
     const R = st(), s0 = R.story === 'frei' && R.k1 ? k1().step : -1, out = [];
     if (s0 === 0 || s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6)) out.push(K1.elder);
     if (s0 === 1) { K1.apples.forEach((p, i) => { if (!k1().got['a' + i]) out.push(p); }); K1.grain.forEach((p, i) => { if (!k1().got['g' + i]) out.push(p); }); }
@@ -9526,11 +9555,13 @@ const RPG = (() => {
     if (coins) { S.coins = (S.coins || 0) + coins; out.push(`+${coins} Münzen`); }
     if (xp) { const b = R.lvl; R.xp += xp; while (R.lvl < 50 && R.xp >= xpNeed(R.lvl)) { R.xp -= xpNeed(R.lvl); R.lvl++; } out.push(`+${xp} Erfahrung${R.lvl > b ? ` – Stufe ${R.lvl}!` : ''}`); }
     if (pot) { R.potions[pot]++; out.push('+1 ' + A[{ heil: 'trankheil', mana: 'trankmana', aus: 'trankaus' }[pot]].n); }
-    if (gear) { R.gear = R.gear || []; const g = makeGear(gear[0], Math.max(3, R.lvl), gear[1], 'heimat'); R.gear.push(g); out.push(`${g.name} (${RAR[g.r].n})`); }
+    if (gear) { R.gear = R.gear || []; const g = makeGear(gear[0], Math.max(3, R.lvl), gear[1], gear[2] || 'heimat'); R.gear.push(g); out.push(`${g.name} (${RAR[g.r].n})`); }
     save(); return out;
   }
   async function sideTalk(api, id) {
     const R = st(); if (R.story !== 'frei') return; const sd = side(), s0 = sd[id] || 0, host = api.host;
+    if (id === 'bjoerna') return bjoernaTalk(api);
+    if (NQ[id]) return nordTalk(api, id);
     if (id === 'fohlen') {
       const F = t => ({ who: 'Fohlen Pünktchen', look: FOAL, t });
       if (s0 === 0) { await talk(host, [F('*schnief* … Ich hab meinen Lieblingsball verloren!'), F('Ich hab bei den Apfelbäumen Verstecken gespielt. Und dann war er auf einmal weg …'), F('Hilfst du mir suchen? Bitte, bitte!')]); sd.fohlen = 1; save(); return; }
@@ -9558,9 +9589,10 @@ const RPG = (() => {
   }
   // ---------- Kräuter & Fische (Rohstoffe, später Alchemie/Kochen) ----------
   Object.assign(MATS, {
+    holz: { n: 'Holz', val: 3, c: '#A0714B', wood: 1 },
     kamille: { n: 'Kamille', val: 4, c: '#FFF3BF', herb: 1 }, salbei: { n: 'Salbei', val: 6, c: '#8CB89A', herb: 1 }, heidelbeere: { n: 'Heidelbeeren', val: 7, c: '#5C7CFA', herb: 1 },
-    schneerose: { n: 'Schneerose', val: 16, c: '#F8F9FA', herb: 1 }, feuerblume: { n: 'Feuerblume', val: 20, c: '#FF6B6B', herb: 1 }, sumpfmoos: { n: 'Sumpfmoos', val: 18, c: '#94D82D', herb: 1 },
-    seetang: { n: 'Seetang', val: 14, c: '#2B8A3E', herb: 1 }, mondblume: { n: 'Mondblume', val: 26, c: '#D0BFFF', herb: 1 }, nachtschatten: { n: 'Nachtschatten', val: 32, c: '#5F3DC4', herb: 1 },
+    schneerose: { n: 'Schneerose', val: 10, c: '#F8F9FA', herb: 1 }, feuerblume: { n: 'Feuerblume', val: 12, c: '#FF6B6B', herb: 1 }, sumpfmoos: { n: 'Sumpfmoos', val: 11, c: '#94D82D', herb: 1 },
+    seetang: { n: 'Seetang', val: 8, c: '#2B8A3E', herb: 1 }, mondblume: { n: 'Mondblume', val: 15, c: '#D0BFFF', herb: 1 }, nachtschatten: { n: 'Nachtschatten', val: 18, c: '#5F3DC4', herb: 1 },
     forelle: { n: 'Forelle', val: 10, c: '#A9E34B', fish: 1 }, karpfen: { n: 'Karpfen', val: 14, c: '#E8B04A', fish: 1 }, hecht: { n: 'Hecht', val: 30, c: '#748F5C', fish: 1 },
     eisfisch: { n: 'Eisfisch', val: 24, c: '#A5D8FF', fish: 1 }, makrele: { n: 'Makrele', val: 18, c: '#4DABF7', fish: 1 }, aal: { n: 'Moor-Aal', val: 28, c: '#5C5F3A', fish: 1 },
   });
@@ -9577,7 +9609,8 @@ const RPG = (() => {
     return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M6 20 Q16 8 28 16 L36 10 L34 20 L36 30 L28 24 Q16 32 6 20 Z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/><circle cx="12" cy="18" r="2" fill="#212529"/><path d="M18 14 Q22 20 18 26" stroke="rgba(0,0,0,.2)" fill="none"/></svg>`;
   }
   const matIcon0 = matIcon;
-  matIcon = (k, s = 40) => MATS[k] && MATS[k].herb ? herbIcon(k, s) : MATS[k] && MATS[k].fish ? fishIcon(k, s) : matIcon0(k, s);
+  const woodIcon = (s) => `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><rect x="6" y="20" width="28" height="10" rx="5" fill="#A0714B" transform="rotate(-12 20 25)"/><rect x="8" y="10" width="28" height="10" rx="5" fill="#8B5A2B" transform="rotate(8 20 15)"/><circle cx="33" cy="14" r="4" fill="#E8C9A0" stroke="#8B5A2B"/><circle cx="9" cy="27" r="4" fill="#E8C9A0" stroke="#8B5A2B"/></svg>`;
+  matIcon = (k, s = 40) => MATS[k] && MATS[k].wood ? woodIcon(s) : MATS[k] && MATS[k].herb ? herbIcon(k, s) : MATS[k] && MATS[k].fish ? fishIcon(k, s) : matIcon0(k, s);
   const today2 = () => new Date().toISOString().slice(0, 10);
   // Pflanze pflücken (einmal pro Tag je Strauch)
   function gather(id, kind) {
@@ -9662,6 +9695,264 @@ const RPG = (() => {
   }
   const chestOpen = id => !!(st().chests || {})[id];
 
+  // ---------- Kapitel 2: Frostwacht (Kalter Norden) ----------
+  const K2 = {
+    bjoerna: [67.6, 50.2],
+    fires: [[66.4, 87], [66.4, 75], [60.4, 62]],
+    longhouse: { x0: 57, x1: 66, y0: 35, y1: 40, door: [61.5, 41.4] },
+    trees: [[45, 46], [41, 49], [43, 54], [39, 57], [46, 60], [41, 63], [36, 46], [48, 42], [34, 52], [37, 61], [50, 63], [44, 40]],
+    tower: [79, 23.5],
+    cannon: [96, 69],
+    gunners: [{ id: 'k2a', at: [88, 64], lvl: 7, g: ['eselkanonier', 'esel', 'eselspeer'], when: 'k2:4' }, { id: 'k2b', at: [104, 64], lvl: 8, g: ['eselkanonier', 'eselkanonier', 'eselschamane'], when: 'k2:4' }],
+    boss: { id: 'k2boss', at: [96, 74], lvl: 9, g: ['eisgolem'], when: 'k2:5' },
+    HOLZ: 4, // Holz je Bauabschnitt
+    KOHLE: 5,
+  };
+  const BJOERNA = LOOK('Björna', 'kaltblut', 'rappschecke', 'weiss', 'blesse');
+  const k2 = () => { const R = st(); R.k2 = R.k2 || { step: 0, fires: {}, build: 0 }; return R.k2; };
+  const k2on = () => { const R = st(); return R.story === 'frei' && R.k1 && k1().step >= 6; };
+  const mat = k => (st().mats || {})[k] || 0;
+  const useMat = (k, n) => { const R = st(); R.mats[k] = Math.max(0, (R.mats[k] || 0) - n); };
+  // Beim Betreten eines Gebiets (Kapitelstart)
+  async function onEnter(api, id) {
+    if (id !== 'nord' || !k2on()) return;
+    const R = st(); if (R.k2) return;
+    k2(); save();
+    await narrate(api.host, ['Kapitel 2', 'Frostwacht', 'Ein eisiger Sturm fegt über den Norden. Ohne Feuer wird es hier schnell gefährlich kalt.']);
+    await talk(api.host, [{ who: 'Hafer', look: RESC.hafer, t: 'Brrr! Selbst mit der Decke friert man hier sofort.' }, { who: 'Mira', look: RESC.mira, t: 'Am Weg stehen alte Feuerstellen. Zünden wir sie an – dann können wir uns unterwegs aufwärmen.' }, { who: 'Flitz', look: RESC.flitz, t: 'Und dahinten, im Norden … das muss Frostwacht sein. Da steigt kein Rauch auf. Kein gutes Zeichen.' }]);
+  }
+  function fireLit(i) { const R = st(); return !!(R.k2 && R.k2.fires && R.k2.fires[i]); }
+  // Feuerstelle anzünden
+  function lightFire(api, i) {
+    if (!k2on()) return null; const K = k2(); if (K.fires[i]) return null;
+    K.fires[i] = 1; save();
+    const n = Object.keys(K.fires).length;
+    if (K.step === 0 && n >= 3) { K.step = 1; const r = reward({ xp: 150 }); save(); return `Alle Feuer brennen! ${r.join(' · ')} – weiter nach Frostwacht.`; }
+    return `Lagerfeuer entzündet (${Math.min(3, n)}/3). Hier kannst du dich aufwärmen.`;
+  }
+  // Holz hacken (Bäume wachsen über Nacht nach)
+  async function chop(api, id) {
+    const R = st(); R.picked = R.picked || {};
+    if (!k2on() || !R.k2 || R.k2.step < 2) return 'Ein guter, trockener Baum. Vielleicht braucht hier bald jemand Holz.';
+    if (R.picked[id] === today2()) return 'Hier ist heute nur noch ein Stumpf.';
+    const ok = await beatGame(api.host, { title: 'Holz hacken', sub: 'Tippe, wenn die Axt im grünen Feld ist. 3 gute Hiebe fällen den Baum.', hits: 3, speed: 1.15, kind: 'axt' });
+    if (!ok) return 'Daneben – der Baum steht noch. Versuch es gleich nochmal.';
+    R.picked[id] = today2(); R.mats.holz = (R.mats.holz || 0) + 2; save();
+    return `+2 Holz (du hast ${R.mats.holz})`;
+  }
+  // Langhaus: Bauabschnitt
+  async function build(api) {
+    const R = st(), K = k2(); if (K.step !== 2 || K.build >= 3) return null;
+    if (mat('holz') < K2.HOLZ) return `Für den nächsten Bauabschnitt brauchst du ${K2.HOLZ} Holz (du hast ${mat('holz')}). Fälle Bäume im Wald westlich vom Dorf.`;
+    const part = ['das Dach', 'die Wände', 'die Tür'][K.build];
+    const ok = await beatGame(api.host, { title: `Langhaus: ${part}`, sub: 'Schlag die Nägel ein, wenn der Hammer im grünen Feld ist.', hits: 4, speed: 1, kind: 'hammer' });
+    if (!ok) return 'Der Nagel ist krumm geworden. Gleich nochmal!';
+    useMat('holz', K2.HOLZ); K.build++; const r = reward({ xp: 100 }); save();
+    if (K.build >= 3) {
+      await talk(api.host, [{ who: 'Björna', look: BJOERNA, t: 'Bei allen Schneestürmen … das Langhaus steht wieder! Dicht und warm wie früher.' }, { who: 'Björna', look: BJOERNA, t: 'Ich habe dir Unrecht getan, Flachländer. Du packst an wie eine von uns.' }, { who: 'Björna', look: BJOERNA, t: 'Doch eine Sorge bleibt: Unsere Jäger sind vor dem Angriff in die Berge gezogen. Ohne Leuchtfeuer finden sie im Sturm nie zurück.' }, { who: 'Björna', look: BJOERNA, t: `Der Wachturm steht nördlich vom Dorf. Bring ${K2.KOHLE} Kohle hinauf und entzünde das Feuer! Kohle gibt es in der Mine bei Lindenau – oder bei Frida, für teures Geld.` }]);
+      K.step = 3; const r2 = reward({ xp: 200, coins: 80 }); save();
+      return 'Das Langhaus ist repariert! ' + r2.join(' · ');
+    }
+    return `${part[0].toUpperCase() + part.slice(1)} ist fertig (${K.build}/3). ${r.join(' · ')}`;
+  }
+  // Leuchtfeuer
+  async function beacon(api) {
+    const K = k2(); if (K.step !== 3) return null;
+    if (mat('kohle') < K2.KOHLE) return `Das Leuchtfeuer braucht ${K2.KOHLE} Kohle (du hast ${mat('kohle')}).`;
+    useMat('kohle', K2.KOHLE); K.step = 4; save();
+    await narrate(api.host, ['Du schüttest die Kohle in das Becken und entzündest sie.', 'Ein helles Feuer lodert über dem Norden auf – weithin sichtbar durch den Sturm.']);
+    await talk(api.host, [{ who: 'Jäger Sven', look: LOOK('Sven', 'kaltblut', 'falbe', 'blond'), t: 'Ein Licht! Wir dachten schon, Frostwacht wäre verloren!' }, { who: 'Jägerin Sigrun', look: LOOK('Sigrun', 'warmblut', 'schimmel', 'weiss'), t: 'Wir haben etwas gesehen, draußen auf dem Ostsee: Esel mit einer riesigen Kanone, festgefroren im Eis.' }, { who: 'Jägerin Sigrun', look: LOOK('Sigrun', 'warmblut', 'schimmel', 'weiss'), t: 'Das Ding hat so laut gedonnert, dass etwas unter dem Eis aufgewacht ist … Sag es Björna nicht, sie regt sich nur auf ;)' }, { who: 'Hafer', look: RESC.hafer, t: 'Eine Kanone? Dann waren das die Esel, die die Häuser zerschossen haben. Auf zum Ostsee!' }]);
+    const r = reward({ xp: 300, coins: 100 }); save();
+    return 'Das Leuchtfeuer brennt! ' + r.join(' · ');
+  }
+  async function questFoe2(id, api) {
+    const R = st(), K = R.k2; if (!K) return;
+    if (K.step === 4 && K2.gunners.every(o => R.defeated[o.id])) {
+      K.step = 5; save();
+      await talk(api.host, [{ who: 'Flitz', look: RESC.flitz, t: 'Die Kanoniere sind weg! Aber … hört ihr das? Das Eis knackt!' }, { who: '', t: 'Neben der Kanone bricht das Eis auf. Ein riesiger Golem aus Eis steigt heraus – geweckt vom Donner der Kanone.' }]);
+    } else if (K.step === 5 && R.defeated[K2.boss.id]) {
+      K.step = 6; save();
+      await talk(api.host, [{ who: '', t: 'Der Eisgolem zerfällt zu glitzernden Splittern. Die Kanone versinkt langsam im Eis.' }, { who: 'Mira', look: RESC.mira, t: 'Geschafft! Jetzt kann der Clan wieder ruhig schlafen. Lass uns Björna Bescheid sagen.' }]);
+    }
+  }
+  async function bjoernaTalk(api) {
+    const K = k2(), host = api.host, B = t => ({ who: 'Björna', look: BJOERNA, t });
+    if (K.step === 0) return talk(host, [B('Wer bist du? Zünde erst mal die Feuer am Weg an, sonst erfrierst du, bevor wir reden können.')]);
+    if (K.step === 1) {
+      await talk(host, [B('Ich bin Björna, Häuptlingin des Frost-Clans. Flachländer sind hier selten … und meist nur Ärger.'), B('Sieh dich um: Die Kanonen der Esel haben unser Langhaus zerschossen. Dort schlafen im Winter die Alten und die Fohlen.'), B('Wenn du uns wirklich helfen willst, dann fälle Holz im Wald westlich vom Dorf und hilf beim Wiederaufbau.'), B(`Drei Abschnitte: Dach, Wände, Tür. Für jeden brauchst du ${K2.HOLZ} Holz. Pack an – dann reden wir weiter.`)]);
+      K.step = 2; save(); return;
+    }
+    if (K.step === 2) return talk(host, [B(`Das Langhaus wartet. ${K.build}/3 Abschnitte sind fertig, für den nächsten brauchst du ${K2.HOLZ} Holz.`)]);
+    if (K.step === 3) return talk(host, [B(`Der Wachturm steht nördlich vom Dorf. ${K2.KOHLE} Kohle, dann brennt das Leuchtfeuer.`)]);
+    if (K.step === 4) return talk(host, [B('Esel auf dem Ostsee? Mit einer Kanone? Bei allen Stürmen – jag sie davon!')]);
+    if (K.step === 5) return talk(host, [B('Was ist das für ein Krach draußen auf dem Eis? Sei vorsichtig!')]);
+    if (K.step === 6) {
+      await talk(host, [B('Ein Golem aus Eis? Und du hast ihn besiegt? Hah! Die Lieder über dich werden wir noch in hundert Wintern singen.'), B('Der Frost-Clan steht in deiner Schuld. Nimm diese Eisstollen-Hufeisen – damit rutschst du auf keinem Eis mehr aus.'), B('Der Weg nach Osten zum Schmiede-Pass ist spiegelglatt. Mit diesen Hufeisen kommst du hinüber. Und Frida verkauft dir ab jetzt bessere Felle.'), B('Geh mit unserem Segen, Freundin des Nordens :)')]);
+      give('eisstollen'); K.step = 7;
+      const R = st(); R.gear = R.gear || []; const g = makeGear('hufeisen', Math.max(9, R.lvl), 2, 'nord'); g.name = 'Eisstollen-Hufeisen'; g.arm += 2; R.gear.push(g);
+      const r = reward({ xp: 500, coins: 300 }); save();
+      await narrate(host, ['Kapitel 2 abgeschlossen', r.concat(['Eisstollen-Hufeisen (Selten)']).join(' · '), 'Frostwacht ist gerettet. Der Weg zum Schmiede-Pass ist frei.']);
+      return;
+    }
+    return talk(host, [B('Das Langhaus ist warm, das Feuer brennt. Danke, Freundin des Nordens.')]);
+  }
+  function questLine2() {
+    const R = st(); if (!R.k2 || !k2on()) return null; const K = R.k2, dn = ids => ids.filter(o => R.defeated[o.id]).length;
+    return [
+      ['Kapitel 2: Frostwacht', `Zünde die Lagerfeuer am Weg an (${Math.min(3, Object.keys(K.fires).length)}/3)`],
+      ['Frostwacht', 'Sprich mit Björna, der Häuptlingin.'],
+      ['Das Langhaus', `Holz: ${mat('holz')} · Bauabschnitte ${K.build}/3 (je ${K2.HOLZ} Holz)`],
+      ['Das Leuchtfeuer', `Bring ${K2.KOHLE} Kohle auf den Wachturm (du hast ${mat('kohle')})`],
+      ['Die Kanone im Eis', `Vertreibe die Esel-Kanoniere am Ostsee ${dn(K2.gunners)}/2`],
+      ['Unter dem Eis', 'Besiege den Eisgolem.'],
+      ['Zurück zu Björna', 'Erzähl Björna vom Sieg.'],
+      null,
+    ][K.step];
+  }
+  function questMarks2() {
+    const R = st(); if (!R.k2 || !k2on()) return []; const K = R.k2, out = [];
+    if (K.step === 0) K2.fires.forEach((p, i) => { if (!K.fires[i]) out.push(p); });
+    if (K.step === 1 || K.step === 6) out.push(K2.bjoerna);
+    if (K.step === 2) { out.push(K2.longhouse.door); if (mat('holz') < K2.HOLZ) out.push(K2.trees[0]); }
+    if (K.step === 3) out.push(K2.tower);
+    if (K.step === 4) K2.gunners.forEach(o => { if (!R.defeated[o.id]) out.push(o.at); });
+    if (K.step === 5) out.push(K2.boss.at);
+    return out;
+  }
+  // ---------- Minispiel: Takt (Holz hacken / Hämmern) ----------
+  function beatGame(host, o) {
+    return new Promise(res => {
+      const el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
+      const pic = o.kind === 'axt'
+        ? '<svg viewBox="0 0 120 90" class="bg-pic"><rect x="44" y="10" width="32" height="76" rx="6" fill="#8B5A2B"/><path d="M48 20 h24 M50 40 h20 M48 60 h24" stroke="#6B4320" stroke-width="3"/><ellipse cx="60" cy="86" rx="40" ry="5" fill="rgba(0,0,0,.25)"/><path class="bg-cut" d="M44 50 L60 46" stroke="#F4E3C1" stroke-width="5" opacity="0"/></svg>'
+        : '<svg viewBox="0 0 120 90" class="bg-pic"><rect x="10" y="56" width="100" height="26" rx="4" fill="#A0714B"/><path d="M10 64 h100 M10 74 h100" stroke="#6B4320" stroke-width="2"/><rect class="bg-nail" x="56" y="26" width="8" height="34" rx="2" fill="#ADB5BD"/><rect class="bg-head" x="50" y="22" width="20" height="6" rx="2" fill="#868E96"/></svg>';
+      el.innerHTML = `<div class="km-box"><h2>${o.title}</h2><p class="km-sub">${o.sub}</p>${pic}
+        <div class="bg-bar"><div class="bg-zone"></div><div class="bg-mark"></div></div>
+        <div class="km-stat"><span>Treffer <b class="bg-h">0</b>/${o.hits}</span><span>Versuche <b class="bg-t">4</b></span></div><button class="km-tap">${o.kind === 'axt' ? 'Hacken!' : 'Hämmern!'}</button></div>`;
+      const $ = q => el.querySelector(q);
+      let pos = 0, dir = 1, hits = 0, tries = 4, done = false, last = performance.now(), zone = 0;
+      const zw = 22, newZone = () => { zone = 10 + Math.random() * (80 - zw); $('.bg-zone').style.left = zone + '%'; $('.bg-zone').style.width = zw + '%'; };
+      newZone();
+      const loop = now => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; pos += dir * (70 + hits * 18) * o.speed * dt; if (pos > 100) { pos = 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } $('.bg-mark').style.left = pos + '%'; requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      const fin = ok => { done = true; setTimeout(() => { el.remove(); res(ok); }, ok ? 650 : 500); };
+      $('.km-tap').addEventListener('click', () => {
+        if (done) return;
+        if (pos >= zone && pos <= zone + zw) {
+          hits++; Snd.play(o.kind === 'axt' ? 'knock' : 'clop');
+          if (o.kind === 'axt') { $('.bg-cut').setAttribute('opacity', '1'); $('.bg-cut').setAttribute('d', `M44 50 L${44 + hits * 10} ${46 - hits}`); }
+          else { $('.bg-nail').setAttribute('y', 26 + hits * 7); $('.bg-head').setAttribute('y', 22 + hits * 7); }
+          $('.bg-pic').animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 140 }); newZone();
+        } else { tries--; Snd.play('nope'); }
+        $('.bg-h').textContent = hits; $('.bg-t').textContent = tries;
+        if (hits >= o.hits) { Snd.play('win'); fin(true); } else if (tries <= 0) fin(false);
+      });
+    });
+  }
+  // ---------- Nebenaufgaben Norden ----------
+  const NQ = {
+    ylva: LOOK('Ylva', 'shetty', 'schimmel', 'weiss'), knut: LOOK('Knut', 'kaltblut', 'brauner', 'braun'), runa: LOOK('Runa', 'pony', 'cremello', 'blau'),
+    torge: LOOK('Torge', 'pony', 'rappschecke', 'schwarz'), halvar: LOOK('Halvar', 'kaltblut', 'apfelschimmel', 'weiss', 'keins'), inga: LOOK('Inga', 'haflinger', 'haflinger', 'blond'), mina: LOOK('Mina', 'pony', 'cremello', 'lila'),
+  };
+  const RUNE_ORDER = [1, 3, 0, 2]; // Mond, Sonne, Stern, Wolf
+  async function nordTalk(api, id) {
+    const sd = side(), s0 = sd[id] || 0, host = api.host, R = st();
+    const P = (who, t) => ({ who, look: NQ[id] || NQ.mina, t });
+    if (id === 'mina') {
+      if (sd.wolle !== 2) return;
+      await talk(host, [P('Weberin Mina', 'Wolle vom Frost-Clan? Und so weich! Inga hat wirklich die besten Schafe.'), P('Weberin Mina', 'Warte kurz … *klapper, klapper* … Hier: eine Frostdecke. Doppelt gewebt, mit Wolle aus dem Norden.'), P('Weberin Mina', 'Damit friert dein Pony im Norden nur noch halb so schnell :)')]);
+      R.items = R.items.filter(i => i.id !== 'wolle'); give('frostdecke'); sd.wolle = 3;
+      const r = reward({ xp: 150, coins: 50 }); await narrate(host, ['Nebenaufgabe erledigt: Wolle für Mina', r.concat(['Frostdecke']).join(' · ')]); return;
+    }
+    if (!R.k2 || R.k2.step < 2) return talk(host, [P(id[0].toUpperCase() + id.slice(1), 'Hast du schon mit Björna gesprochen? Ohne ihr Wort redet hier keiner mit Fremden.')]);
+    if (id === 'ylva') {
+      const N = 'Ylva';
+      if (s0 === 0) { await talk(host, [P(N, '*schluchz* Mein Rentierkalb Schneeflocke ist im Sturm weggelaufen!'), P(N, 'Seine Spuren führen nach Nordwesten in den Wald. Aber bald schneit alles zu …'), P(N, 'Bitte folge den Spuren und bring es zurück!')]); sd.ylva = 1; save(); return; }
+      if (s0 === 1) return talk(host, [P(N, 'Folge den kleinen Hufspuren nach Nordwesten. Schneeflocke hat ein weißes Fell mit einem braunen Fleck.')]);
+      if (s0 === 2) { await talk(host, [P(N, 'SCHNEEFLOCKE! Du bist wieder da!'), P(N, 'Danke, danke! Papa sagt, das hier soll ich dir geben.')]); sd.ylva = 3; const r = reward({ xp: 250, coins: 120, pot: 'heil' }); await narrate(host, ['Nebenaufgabe erledigt: Das Rentierkalb', r.join(' · ')]); return; }
+      return talk(host, [P(N, 'Schneeflocke weicht mir nicht mehr von der Seite :)')]);
+    }
+    if (id === 'knut') {
+      const N = 'Koch Knut';
+      if (s0 === 0) { await talk(host, [P(N, 'Wenn das Langhaus fertig ist, feiern wir ein Festmahl! Nur … meine Vorratskammer ist leer.'), P(N, 'Bring mir 3 Eisfische. Am zugefrorenen See kannst du ein Loch ins Eis schlagen und angeln.'), P(N, 'Eine Angel hast du nicht? Ole in Lindenau soll eine übrig haben.')]); sd.knut = 1; save(); return; }
+      if (s0 === 1) { if (mat('eisfisch') < 3) return talk(host, [P(N, `Noch ${3 - mat('eisfisch')} Eisfische, dann wird gekocht!`)]);
+        useMat('eisfisch', 3); sd.knut = 2; await talk(host, [P(N, 'Prachtfische! Das wird eine Fischsuppe, von der man noch lange spricht.'), P(N, 'Hier, nimm das als Dank. Und komm zum Festmahl!')]); const r = reward({ xp: 200, coins: 80, pot: 'aus' }); await narrate(host, ['Nebenaufgabe erledigt: Fisch fürs Festmahl', r.join(' · ')]); return; }
+      return talk(host, [P(N, 'Die Fischsuppe war ein voller Erfolg. Björna hat sogar dreimal nachgenommen!')]);
+    }
+    if (id === 'runa') {
+      const N = 'Heilerin Runa';
+      if (s0 === 0) { await talk(host, [P(N, 'Viele im Clan haben sich beim Angriff verletzt. Meine Salben gehen zur Neige.'), P(N, 'Bring mir 5 Schneerosen. Sie wachsen draußen im Schnee, mit weißen Blüten.')]); sd.runa = 1; save(); return; }
+      if (s0 === 1) { if (mat('schneerose') < 5) return talk(host, [P(N, `Noch ${5 - mat('schneerose')} Schneerosen, bitte.`)]);
+        useMat('schneerose', 5); sd.runa = 2; await talk(host, [P(N, 'Wunderbar, ganz frisch! Damit kann ich allen helfen.'), P(N, 'Nimm diesen Trank. Ich habe ihn selbst gebraut.')]); const r = reward({ xp: 220, coins: 100, pot: 'heil' }); await narrate(host, ['Nebenaufgabe erledigt: Schneerosen für Runa', r.join(' · ')]); return; }
+      return talk(host, [P(N, 'Die Salben wirken prächtig. Danke dir.')]);
+    }
+    if (id === 'torge') {
+      const N = 'Torge';
+      if (s0 === 0) { await talk(host, [P(N, 'Hey, Flachländer! Wetten, du bist nicht so schnell wie ich?'), P(N, 'Schlittenrennen! Sechs Fähnchen, den Hang hinunter und wieder hoch. Schaffst du es in 75 Sekunden?'), P(N, 'Sag Bescheid, wenn du bereit bist!')]); sd.torge = 1; save(); return; }
+      if (s0 === 1) { await talk(host, [P(N, 'Bereit? Durch alle sechs Fähnchen, der Reihe nach. Los geht\'s!')]); sd.race = { t0: Date.now(), n: 0 }; save(); return; }
+      if (s0 === 2) { await talk(host, [P(N, 'Was?! Du warst schneller als ich? Das glaubt mir keiner …'), P(N, 'Na gut, Wette ist Wette. Hier, mein Glücksbringer.')]); sd.torge = 3; const r = reward({ xp: 250, coins: 150, gear: ['amulett', 1, 'nord'] }); await narrate(host, ['Nebenaufgabe erledigt: Das Schlittenrennen', r.join(' · ')]); return; }
+      return talk(host, [P(N, 'Revanche? Irgendwann! Ich trainiere noch ;)')]);
+    }
+    if (id === 'halvar') {
+      const N = 'Großvater Halvar';
+      if (s0 === 0) { await talk(host, [P(N, 'Als ich jung war, gab es irgendwo im Südwesten eine heiße Quelle. Mitten im Schnee, warm wie ein Sommertag.'), P(N, 'Meine alten Knochen schaffen den Weg nicht mehr. Findest du sie für mich?')]); sd.halvar = 1; save(); return; }
+      if (s0 === 1) return talk(host, [P(N, 'Südwesten, hinter den Tannen … Dort, wo der Schnee schmilzt, muss sie sein.')]);
+      if (s0 === 2) { await talk(host, [P(N, 'Du hast sie gefunden? Dann ist sie noch da! Ach, das wärmt mein altes Herz.'), P(N, 'Merk dir den Ort. Dort kannst du dich immer aufwärmen.')]); sd.halvar = 3; const r = reward({ xp: 200, coins: 60 }); await narrate(host, ['Nebenaufgabe erledigt: Die heiße Quelle', r.join(' · ')]); return; }
+      return talk(host, [P(N, 'Vielleicht schaffe ich es im Frühling doch noch zur Quelle :)')]);
+    }
+    if (id === 'inga') {
+      const N = 'Schäferin Inga';
+      if (s0 === 0) { await talk(host, [P(N, 'Meine Schafe haben dieses Jahr so viel Wolle, ich weiß gar nicht wohin damit.'), P(N, 'In Lindenau gibt es eine Weberin, Mina. Bring ihr diesen Ballen – sie macht daraus bestimmt etwas Schönes.')]); give('wolle'); sd.inga = 1; sd.wolle = 2; save(); return; }
+      return talk(host, [P(N, sd.wolle === 3 ? 'Mina hat dir eine Frostdecke gewebt? Siehst du, Wolle aus dem Norden ist die beste!' : 'Hast du Mina die Wolle schon gebracht? Sie wohnt in der Webstube in Lindenau.')]);
+    }
+  }
+  const nordMark = id => {
+    const sd = side(), R = st(), v = sd[id] || 0;
+    if (id === 'bjoerna') { const s0 = R.k2 ? R.k2.step : -1; return s0 === 1 || s0 === 6 ? '!' : ''; }
+    if (id === 'mina') return sd.wolle === 2 ? '?' : '';
+    if (!R.k2 || R.k2.step < 2) return '';
+    if (id === 'knut') return v === 0 ? '!' : v === 1 && mat('eisfisch') >= 3 ? '?' : '';
+    if (id === 'runa') return v === 0 ? '!' : v === 1 && mat('schneerose') >= 5 ? '?' : '';
+    if (id === 'torge') return v <= 1 && !sd.race ? '!' : v === 2 ? '?' : '';
+    if (id === 'inga') return v === 0 ? '!' : '';
+    return v === 0 ? '!' : v === 2 ? '?' : '';
+  };
+  // Kalb gefunden / Quelle gefunden / Runen / Rennen
+  function nordEvent(kind, i) {
+    const sd = side();
+    if (kind === 'kalb' && sd.ylva === 1) { sd.ylva = 2; save(); return 'Da ist Schneeflocke! Das Kalb drückt sich an dich und folgt dir. Bring es zu Ylva.'; }
+    if (kind === 'quelle' && sd.halvar === 1) { sd.halvar = 2; save(); return 'Eine dampfende heiße Quelle mitten im Schnee! Erzähl Halvar davon.'; }
+    if (kind === 'rune') {
+      if (sd.runen === 9) return null;
+      sd.runeSeq = sd.runeSeq || [];
+      if (sd.runeSeq[sd.runeSeq.length - 1] === i) return null;
+      if (RUNE_ORDER[sd.runeSeq.length] === i) { sd.runeSeq.push(i); Snd.play('sparkle'); if (sd.runeSeq.length === 4) { sd.runen = 9; const r = reward({ xp: 300, gear: ['amulett', 2, 'nord'] }); save(); return 'Die Runen leuchten alle auf! Im Stein öffnet sich ein Fach: ' + r.join(' · '); } save(); return `Die Rune leuchtet auf (${sd.runeSeq.length}/4).`; }
+      sd.runeSeq = []; save(); Snd.play('nope'); return 'Die Runen erlöschen wieder. Falsche Reihenfolge.';
+    }
+    if (kind === 'gate') {
+      const rc = sd.race; if (!rc || sd.torge !== 1) return null;
+      if (Date.now() - rc.t0 > 75000) { delete sd.race; save(); return 'Zu langsam! Sprich nochmal mit Torge für eine neue Runde.'; }
+      if (i !== rc.n) return null;
+      rc.n++; Snd.play('pop');
+      if (rc.n >= 6) { delete sd.race; sd.torge = 2; save(); Snd.play('win'); return `Ziel! ${((Date.now() - rc.t0) / 1000).toFixed(1)} Sekunden – sag es Torge!`; }
+      save(); return `Fähnchen ${rc.n}/6`;
+    }
+    return null;
+  }
+  const runeLit = i => (side().runeSeq || []).includes(i) || side().runen === 9;
+  function raceLeft() { const rc = side().race; if (!rc) return null; const left = 75 - (Date.now() - rc.t0) / 1000; if (left <= 0) { delete side().race; save(); return 0; } return { left, n: rc.n }; }
+  const sideLines2 = () => {
+    const R = st(), sd = side(), out = []; if (!R.k2 || R.k2.step < 2) { if (sd.wolle === 2) out.push(['Wolle für Mina', 'Bring den Ballen zu Mina in Lindenau.']); return out; }
+    if (sd.ylva === 1) out.push(['Das Rentierkalb', 'Folge den Spuren nach Nordwesten.']); if (sd.ylva === 2) out.push(['Das Rentierkalb', 'Bring Schneeflocke zu Ylva.']);
+    if (sd.knut === 1) out.push(['Fisch fürs Festmahl', `Eisfische ${Math.min(3, mat('eisfisch'))}/3`]);
+    if (sd.runa === 1) out.push(['Schneerosen für Runa', `Schneerosen ${Math.min(5, mat('schneerose'))}/5`]);
+    if (sd.torge === 1 && !sd.race) out.push(['Das Schlittenrennen', 'Sprich mit Torge, wenn du bereit bist.']); if (sd.torge === 2) out.push(['Das Schlittenrennen', 'Sag Torge, dass du gewonnen hast.']);
+    if (sd.halvar === 1) out.push(['Die heiße Quelle', 'Suche im Südwesten.']); if (sd.halvar === 2) out.push(['Die heiße Quelle', 'Erzähl Halvar davon.']);
+    if (sd.wolle === 2) out.push(['Wolle für Mina', 'Bring den Ballen zu Mina in Lindenau.']);
+    if (sd.runeSeq && sd.runeSeq.length && sd.runen !== 9) out.push(['Die Runensteine', `${sd.runeSeq.length}/4 Runen leuchten`]);
+    return out;
+  };
+
   // gepflügte Kachel melden; gibt Text zurück, wenn das Feld fertig ist
   function plow(key, total) {
     const sd = side(); if (sd.pflug !== 1) return null; sd.plow = sd.plow || {}; if (sd.plow[key]) return null;
@@ -9669,8 +9960,8 @@ const RPG = (() => {
     if (sd.plowN >= total) { sd.pflug = 2; save(); return 'Fertig gepflügt! Sag Anton Bescheid.'; }
     return null;
   }
-  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
-  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out; };
+  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'bjoerna' || NQ[id]) return nordMark(id); if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
+  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out.concat(sideLines2()); };
   // nach einem gewonnenen Kampf: Fortschritt im Kapitel
   async function questFoe(id, api) {
     const R = st(), K = k1(); if (R.story !== 'frei') return;
@@ -9688,16 +9979,29 @@ const RPG = (() => {
   // Gott-Modus: Kapitel springen
   const STAGES = [
     ['prolog', 'Prolog von vorn'], ['wahl', 'Prolog: Klassenwahl'], ['k1s0', 'Kapitel 1: Start'], ['k1s1', 'K1: Vorräte'], ['k1s2', 'K1: Späher'], ['k1s3', 'K1: Brücke'], ['k1s4', 'K1: Anführer'], ['k1s6', 'Kapitel 1 fertig'],
+    ['k2s0', 'Kapitel 2: Start'], ['k2s1', 'K2: Björna'], ['k2s2', 'K2: Langhaus'], ['k2s3', 'K2: Leuchtfeuer'], ['k2s4', 'K2: Kanoniere'], ['k2s5', 'K2: Eisgolem'], ['k2s7', 'Kapitel 2 fertig'],
   ];
   function setStage(stg) {
     const R = st();
     const clear = ids => ids.forEach(o => delete R.defeated[o.id]);
     const allK1 = K1.scouts.concat(K1.bridge, [K1.boss]);
-    if (stg === 'prolog' || stg === 'wahl') { R.story = 'neu'; R.k1 = null; clear(allK1); return stg; }
+    if (stg === 'prolog' || stg === 'wahl') { R.story = 'neu'; R.k1 = null; R.k2 = null; clear(allK1); return stg; }
+    if (stg.startsWith('k2')) {
+      setStage('k1s6'); const n = +stg.slice(3); R.mats = R.mats || {};
+      if (!R.god) R.lvl = [6, 6, 7, 7, 8, 8, 9, 9][n];
+      R.k2 = { step: n, fires: n >= 1 ? { 0: 1, 1: 1, 2: 1 } : {}, build: n >= 3 ? 3 : 0 };
+      const all2 = K2.gunners.concat([K2.boss]); all2.forEach(o => delete R.defeated[o.id]);
+      if (n >= 5) K2.gunners.forEach(o => R.defeated[o.id] = 1);
+      if (n >= 6) R.defeated[K2.boss.id] = 1;
+      R.items = R.items.filter(i => i.id !== 'eisstollen'); if (n >= 7) give('eisstollen');
+      if (n === 2 && R.god) R.mats.holz = Math.max(R.mats.holz || 0, 12);
+      if (n === 3 && R.god) R.mats.kohle = Math.max(R.mats.kohle || 0, 5);
+      save(); return 'k2';
+    }
     const step = +stg.slice(3);
     R.story = 'frei'; if (!R.cls) R.cls = 'magier'; R.companions = COMPANIONS.map(c => c.id);
     if (!R.god) R.lvl = [1, 1, 2, 3, 5, 5, 6][step];
-    R.k1 = { step, got: {} }; clear(allK1); R.items = R.items.filter(i => i.id !== 'warmedecke' && i.id !== 'goldeneerdbeere');
+    R.k1 = { step, got: {} }; R.k2 = null; clear(allK1); R.items = R.items.filter(i => i.id !== 'warmedecke' && i.id !== 'goldeneerdbeere');
     if (step >= 2) { K1.apples.forEach((_, i) => R.k1.got['a' + i] = 1); K1.grain.forEach((_, i) => R.k1.got['g' + i] = 1); }
     if (step >= 3) K1.scouts.forEach(o => R.defeated[o.id] = 1);
     if (step >= 4) K1.bridge.forEach(o => R.defeated[o.id] = 1);
@@ -9708,7 +10012,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -10088,7 +10392,7 @@ const WELT_PHASE = 'RPG 1';
       name: 'Kalter Norden', icon: '❄️', short: 'Kalter Norden', w: 128, h: 96, ground: SNOW, fence: 'snow', col: { [PATH]: '#DDE6EE', [GRASS]: '#E8F0F6', [FOREST]: '#D3E2EC' },
       exits: [
         { to: 'heimat', x0: 60, x1: 68, y0: 95, y1: 95, in: [64, 90] },
-        { to: 'pass', x0: 127, x1: 127, y0: 36, y1: 44, in: [122, 40] },
+        { to: 'pass', x0: 127, x1: 127, y0: 36, y1: 44, in: [122, 40], need: 'eisstollen', lockMsg: 'Der Weg nach Osten ist spiegelglatt vereist. Ohne besondere Hufeisen rutscht dein Pony sofort aus.' },
       ],
       build() {
         newMap(this.w, this.h, SNOW);
@@ -10618,7 +10922,7 @@ const WELT_PHASE = 'RPG 1';
       npcs: [[16, 13, 'haflinger', 'haflinger', 'Ich bin Greta, mir gehört der Heimathof. Anton pflügt für uns – wenn sein Rücken mitmacht. ;)', { mane: 'blond', face: -1 }]] },
     haus2: { b: 2, name: 'Webstube', floor: '#D8C3A5', wall: '#8B6B4A',
       items: [['loom', 8, 7], ['shelf', 19, 4.5, { v: 2 }], ['table', 18, 12], ['bed', 5, 15], ['chest', 21, 15.5, { id: 'h2' }], ['window', 13, 3]],
-      npcs: [[12, 10, 'pony', 'cremello', 'Ich bin Mina, die Weberin. Aus der Wolle hier mache ich die wärmsten Decken im Dorf.', { mane: 'lila', face: 1 }]] },
+      npcs: [[12, 10, 'pony', 'cremello', 'Ich bin Mina, die Weberin. Aus der Wolle hier mache ich die wärmsten Decken im Dorf.', { mane: 'lila', face: 1, quest: 'mina' }]] },
     haus3: { b: 3, name: 'Haus der Dorfältesten', floor: '#B98B5E', wall: '#7A5232',
       items: [['shelf', 5, 4.5, { v: 3 }], ['shelf', 9, 4.5, { v: 3 }], ['table', 15, 9, { map: 1 }], ['hearth', 21, 4], ['bed', 5, 14], ['chest', 21, 15, { id: 'h3' }], ['plant', 13, 4]],
       npcs: [[17, 13, 'pony', 'apfelschimmel', 'Ich bin Moritz, Hildes Enkel. Oma erzählt immer von einem goldenen Altar tief unter der Erde …', { face: -1 }]] },
@@ -10696,7 +11000,39 @@ const WELT_PHASE = 'RPG 1';
       objs.push({ k: 'caveentrance', x: 80.5 * TS, y: 11.15 * TS, ice: true });
       fencePath([[[70, 42], [96, 40], [126, 40]]], 1.3, [[70, 42, 4], [126, 40, 3]]);
       restBarn(52, 58); shopHouse(60, 56, 'nord', 2);
-      npc(62, 50, 'kaltblut', 'rappschecke', 'Hoh! Ein Fremder im Frost-Clan-Dorf. Wer hier überleben will, braucht ein dickes Fell – oder eine warme Decke!', { equip: { ruecken: 'decke_rot' } });
+      // ---------- Kapitel 2: Frostwacht ----------
+      const K2 = RPG.K2;
+      for (let y = 36; y <= 43; y++) for (let x = 57; x <= 69; x++) if (T(x, y) !== ROCK) put(x, y, PATH);
+      addB('longhouse', 58, 68, 41, 4, 0, { act: 'build' });
+      npc(K2.bjoerna[0], K2.bjoerna[1], 'kaltblut', 'rappschecke', '', { face: -1, quest: 'bjoerna', when: 'frei', mane: 'weiss', facemark: 'blesse', equip: { ruecken: 'decke_rot' } });
+      K2.fires.forEach(([fx, fy], i) => { const sp = findSpot(fx, fy, [SNOW, PATH, GRASS], 3) || [fx, fy]; addO('firepit', sp[0], sp[1], { i, r: 10 }); });
+      K2.trees.forEach(([tx, ty], i) => { const sp = findSpot(tx, ty, [SNOW, FOREST], 4); if (sp) addO('choptree', sp[0], sp[1], { id: 'ct' + i, r: 9, act: 'chop' }); });
+      { const sp = findSpot(K2.tower[0] + 2, K2.tower[1], [SNOW, ROCK, PATH], 3) || K2.tower; for (let y = Math.floor(sp[1]) - 2; y <= Math.floor(sp[1]) + 1; y++) for (let x = Math.floor(sp[0]) - 1; x <= Math.floor(sp[0]) + 1; x++) if (T(x, y) === ROCK || T(x, y) === FOREST) put(x, y, SNOW); addO('watchtower', sp[0], sp[1], { r: 16, act: 'beacon' }); K2.tower[0] = sp[0]; K2.tower[1] = sp[1] + 1.5; }
+      addO('icecannon', K2.cannon[0], K2.cannon[1], { r: 16 });
+      npc(66.5, 54.2, 'kaltblut', 'falbe', 'Ohne dein Leuchtfeuer wären wir da draußen erfroren. Danke!', { face: -1, when: 'k2:4-7', mane: 'blond' });
+      npc(69, 55.4, 'warmblut', 'schimmel', 'Die Kanone liegt draußen auf dem Ostsee. Pass auf, das Eis knackt dort verdächtig.', { face: -1, when: 'k2:4-7', mane: 'weiss' });
+      // Nebenaufgaben-Ponys im Dorf
+      npc(57.5, 49.6, 'shetty', 'schimmel', '', { face: 1, quest: 'ylva', when: 'frei', mane: 'weiss' });
+      npc(70.5, 53, 'kaltblut', 'brauner', '', { face: -1, quest: 'knut', when: 'frei', mane: 'braun' });
+      npc(55, 53, 'pony', 'cremello', '', { face: 1, quest: 'runa', when: 'frei', mane: 'blau' });
+      npc(63.2, 56.8, 'pony', 'rappschecke', '', { face: 1, quest: 'torge', when: 'frei', mane: 'schwarz' });
+      npc(61, 46.8, 'kaltblut', 'apfelschimmel', '', { face: 1, quest: 'halvar', when: 'frei', mane: 'weiss', facemark: 'keins' });
+      npc(74.5, 48, 'haflinger', 'haflinger', '', { face: -1, quest: 'inga', when: 'frei', mane: 'blond' });
+      addO('sheep', 77, 46.5, { r: 8 }); addO('sheep', 78.6, 47.6, { r: 8 }); addO('sheep', 76.4, 48.4, { r: 8 });
+      // Rentierkalb + Spuren (Nordwesten)
+      { const cp = findSpot(20, 30, [SNOW], 6) || [20, 30]; addO('calf', cp[0], cp[1], { when: 'side:ylva:1', r: 0 });
+        for (let k = 1; k < 14; k++) { const tx = 56 + (cp[0] - 56) * k / 14 + Math.sin(k * 1.7) * 0.8, ty = 47 + (cp[1] - 47) * k / 14; objs.push({ k: 'tracks', x: tx * TS, y: ty * TS, a: Math.atan2(cp[1] - 47, cp[0] - 56), when: 'side:ylva:1' }); } }
+      // Heiße Quelle (Südwesten, versteckt hinter Tannen)
+      { const hp = findSpot(15, 80, [SNOW, FOREST], 8) || [15, 80]; for (let y = Math.floor(hp[1]) - 2; y <= Math.floor(hp[1]) + 2; y++) for (let x = Math.floor(hp[0]) - 3; x <= Math.floor(hp[0]) + 3; x++) if (T(x, y) === FOREST) put(x, y, SNOW);
+        objs.push({ k: 'hotspring', x: hp[0] * TS, y: hp[1] * TS, light: 60 });
+        for (let i = objs.length - 2; i >= 0; i--) if (['pine', 'rock'].includes(objs[i].k) && Math.hypot(objs[i].x - hp[0] * TS, objs[i].y - hp[1] * TS) < 3 * TS) objs.splice(i, 1); }
+      // Runensteine (am Ende des Weges im Nordwesten)
+      { const rc = [33, 26]; [[-3, 0, 0], [0, -2.4, 1], [3, 0, 2], [0, 2.2, 3]].forEach(([dx, dy, sym], i) => { const x = rc[0] + dx, y = rc[1] + dy; for (let yy = Math.floor(y) - 1; yy <= Math.floor(y) + 1; yy++) for (let xx = Math.floor(x) - 1; xx <= Math.floor(x) + 1; xx++) if (T(xx, yy) === ROCK || T(xx, yy) === FOREST) put(xx, yy, SNOW); addO('runestone', x, y, { i: sym, r: 9 }); });
+        addO('runeplaque', rc[0], rc[1] + 4.6, { r: 6, talk: 'Alte Inschrift: „Erst der Mond, der vor der Sonne weicht. Dann erwacht der Stern. Zuletzt heult der Wolf.“' });
+        for (let y = rc[1] - 4; y <= rc[1] + 6; y++) for (let x = rc[0] - 5; x <= rc[0] + 5; x++) if (T(x, y) === ROCK || T(x, y) === FOREST) put(x, y, SNOW);
+        for (let i = objs.length - 1; i >= 0; i--) if (['pine', 'rock', 'snowman'].includes(objs[i].k) && Math.abs(objs[i].x - rc[0] * TS) < 6 * TS && Math.abs(objs[i].y - (rc[1] + 1) * TS) < 5.5 * TS) objs.splice(i, 1); }
+      // Schlittenrennen: 6 Fähnchen den Hang hinunter und zurück
+      [[68, 60], [75, 67], [71, 77], [61, 80], [54, 71], [57, 61]].forEach(([gx, gy], i) => { const sp = findSpot(gx, gy, [SNOW, PATH], 4) || [gx, gy]; objs.push({ k: 'gate', i, x: sp[0] * TS, y: sp[1] * TS, when: 'side:torge:1' }); });
     },
     pass() {
       for (let y = 22; y <= 29; y++) for (let x = 62; x <= 74; x++) put(x, y, ROCK);
@@ -11119,7 +11455,7 @@ const WELT_PHASE = 'RPG 1';
       def.build();
       if (EXTRA[REGION.id]) EXTRA[REGION.id]();
       // Gegner (Abenteuer): sichtbar auf der Karte, Kampf bei Berührung
-      for (const sp of (RPG.SPAWNS[REGION.id] || []).concat(REGION.id === 'heimat' ? RPG.K1.scouts.concat(RPG.K1.bridge, [RPG.K1.boss]) : [])) {
+      for (const sp of (RPG.SPAWNS[REGION.id] || []).concat(REGION.id === 'heimat' ? RPG.K1.scouts.concat(RPG.K1.bridge, [RPG.K1.boss]) : REGION.id === 'nord' ? RPG.K2.gunners.concat([RPG.K2.boss]) : [])) {
         const at = findSpot(sp.at[0], sp.at[1], [GRASS, MEADOW, SNOW, SAND, MUD, FAIRY, DARK, MOUNT, CAVE, ICE, PATH, STONE, CASTLE, CARPET, FOREST, FARM, BRIDGE], 8);
         if (at) objs.push({ k: 'foe', sp, x: at[0] * TS, y: at[1] * TS, foe: true, when: sp.when });
       }
@@ -11143,7 +11479,7 @@ const WELT_PHASE = 'RPG 1';
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (!def.secret && !def.inside) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), herbs: objs.filter(o => o.k === 'herb'), chests: objs.filter(o => o.k === 'chest'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), herbs: objs.filter(o => o.k === 'herb'), acts: objs.filter(o => o.act), fires: objs.filter(o => o.k === 'firepit'), warm: objs.filter(o => ['campfire', 'firepit', 'hotspring', 'longhouse', 'watchtower', 'restpt'].includes(o.k) || o.rest), ev: objs.filter(o => ['calf', 'hotspring', 'runestone', 'gate'].includes(o.k)), chests: objs.filter(o => o.k === 'chest'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -11273,6 +11609,82 @@ const WELT_PHASE = 'RPG 1';
         return true;
       }
       case 'shopdoor': c.fillStyle = '#A0714B'; c.beginPath(); c.ellipse(x, y, 14, 5, 0, 0, 7); c.fill(); c.fillStyle = `rgba(255,212,59,${0.5 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 2, 3, 0, 7); c.fill(); return true;
+      case 'longhouse': {
+        const r = o.rect, X = r.x0 - 4, w = r.x1 - r.x0 + 8, b = (RPG.st().k2 || {}).build || 0, wh = 56, rh = 44;
+        c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(X + 6, y - 6, w, 10);
+        if (b === 0) {
+          // Ruine: verkohlte Wandreste, umgestürzte Balken, Schnee
+          c.fillStyle = '#5E3D20'; for (let k = 0; k < 7; k++) { const hh = 14 + hash(k, 3, 9) * 30; c.fillRect(X + k * w / 7, y - hh, w / 7 - 3, hh); }
+          c.fillStyle = '#2B1D12'; c.fillRect(X + w * 0.38, y - 20, w * 0.24, 20);
+          c.strokeStyle = '#3B2414'; c.lineWidth = 7; c.beginPath(); c.moveTo(X + 10, y - 40); c.lineTo(X + w * 0.45, y - 8); c.moveTo(X + w - 6, y - 46); c.lineTo(X + w * 0.6, y - 4); c.stroke();
+          c.fillStyle = 'rgba(30,20,10,.35)'; c.beginPath(); c.ellipse(x, y - 4, w * 0.45, 9, 0, 0, 7); c.fill();
+          c.fillStyle = '#F4F8FC'; c.beginPath(); c.ellipse(X + w * 0.2, y - 2, 24, 7, 0, 0, 7); c.ellipse(X + w * 0.8, y - 2, 20, 6, 0, 0, 7); c.fill();
+          return true;
+        }
+        // Wände
+        if (b >= 2) { c.fillStyle = '#7A4B22'; c.fillRect(X, y - wh, w, wh); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 2; for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(X, y - wh + k * 9.5); c.lineTo(X + w, y - wh + k * 9.5); c.stroke(); } }
+        else { c.fillStyle = '#5E3D20'; for (let k = 0; k <= 6; k++) c.fillRect(X + k * (w - 8) / 6, y - wh, 8, wh); c.fillStyle = 'rgba(40,25,15,.5)'; c.fillRect(X, y - wh * 0.5, w, wh * 0.5); }
+        // Dach (Balken bzw. fertig mit Schnee)
+        c.fillStyle = b >= 2 ? '#4A2F1B' : 'transparent';
+        if (b >= 2) { c.beginPath(); c.moveTo(X - 12, y - wh + 4); c.lineTo(X + w / 2, y - wh - rh); c.lineTo(X + w + 12, y - wh + 4); c.closePath(); c.fill(); c.fillStyle = '#F4F8FC'; c.beginPath(); c.moveTo(X - 12, y - wh + 4); c.lineTo(X + w / 2, y - wh - rh); c.lineTo(X + w + 12, y - wh + 4); c.lineTo(X + w + 4, y - wh - 4); c.lineTo(X + w / 2, y - wh - rh + 10); c.lineTo(X - 4, y - wh - 4); c.closePath(); c.fill(); }
+        else { c.strokeStyle = '#6B4320'; c.lineWidth = 5; c.beginPath(); for (let k = 0; k <= 5; k++) { const bx = X + k * w / 5; c.moveTo(bx, y - wh); c.lineTo(X + w / 2, y - wh - rh); } c.stroke(); }
+        // Drachenköpfe an den Giebeln
+        c.fillStyle = '#6B4320'; c.beginPath(); c.moveTo(X + w / 2 - 6, y - wh - rh + 2); c.quadraticCurveTo(X + w / 2 - 18, y - wh - rh - 16, X + w / 2 - 4, y - wh - rh - 14); c.lineTo(X + w / 2, y - wh - rh); c.fill();
+        if (b >= 3) {
+          c.fillStyle = '#4A2F1B'; rr(c, x - 14, y - 34, 28, 34, 6); c.fill(); c.fillStyle = '#FCC419'; c.beginPath(); c.arc(x + 8, y - 16, 2, 0, 7); c.fill();
+          for (const wx of [X + w * 0.2, X + w * 0.8]) { c.fillStyle = `rgba(255,200,90,${0.75 + Math.sin(t * 3 + wx) * 0.15})`; c.fillRect(wx - 9, y - 40, 18, 14); c.strokeStyle = '#3B2414'; c.lineWidth = 2; c.strokeRect(wx - 9, y - 40, 18, 14); }
+          c.fillStyle = 'rgba(220,220,230,.55)'; for (let k = 0; k < 3; k++) { const ph = (t * 0.5 + k / 3) % 1; c.beginPath(); c.arc(X + w * 0.72 + Math.sin(ph * 6) * 5, y - wh - rh * 0.6 - ph * 50, 6 + ph * 8, 0, 7); c.fill(); }
+        } else if (b === 2) { c.fillStyle = '#2B1D12'; c.fillRect(x - 14, y - 34, 28, 34); }
+        return true;
+      }
+      case 'firepit': {
+        const lit = RPG.fireLit(o.i); sh(16, 5);
+        c.fillStyle = '#6C757D'; for (let k = 0; k < 7; k++) { const a2 = k / 7 * Math.PI * 2; c.beginPath(); c.ellipse(x + Math.cos(a2) * 13, y - 3 + Math.sin(a2) * 5, 5, 3.5, 0, 0, 7); c.fill(); }
+        c.strokeStyle = '#5E3D20'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 9, y - 1); c.lineTo(x + 9, y - 7); c.moveTo(x + 9, y - 1); c.lineTo(x - 9, y - 7); c.stroke();
+        if (lit) { for (const [dx, hh, col] of [[0, 26, '#FF922B'], [-5, 18, '#FA5252'], [5, 20, '#FFD43B']]) { c.fillStyle = col; c.beginPath(); c.moveTo(x + dx - 6, y - 4); c.quadraticCurveTo(x + dx - 2, y - 4 - hh - Math.sin(t * 9 + dx) * 4, x + dx, y - 4 - hh); c.quadraticCurveTo(x + dx + 2, y - 4 - hh * 0.6, x + dx + 6, y - 4); c.fill(); } }
+        else if ((RPG.st().k2 || {}).step === 0) { c.fillStyle = `rgba(255,212,59,${0.5 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 22, 4, 0, 7); c.fill(); }
+        return true;
+      }
+      case 'choptree': {
+        if (RPG.gathered(o.id)) { sh(10, 4); c.fillStyle = '#8B5A2B'; c.beginPath(); c.ellipse(x, y - 4, 9, 5, 0, 0, 7); c.fill(); c.fillStyle = '#E8C9A0'; c.beginPath(); c.ellipse(x, y - 7, 7, 3.5, 0, 0, 7); c.fill(); return true; }
+        sh(18, 6); c.fillStyle = '#6B4320'; c.fillRect(x - 4, y - 16, 8, 16);
+        for (const [w, yy] of [[26, 14], [21, 30], [15, 44]]) { c.fillStyle = '#2B6E4F'; c.beginPath(); c.moveTo(x - w, y - yy); c.lineTo(x, y - yy - 26); c.lineTo(x + w, y - yy); c.closePath(); c.fill(); c.fillStyle = '#F4F8FC'; c.beginPath(); c.moveTo(x - w * 0.6, y - yy - 10); c.lineTo(x, y - yy - 26); c.lineTo(x + w * 0.6, y - yy - 10); c.closePath(); c.fill(); }
+        c.fillStyle = '#E03131'; c.fillRect(x - 5, y - 12, 10, 3);
+        return true;
+      }
+      case 'watchtower': {
+        const lit = ((RPG.st().k2 || {}).step || 0) >= 4; sh(26, 8);
+        c.strokeStyle = '#5E3D20'; c.lineWidth = 7; c.beginPath(); c.moveTo(x - 22, y); c.lineTo(x - 14, y - 130); c.moveTo(x + 22, y); c.lineTo(x + 14, y - 130); c.stroke();
+        c.lineWidth = 3; c.beginPath(); for (let k = 0; k < 4; k++) { const y0 = y - 10 - k * 30; c.moveTo(x - 21 + k * 2, y0); c.lineTo(x + 19 - k * 2, y0 - 28); c.moveTo(x + 21 - k * 2, y0); c.lineTo(x - 19 + k * 2, y0 - 28); } c.stroke();
+        c.fillStyle = '#7A4B22'; c.fillRect(x - 24, y - 138, 48, 10); c.fillStyle = '#495057'; c.beginPath(); c.moveTo(x - 16, y - 138); c.lineTo(x + 16, y - 138); c.lineTo(x + 10, y - 152); c.lineTo(x - 10, y - 152); c.closePath(); c.fill();
+        if (lit) { for (const [dx, hh, col] of [[0, 40, '#FF922B'], [-7, 28, '#FA5252'], [7, 30, '#FFD43B']]) { c.fillStyle = col; c.beginPath(); c.moveTo(x + dx - 8, y - 150); c.quadraticCurveTo(x + dx - 2, y - 150 - hh - Math.sin(t * 8 + dx) * 6, x + dx, y - 150 - hh); c.quadraticCurveTo(x + dx + 3, y - 150 - hh * 0.6, x + dx + 8, y - 150); c.fill(); }
+          c.fillStyle = `rgba(255,180,60,${0.18 + Math.sin(t * 4) * 0.05})`; c.beginPath(); c.arc(x, y - 170, 60, 0, 7); c.fill(); }
+        return true;
+      }
+      case 'icecannon': {
+        const sunk = ((RPG.st().k2 || {}).step || 0) >= 6;
+        c.fillStyle = 'rgba(165,216,255,.55)'; c.beginPath(); c.ellipse(x, y - 6, 34, 14, 0, 0, 7); c.fill();
+        if (!sunk) { c.fillStyle = '#343A40'; c.save(); c.translate(x, y - 16); c.rotate(-0.35); rr(c, -26, -9, 52, 18, 8); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(26, 0, 7, 0, 7); c.fill(); c.restore(); c.fillStyle = '#6B4320'; c.beginPath(); c.arc(x - 12, y - 6, 9, 0, 7); c.arc(x + 12, y - 6, 9, 0, 7); c.fill(); }
+        else { c.fillStyle = '#343A40'; c.beginPath(); c.ellipse(x + 8, y - 6, 9, 4, 0, 0, 7); c.fill(); }
+        c.fillStyle = 'rgba(231,245,255,.7)'; c.beginPath(); c.moveTo(x - 30, y - 4); c.lineTo(x - 18, y - 26); c.lineTo(x - 10, y - 8); c.lineTo(x + 6, y - 30); c.lineTo(x + 14, y - 6); c.lineTo(x + 30, y - 18); c.lineTo(x + 32, y - 2); c.closePath(); c.fill();
+        return true;
+      }
+      case 'sheep': sh(12, 4); c.fillStyle = '#343A40'; c.fillRect(x - 7, y - 8, 3, 8); c.fillRect(x + 4, y - 8, 3, 8); c.fillStyle = '#F8F9FA'; for (const [dx, dy] of [[-6, -14], [0, -17], [6, -14], [0, -11], [-3, -19], [4, -19]]) { c.beginPath(); c.arc(x + dx, y + dy, 6, 0, 7); c.fill(); } c.fillStyle = '#343A40'; c.beginPath(); c.ellipse(x + (o.v % 2 ? 11 : -11), y - 15, 4.5, 3.5, 0, 0, 7); c.fill(); return true;
+      case 'calf': { const f = o.face || -1; sh(12, 4); c.fillStyle = '#8B5A2B'; c.fillRect(x - 8, y - 12, 3, 12); c.fillRect(x + 5, y - 12, 3, 12); c.fillStyle = '#F8F9FA'; c.beginPath(); c.ellipse(x, y - 17, 13, 8, 0, 0, 7); c.fill(); c.fillStyle = '#A0714B'; c.beginPath(); c.ellipse(x - 3 * f, y - 19, 5, 3.5, 0, 0, 7); c.fill(); c.fillStyle = '#F8F9FA'; c.beginPath(); c.ellipse(x + 13 * f, y - 25, 6, 5, 0, 0, 7); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x + 15 * f, y - 26, 1.3, 0, 7); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 11 * f, y - 29); c.lineTo(x + 9 * f, y - 36); c.lineTo(x + 6 * f, y - 38); c.moveTo(x + 9 * f, y - 34); c.lineTo(x + 13 * f, y - 37); c.stroke(); return true; }
+      case 'tracks': c.fillStyle = 'rgba(120,140,160,.45)'; c.save(); c.translate(x, y); c.rotate(o.a); for (const [dx, dy] of [[-6, -4], [6, 4]]) { c.beginPath(); c.ellipse(dx, dy, 3.5, 2.2, 0, 0, 7); c.fill(); } c.restore(); return true;
+      case 'hotspring': c.fillStyle = '#8B9AA8'; c.beginPath(); c.ellipse(x, y, 52, 22, 0, 0, 7); c.fill(); c.fillStyle = '#63E6BE'; c.beginPath(); c.ellipse(x, y, 44, 16, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x - 12, y - 4, 14, 4, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 6; k++) { const ph = (t * 0.35 + k / 6) % 1; c.beginPath(); c.arc(x - 30 + k * 12 + Math.sin(ph * 7 + k) * 6, y - 8 - ph * 60, 6 + ph * 10, 0, 7); c.fill(); } return true;
+      case 'runestone': { const on = RPG.runeLit(o.i); sh(14, 5); c.fillStyle = '#868E96'; c.beginPath(); c.moveTo(x - 13, y); c.lineTo(x - 10, y - 40); c.quadraticCurveTo(x, y - 50, x + 10, y - 40); c.lineTo(x + 13, y); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x - 2, y - 44, 9, 3, 0, 0, 7); c.fill();
+        c.strokeStyle = on ? '#74C0FC' : '#495057'; c.fillStyle = on ? '#74C0FC' : '#495057'; c.lineWidth = 2.5; const cy0 = y - 24;
+        if (o.i === 0) { c.beginPath(); for (let k = 0; k < 5; k++) { const a2 = -Math.PI / 2 + k * 4 * Math.PI / 5; c.lineTo(x + Math.cos(a2) * 8, cy0 + Math.sin(a2) * 8); } c.closePath(); c.stroke(); }
+        if (o.i === 1) { c.beginPath(); c.arc(x, cy0, 8, 0.6, 5.7); c.arc(x + 4, cy0, 6, 5.4, 0.9, true); c.fill(); }
+        if (o.i === 2) { c.beginPath(); c.moveTo(x - 8, cy0 + 6); c.lineTo(x - 6, cy0 - 8); c.lineTo(x - 2, cy0 - 2); c.lineTo(x + 2, cy0 - 2); c.lineTo(x + 6, cy0 - 8); c.lineTo(x + 8, cy0 + 6); c.lineTo(x, cy0 + 9); c.closePath(); c.stroke(); }
+        if (o.i === 3) { c.beginPath(); c.arc(x, cy0, 5, 0, 7); c.stroke(); for (let k = 0; k < 8; k++) { const a2 = k * Math.PI / 4; c.moveTo(x + Math.cos(a2) * 7, cy0 + Math.sin(a2) * 7); c.lineTo(x + Math.cos(a2) * 11, cy0 + Math.sin(a2) * 11); } c.stroke(); }
+        if (on) { c.fillStyle = `rgba(116,192,252,${0.25 + Math.sin(t * 4 + o.i) * 0.1})`; c.beginPath(); c.arc(x, cy0, 18, 0, 7); c.fill(); }
+        return true; }
+      case 'runeplaque': sh(14, 4); c.fillStyle = '#6C757D'; rr(c, x - 16, y - 22, 32, 20, 3); c.fill(); c.strokeStyle = '#ADB5BD'; c.lineWidth = 1; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - 11, y - 17 + k * 5); c.lineTo(x + 11, y - 17 + k * 5); c.stroke(); } return true;
+      case 'gate': { const rl = RPG.raceLeft(), nx = rl && rl.n === o.i, done = rl && rl.n > o.i; for (const dx of [-26, 26]) { c.fillStyle = '#6B4320'; c.fillRect(x + dx - 1.5, y - 34, 3, 34); c.fillStyle = done ? '#ADB5BD' : nx ? '#FA5252' : '#4DABF7'; c.beginPath(); c.moveTo(x + dx + 1.5, y - 34); c.lineTo(x + dx + 16 * Math.sign(-dx || 1) * -1 + (dx > 0 ? 0 : 0), y - 28); c.lineTo(x + dx + 1.5, y - 22); c.closePath(); c.fill(); }
+        c.fillStyle = nx ? '#FA5252' : '#fff'; c.font = '900 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(o.i + 1, x, y - 24); if (nx) { c.strokeStyle = 'rgba(250,82,82,.5)'; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x - 26, y - 2); c.lineTo(x + 26, y - 2); c.stroke(); c.setLineDash([]); } return true; }
       case 'iwall': { const X = x - o.w / 2; c.fillStyle = o.col; c.fillRect(X, y - 70, o.w, 70); c.fillStyle = 'rgba(255,255,255,.07)'; for (let k = 0; k < o.w; k += 24) c.fillRect(X + k, y - 70, 2, 70); c.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 4; k++) c.fillRect(X, y - 66 + k * 17, o.w, 1.5); c.fillStyle = '#4A2F1B'; c.fillRect(X, y - 8, o.w, 8); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(X, y, o.w, 6); return true; }
       case 'bed': { const w = o.small ? 30 : 44; sh(w * 0.6, 6); c.fillStyle = '#8B5A2B'; rr(c, x - w / 2, y - 30, w, 30, 5); c.fill(); c.fillStyle = '#F8F9FA'; rr(c, x - w / 2 + 3, y - 28, w - 6, 12, 4); c.fill(); c.fillStyle = ['#4DABF7', '#F783AC', '#69DB7C', '#FFD43B'][o.v % 4]; rr(c, x - w / 2 + 3, y - 18, w - 6, 15, 4); c.fill(); c.fillStyle = '#6B4320'; c.fillRect(x - w / 2, y - 40, 5, 40); return true; }
       case 'table': sh(26, 7); c.fillStyle = '#6B4320'; c.fillRect(x - 20, y - 18, 4, 18); c.fillRect(x + 16, y - 18, 4, 18); c.fillStyle = '#A0714B'; rr(c, x - 26, y - 26, 52, 10, 3); c.fill(); if (o.map) { c.fillStyle = '#F4E3C1'; c.fillRect(x - 14, y - 30, 26, 8); c.strokeStyle = '#C92A2A'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 10, y - 26); c.lineTo(x + 6, y - 28); c.stroke(); } else { c.fillStyle = '#FFF'; c.beginPath(); c.ellipse(x - 8, y - 27, 5, 2, 0, 0, 7); c.fill(); c.fillStyle = '#E03131'; c.beginPath(); c.arc(x + 9, y - 29, 3, 0, 7); c.fill(); } return true;
@@ -11727,7 +12139,7 @@ const WELT_PHASE = 'RPG 1';
 
   // Nur diese Orte gehören schon zur Geschichte – alle anderen Übergänge sind zu (Teleport geht weiter)
   const STORY_OPEN = new Set(['heimat', 'scheune', 'mine1', 'nord', 'haus1', 'haus2', 'haus3', 'haus4', 'haus5', 'haus6', 'haus7']);
-  const lockText = to => /^mine|tiefe|tempel/.test(to) ? 'Die Leiter nach unten ist morsch und abgesperrt. Hier geht es noch nicht weiter.' : /hoehle|stollen|ruinen|turm|thronsaal|elfenhain/.test(to) ? 'Der Eingang ist mit Geröll verschüttet. Hier geht es noch nicht weiter.' : 'Umgestürzte Bäume und Geröll versperren den Weg. Hier geht es später weiter.';
+  const lockText = to => to === 'pass' && hasItem('eisstollen') ? 'Hier beginnt der Schmiede-Pass – Kapitel 3 ist noch in Arbeit.' : /^mine|tiefe|tempel/.test(to) ? 'Die Leiter nach unten ist morsch und abgesperrt. Hier geht es noch nicht weiter.' : /hoehle|stollen|ruinen|turm|thronsaal|elfenhain/.test(to) ? 'Der Eingang ist mit Geröll verschüttet. Hier geht es noch nicht weiter.' : 'Umgestürzte Bäume und Geröll versperren den Weg. Hier geht es später weiter.';
   // ---------- Abenteuer-Inventar ----------
   const ITEMS = {
     tempelschluessel: { name: 'Alter Schlüssel', icon: '🗝️', slot: null, desc: 'Von den Druiden aus den Versunkenen Ruinen. Keiner weiß mehr, was er öffnet – „irgendwas mit der Mine“.' },
@@ -11754,7 +12166,7 @@ const WELT_PHASE = 'RPG 1';
     const ctx = cv.getContext('2d');
     a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
-      <div class="wl-say"></div><button class="wl-act"></button><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
+      <div class="wl-say"></div><button class="wl-act"></button><div class="wl-cold"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="8" y="2" width="4" height="12" rx="2" fill="#fff"/><circle cx="10" cy="15" r="4" fill="#fff"/><circle cx="10" cy="15" r="2.6" fill="#4DABF7"/></svg><div class="wl-coldbar"><i></i></div></div><div class="wl-race"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     const L = horseLook();
@@ -11880,6 +12292,7 @@ const WELT_PHASE = 'RPG 1';
         const stg = stb.dataset.stage, kind = RPG.setStage(stg); invEl.classList.remove('show'); Snd.play('sparkle');
         if (kind === 'prolog') startProlog();
         else if (kind === 'wahl') { advApi.busy(true); RPG.prologB(advApi).then(() => { prologBtn.style.display = 'none'; }); }
+        else if (kind === 'k2') { advApi.busy(true); const n = RPG.st().k2.step; const at = [[64, 90], [66, 53], [62, 45], [79, 29], [90, 60], [92, 66], [66, 53], [66, 53]][n]; advApi.place('nord', at[0], at[1]).then(() => advApi.busy(false)); }
         else { advApi.busy(true); const st0 = RPG.st().k1.step; const at = st0 >= 3 && st0 <= 4 ? [74, 57] : [RPG.K1.elder[0], RPG.K1.elder[1] + 4]; advApi.place('heimat', at[0], at[1]).then(() => advApi.busy(false)); }
         return;
       }
@@ -12016,7 +12429,7 @@ const WELT_PHASE = 'RPG 1';
         setupFog(); region = ''; first = true;
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; save();
         showTitle();
-        setTimeout(() => { fadeEl.classList.remove('on'); busy = false; }, 120);
+        setTimeout(() => { fadeEl.classList.remove('on'); busy = false; lastWarm = [H.x / TS, H.y / TS]; cold = 100; const p0 = RPG.onEnter(advApi, REGION.id); if (p0) { advApi.busy(true); p0.then(() => advApi.busy(false)); } }, 120);
       }, 320);
     }
     const advApi = {
@@ -12049,8 +12462,19 @@ const WELT_PHASE = 'RPG 1';
       e.stopPropagation(); const o = actOre; if (!o || busy) return;
       busy = true; H.vx = H.vy = 0; joy = null; actEl.classList.remove('show');
       if (o === FISHSPOT) { RPG.fish(advApi, REGION.id).then(m => { busy = false; actOre = null; if (m) say(m); }); return; }
+      if (o.act) { const fn = o.act === 'chop' ? RPG.chop(advApi, o.id) : o.act === 'build' ? RPG.build(advApi) : RPG.beacon(advApi); Promise.resolve(fn).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }); return; }
       RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); });
     });
+    function actLabel(o) {
+      const K = RPG.st().k2; if (RPG.st().story !== 'frei') return '';
+      if (o.act === 'chop') return K && K.step >= 2 && !RPG.gathered(o.id) ? 'Holz hacken' : '';
+      if (o.act === 'build') return K && K.step === 2 && K.build < 3 ? `Bauen: ${['Dach', 'Wände', 'Tür'][K.build]} (${RPG.K2.HOLZ} Holz)` : '';
+      if (o.act === 'beacon') return K && K.step === 3 ? `Leuchtfeuer entzünden (${RPG.K2.KOHLE} Kohle)` : '';
+      return '';
+    }
+    // Kälte im Norden
+    let cold = 100, freezeT = 0, lastWarm = null;
+    const coldEl = a.querySelector('.wl-cold'), coldBar = coldEl.querySelector('i'), raceEl = a.querySelector('.wl-race');
     function rest(o) {
       const R = rpg(), first = !R.rast[REGION.id];
       busy = true; H.vx = H.vy = 0; fadeEl.classList.add('on');
@@ -12075,7 +12499,7 @@ const WELT_PHASE = 'RPG 1';
       const [ctx0, cty0] = tileAt(H.x, H.y), ground = T(ctx0, cty0);
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
-      const vmax = [0, 62, 118, 200][gait] * slow * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0));
+      const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0));
       // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
       const tx = ix * vmax, ty = iy * vmax;
       if (gait) {
@@ -12143,6 +12567,18 @@ const WELT_PHASE = 'RPG 1';
         }
         for (const o of REGCACHE[REGION.id].pickups) if (RPG.when(o.when) && Math.hypot(H.x - o.x, H.y - (o.y - 6)) < 30) { const m = RPG.pick(o.id); if (m) { say(m); Snd.play('coin'); } }
         for (const o of REGCACHE[REGION.id].quests) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 52 && !o.near) { o.near = true; advApi.busy(true); RPG.sideTalk(advApi, o.quest).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
+        for (const o of REGCACHE[REGION.id].fires) { const lit = RPG.fireLit(o.i); o.light = lit ? 150 : 0; if (!lit && Math.hypot(H.x - o.x, H.y - o.y) < 40) { const m = RPG.lightFire(advApi, o.i); if (m) { say(m); Snd.play('fire'); } } }
+        for (const o of REGCACHE[REGION.id].acts) if (o.k === 'watchtower') o.light = (RPG.st().k2 || {}).step >= 4 ? 260 : 0;
+        for (const o of REGCACHE[REGION.id].ev) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < (o.k === 'hotspring' ? 60 : o.k === 'gate' ? 34 : 30)) { if (!o.near) { o.near = true; const m = RPG.nordEvent(o.k === 'calf' ? 'kalb' : o.k === 'hotspring' ? 'quelle' : o.k === 'runestone' ? 'rune' : o.k, o.i); if (m) { say(m); if (o.k !== 'runestone' && o.k !== 'gate') Snd.play('sparkle'); } } } else if (d > 60) o.near = false; }
+        { const rl = RPG.raceLeft(); raceEl.classList.toggle('show', !!rl && REGION.id === 'nord'); if (rl) raceEl.innerHTML = `Rennen · <b>${Math.ceil(rl.left)} s</b> · Fähnchen ${rl.n}/6`; }
+        { const G = RPG.st(), COLD = (REGION.id === 'nord' || REGION.id === 'eishoehle') && G.story === 'frei' && !G.god;
+          coldEl.classList.toggle('show', COLD);
+          if (COLD) {
+            let warm = false; for (const o of REGCACHE[REGION.id].warm) { if (o.k === 'firepit' && !RPG.fireLit(o.i)) continue; if (o.k === 'watchtower' && !((G.k2 || {}).step >= 4)) continue; if (o.k === 'longhouse' && !((G.k2 || {}).build >= 3)) continue; if (Math.hypot(H.x - o.x, H.y - o.y) < 3.4 * TS) { warm = true; lastWarm = [o.x / TS, o.y / TS + 1.4]; break; } }
+            cold = warm ? Math.min(100, cold + 30 * dt) : Math.max(0, cold - (hasItem('frostdecke') ? 0.42 : 0.8) * dt);
+            coldBar.style.width = cold + '%'; coldEl.classList.toggle('low', cold < 25); coldEl.classList.toggle('warm', warm);
+            if (cold <= 0) { freezeT += dt; if (freezeT > 6 && !busy) { freezeT = 0; advApi.busy(true); RPG.narrate(a, ['Dein Pony zittert am ganzen Körper …', 'Halb erfroren schleppst du dich zum letzten Feuer zurück.']).then(() => { const w = lastWarm || REGION.def.exits[0].in; H.x = w[0] * TS; H.y = w[1] * TS; cold = 70; advApi.busy(false); }); } } else freezeT = 0;
+          } else cold = 100; }
         for (const o of REGCACHE[REGION.id].chests) if (Math.hypot(H.x - o.x, H.y - o.y) < 36) { const m = RPG.chest(o.id); if (m) { say(m); Snd.play('sparkle'); } }
         for (const o of REGCACHE[REGION.id].herbs) if (Math.hypot(H.x - o.x, H.y - o.y) < 24) { const m = RPG.gather(o.id, o.kind); if (m) { say(m); Snd.play('pop'); } }
         for (const o of REGCACHE[REGION.id].plows) if (H.gait && ctx0 >= o.x0 && ctx0 <= o.x1 && cty0 >= o.y0 && cty0 <= o.y1) { const m = RPG.plow(ctx0 + ',' + cty0, o.total); if (m) { say(m); Snd.play('win'); } else if ((RPG.side().plowN || 0) % 7 === 1) Snd.play('scrape'); }
@@ -12153,8 +12589,9 @@ const WELT_PHASE = 'RPG 1';
             if (o.k === 'pickrock') { if (d < 44 && !hasItem('spitzhacke')) { rpg().items.push({ id: 'spitzhacke' }); save(); Snd.play('sparkle'); say('Du ziehst die alte Spitzhacke aus dem Stein! Jetzt kannst du Erze abbauen.'); } continue; }
             if (!o.oid) o.oid = `${REGION.id}:${Math.round(o.x)}:${Math.round(o.y)}:${o.v}`;
             if (d < bd) { bd = d; best = o; } }
-          if (!best && !REGION.def.cave && !REGION.def.inside && hasItem('angel')) { const [hx, hy] = tileAt(H.x, H.y - 6); let w = false; for (let dy = -2; dy <= 2 && !w; dy++) for (let dx = -2; dx <= 2; dx++) if (T(hx + dx, hy + dy) === DEEP || T(hx + dx, hy + dy) === SHALLOW) { w = true; break; } if (w) best = FISHSPOT; }
-          if (best !== actOre) { actOre = best; if (best) { const why = best === FISHSPOT ? '' : RPG.oreState(best.oid, best.v, REGION.id); if (best === FISHSPOT) actEl.textContent = 'Angeln'; else { actEl.textContent = why ? (RPG.MATS[best.v] || { n: 'Erz' }).n : (RPG.MATS[best.v] || { n: 'Erz' }).n + ' abbauen'; actEl.dataset.why = why; } } }
+          if (!best) { let ad = 60; for (const o of REGCACHE[REGION.id].acts) { if (o.when && !RPG.when(o.when)) continue; const oy = o.act === 'build' ? o.y + 18 : o.y, d = Math.hypot(H.x - o.x, H.y - oy); if (d < ad && actLabel(o)) { ad = d; best = o; } } }
+          if (!best && !REGION.def.cave && !REGION.def.inside && hasItem('angel')) { const [hx, hy] = tileAt(H.x, H.y - 6); let w = false; for (let dy = -2; dy <= 2 && !w; dy++) for (let dx = -2; dx <= 2; dx++) if (T(hx + dx, hy + dy) === DEEP || T(hx + dx, hy + dy) === SHALLOW || (REGION.id === 'nord' && T(hx + dx, hy + dy) === ICE)) { w = true; break; } if (w) best = FISHSPOT; }
+          if (best !== actOre) { actOre = best; if (best) { const why = best === FISHSPOT || best.act ? '' : RPG.oreState(best.oid, best.v, REGION.id); if (best === FISHSPOT) actEl.textContent = REGION.id === 'nord' ? 'Eisangeln' : 'Angeln'; else if (best.act) actEl.textContent = actLabel(best); else { actEl.textContent = why ? (RPG.MATS[best.v] || { n: 'Erz' }).n : (RPG.MATS[best.v] || { n: 'Erz' }).n + ' abbauen'; actEl.dataset.why = why; } } }
           actEl.classList.toggle('show', !!actOre && !busy); }
         for (const o of REGCACHE[REGION.id].rest) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 34 && !o.near) { o.near = true; rest(o); } else if (d > 90) o.near = false; }
       }
@@ -12198,6 +12635,7 @@ const WELT_PHASE = 'RPG 1';
       const list = [];
       const bbx0 = Math.floor((cx - 80) / 128), bbx1 = Math.floor((cx + VW + 80) / 128), bby0 = Math.floor((cy - 40) / 128), bby1 = Math.floor((cy + VH + 140) / 128);
       for (let j = bby0; j <= bby1; j++) for (let i = bbx0; i <= bbx1; i++) { const l = buckets.get(i + ',' + j); if (l) for (const o of l) if (!o.foe && (!o.when || RPG.when(o.when))) list.push(o); }
+      if (REGION.id === 'nord' && RPG.side().ylva === 2) list.push({ k: 'calf', x: H.x - (H.face || 1) * 34, y: H.y + 6, face: H.face || 1 });
       for (const o of REGCACHE[REGION.id].foes) if ((!o.when || RPG.when(o.when)) && o.x > camX - 200 && o.x < camX + VW + 200 && o.y > camY - 200 && o.y < camY + VH + 300) list.push(o);
       list.push(H); list.sort((p, q) => p.y - q.y);
       for (const o of list) {
@@ -12240,7 +12678,7 @@ const WELT_PHASE = 'RPG 1';
       // Übersichtskarte
       mctx.clearRect(0, 0, MW, MH); mctx.drawImage(mini, 0, 0); mctx.drawImage(fog, 0, 0);
       mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1; mctx.strokeRect(cx / TS, cy / TS, VW / TS, VH / TS);
-      if (REGION.id === 'heimat') { mctx.fillStyle = '#FFD43B'; mctx.strokeStyle = '#7A4B00'; mctx.lineWidth = 0.6; const pf = REGCACHE[REGION.id].plows[0], marks = RPG.questMarks().concat(pf && (RPG.side().pflug === 1) ? [[(pf.x0 + pf.x1) / 2, (pf.y0 + pf.y1) / 2]] : []); for (const [qx, qy] of marks) { mctx.beginPath(); mctx.arc(qx, qy, big ? 1.6 : 2.2, 0, 7); mctx.fill(); mctx.stroke(); } }
+      if (REGION.id === 'heimat' || REGION.id === 'nord') { mctx.fillStyle = '#FFD43B'; mctx.strokeStyle = '#7A4B00'; mctx.lineWidth = 0.6; const pf = REGCACHE[REGION.id].plows[0], marks = RPG.questMarks(REGION.id).concat(pf && (RPG.side().pflug === 1) ? [[(pf.x0 + pf.x1) / 2, (pf.y0 + pf.y1) / 2]] : []); for (const [qx, qy] of marks) { mctx.beginPath(); mctx.arc(qx, qy, big ? 1.6 : 2.2, 0, 7); mctx.fill(); mctx.stroke(); } }
       mctx.fillStyle = '#FF4D9D'; mctx.beginPath(); mctx.arc(H.x / TS, H.y / TS, big ? 2 : 2.6, 0, 7); mctx.fill();
     }
     draw();
@@ -12251,7 +12689,7 @@ const WELT_PHASE = 'RPG 1';
     const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); questEl.innerHTML = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); questEl.style.display = q || sl.length ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
     if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
-    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), herbs: () => REGCACHE[REGION.id].herbs.map(o => o.kind).join(','), chests: () => REGCACHE[REGION.id].chests.map(o => [o.x / TS, o.y / TS, o.id]), npcs: () => objs.filter(o => o.k === 'npc').map(o => [o.x / TS, o.y / TS, o.quest || '']), ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
+    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), herbs: () => REGCACHE[REGION.id].herbs.map(o => o.kind).join(','), chests: () => REGCACHE[REGION.id].chests.map(o => [o.x / TS, o.y / TS, o.id]), npcs: () => objs.filter(o => o.k === 'npc').map(o => [o.x / TS, o.y / TS, o.quest || '']), ob: k => objs.filter(o => o.k === k).map(o => [o.x / TS, o.y / TS, o.i ?? o.id ?? '']), act: () => actEl.classList.contains('show') ? actEl.textContent : '', cold: () => cold, ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
     return {
       noConfirm: true,
       stop() {
