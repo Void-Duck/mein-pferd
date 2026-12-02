@@ -558,7 +558,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.4';
+const APP_VERSION = '1.19.5';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -7737,13 +7737,13 @@ const WELT_PHASE = 'Charlie';
   // ---------- Welt-Karte ----------
   const TS = 32, CH = 8; let MW = 128, MH = 96;   // Kachelgröße (px), Kartengröße (Kacheln), Kachelblock fürs Zwischenspeichern
   const DEEP = 0, SHALLOW = 1, SAND = 2, GRASS = 3, MEADOW = 4, FOREST = 5, FARM = 6, PATH = 7, STONE = 8, BRIDGE = 9, MOUNT = 10, SNOW = 11, RAMP = 12,
-    ICE = 13, MUD = 14, BOG = 15, CAVE = 16, ROCK = 17, DARK = 18, CASTLE = 19, WALL = 20, FAIRY = 21, RAIL = 22, CARPET = 23;
+    ICE = 13, MUD = 14, BOG = 15, CAVE = 16, ROCK = 17, DARK = 18, CASTLE = 19, WALL = 20, FAIRY = 21, RAIL = 22, CARPET = 23, FENCE = 24;
   const COL = ['#3A86C8', '#6EC1E4', '#EED9A0', '#8CCB5E', '#9FD46C', '#5FA548', '#9C6B3F', '#D9B77E', '#C9C2B4', '#6EC1E4', '#9DB08A', '#F2F6FA', '#D2AE74',
-    '#CFE8F5', '#7A6A4F', '#5E7457', '#6B5D52', '#7D7468', '#3E5A3A', '#8E8A86', '#9AA0A8', '#2F6B48', '#6B5D52', '#9C2B3A'];
-  const CLS = [0, 1, 2, 3, 3, 3, 3, 4, 4, 1, 5, 5, 4, 2, 3, 1, 3, 6, 3, 4, 6, 3, 4, 5];
+    '#CFE8F5', '#7A6A4F', '#5E7457', '#6B5D52', '#7D7468', '#3E5A3A', '#8E8A86', '#9AA0A8', '#2F6B48', '#6B5D52', '#9C2B3A', '#8B5A2B'];
+  const CLS = [0, 1, 2, 3, 3, 3, 3, 4, 4, 1, 5, 5, 4, 2, 3, 1, 3, 6, 3, 4, 6, 3, 4, 5, 3];
   const NAMES_T = ['tiefes Wasser', 'flaches Wasser', 'Sand', 'Wiese', 'Blumenwiese', 'Wald', 'Feld', 'Weg', 'Pflaster', 'Brücke', 'Berg', 'Schnee', 'Rampe',
-    'Eis', 'Matsch', 'Moorwasser', 'Höhlenboden', 'Fels', 'Waldboden', 'Steinboden', 'Mauer', 'Moos', 'Schienen', 'Teppich'];
-  const SOLID = t => t < 0 || t === DEEP || t === ROCK || t === WALL;
+    'Eis', 'Matsch', 'Moorwasser', 'Höhlenboden', 'Fels', 'Waldboden', 'Steinboden', 'Mauer', 'Moos', 'Schienen', 'Teppich', 'Zaun'];
+  const SOLID = t => t < 0 || t === DEEP || t === ROCK || t === WALL || t === FENCE;
   let WT = 0;
 
   function hash(x, y, s = 0) {
@@ -7933,7 +7933,7 @@ const WELT_PHASE = 'Charlie';
       if (d >= w) return;
       const cur = tiles[i];
       if (opt.keep && opt.keep.includes(cur)) return;
-      if (cur === DEEP || cur === SHALLOW || cur === BOG) { if (opt.bridge) tiles[i] = BRIDGE; return; }
+      if (!opt.over && (cur === DEEP || cur === SHALLOW || cur === BOG)) { if (opt.bridge) tiles[i] = BRIDGE; return; }
       tiles[i] = t;
     });
     return pd;
@@ -7990,16 +7990,16 @@ const WELT_PHASE = 'Charlie';
   // exits: zone (Kacheln, x0..x1 / y0..y1 einschließlich), to = Ziel-Gebiet, in = Ankunftspunkt hier, wenn man von „to“ kommt
   const REG = {
     heimat: {
-      name: '🏠 Heimatdorf', short: 'Heimatdorf', w: 128, h: 96,
+      name: '🏠 Heimatdorf', short: 'Heimatdorf', w: 128, h: 96, ground: GRASS, fence: 'wood',
       exits: [
         { to: 'nord', x0: 56, x1: 64, y0: 0, y1: 0, in: [60, 6.5] },
         { to: 'feenwald', x0: 0, x1: 0, y0: 41, y1: 48, in: [6, 44.6] },
         { to: 'mine1', x0: 58, x1: 62, y0: 88, y1: 89, in: [60, 84] },
       ],
-      build() { generate(); },
+      build() { BLK = new Uint8Array(128 * 96); generate(); },
     },
     nord: {
-      name: '❄️ Kalter Norden', short: 'Kalter Norden', w: 128, h: 96, col: { [PATH]: '#DDE6EE', [GRASS]: '#E8F0F6', [FOREST]: '#D3E2EC' },
+      name: '❄️ Kalter Norden', short: 'Kalter Norden', w: 128, h: 96, ground: SNOW, fence: 'snow', col: { [PATH]: '#DDE6EE', [GRASS]: '#E8F0F6', [FOREST]: '#D3E2EC' },
       exits: [
         { to: 'heimat', x0: 60, x1: 68, y0: 95, y1: 95, in: [64, 90] },
         { to: 'pass', x0: 127, x1: 127, y0: 36, y1: 44, in: [122, 40] },
@@ -8024,7 +8024,7 @@ const WELT_PHASE = 'Charlie';
       },
     },
     pass: {
-      name: '⚒️ Schmiede-Pass', short: 'Schmiede-Pass', w: 128, h: 96, col: { [MOUNT]: '#A8A29A', [ROCK]: '#7D7468' },
+      name: '⚒️ Schmiede-Pass', short: 'Schmiede-Pass', w: 128, h: 96, ground: MOUNT, fence: 'wood', col: { [MOUNT]: '#A8A29A', [ROCK]: '#7D7468' },
       exits: [
         { to: 'nord', x0: 0, x1: 0, y0: 26, y1: 34, in: [5, 30] },
         { to: 'moor', x0: 76, x1: 84, y0: 95, y1: 95, in: [80, 90] },
@@ -8045,7 +8045,7 @@ const WELT_PHASE = 'Charlie';
       },
     },
     moor: {
-      name: '🟤 Moor', short: 'Moor', w: 128, h: 96, fog: true, dark: 0.12, col: { [GRASS]: '#7E8F5A', [DEEP]: '#3F5446', [SHALLOW]: '#5E7457' },
+      name: '🟤 Moor', short: 'Moor', w: 128, h: 96, ground: MUD, fence: 'rope', fog: true, dark: 0.12, col: { [GRASS]: '#7E8F5A', [DEEP]: '#3F5446', [SHALLOW]: '#5E7457' },
       exits: [
         { to: 'pass', x0: 76, x1: 84, y0: 0, y1: 0, in: [80, 5] },
         { to: 'kueste', x0: 127, x1: 127, y0: 56, y1: 64, in: [122, 60] },
@@ -8065,7 +8065,7 @@ const WELT_PHASE = 'Charlie';
       },
     },
     kueste: {
-      name: '🌊 Küste & Inseln', short: 'Küste', w: 128, h: 96,
+      name: '🌊 Küste & Inseln', short: 'Küste', w: 128, h: 96, ground: GRASS, fence: 'rope',
       exits: [{ to: 'moor', x0: 0, x1: 0, y0: 56, y1: 64, in: [5, 60] }],
       build() {
         newMap(this.w, this.h, DEEP);
@@ -8076,7 +8076,7 @@ const WELT_PHASE = 'Charlie';
         const isl = [[96, 40, 13, 10], [112, 70, 7, 5], [80, 76, 6, 4], [118, 16, 5, 4], [76, 18, 5, 4]];
         for (const [cx, cy, rx, ry] of isl) { blob(cx, cy, rx + 3, ry + 3, SHALLOW, 52, 0.3, [DEEP]); blob(cx, cy, rx + 1, ry + 1, SAND, 53, 0.3); blob(cx, cy, rx - 1.5, ry - 1.5, GRASS, 54, 0.3); }
         // Sandbank zur großen Insel (später: Boot)
-        carve([[[56, 56], [70, 50], [84, 44]]], 1.4, SHALLOW, { keep: [SAND, GRASS], wob: 0.2 });
+        carve([[[56, 56], [70, 50], [84, 44]]], 1.4, SHALLOW, { keep: [SAND, GRASS], wob: 0.2, over: true });
         // Hafen mit Steg
         const pd = carve([[[0, 60], [22, 58], [36, 56]], [[36, 56], [30, 40], [26, 24]], [[36, 56], [34, 76]]], 1.2, PATH, { keep: [DEEP, SHALLOW] });
         for (let x = 44; x < 58; x++) for (let y = 55; y <= 57; y++) if (tiles[y * MW + x] !== GRASS && tiles[y * MW + x] !== SAND) put(x, y, BRIDGE);
@@ -8195,6 +8195,279 @@ const WELT_PHASE = 'Charlie';
     },
   };
 
+  // ---------- Zäune entlang von Wegen (damit man auf dem Weg bleibt) ----------
+  function nearPoly(list, x, y) {
+    let best = { d: 99, end: false };
+    for (const p of list) for (let i = 0; i < p.length - 1; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[i + 1], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
+      const tt = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, d = Math.hypot(x - ax - dx * tt, y - ay - dy * tt);
+      if (d < best.d) best = { d, end: (i === 0 && tt <= 0.02) || (i === p.length - 2 && tt >= 0.98) };
+    }
+    return best;
+  }
+  // gaps: [[x, y, r], …] – dort kein Zaun (Kreuzungen, Eingänge)
+  function fencePath(list, w, gaps = []) {
+    gaps = gaps.concat(REGION.def.exits.map(e => [e.in[0] + 0.5, e.in[1] + 0.5, 3.5]), REGION.def.exits.map(e => [(e.x0 + e.x1) / 2 + 0.5, (e.y0 + e.y1) / 2 + 0.5, 4]));
+    each((x, y, i) => {
+      const t = tiles[i];
+      if (SOLID(t) || t === PATH || t === BRIDGE || t === RAMP || t === SHALLOW || t === BOG || t === STONE || BLK[i]) return;
+      if (x < 2 || y < 2 || x > MW - 3 || y > MH - 3) return;
+      const n = nearPoly(list, x + 0.5, y + 0.5);
+      if (n.end || n.d < w + 0.25 || n.d > w + 1.15) return;
+      for (const [gx, gy, gr] of gaps) if (Math.hypot(x + 0.5 - gx, y + 0.5 - gy) < gr) return;
+      tiles[i] = FENCE;
+    });
+  }
+
+  // ---------- Ponys, die herumstehen (Bewohner) ----------
+  const NPCSPR = {};
+  function npcSprite(o) {
+    const key = [o.breed, o.coat, o.mane, o.style, JSON.stringify(o.equip || {})].join('|');
+    if (NPCSPR[key]) return NPCSPR[key];
+    const br = byId(BREEDS, o.breed) || BREEDS[2], kc = 0.27 * (0.55 + br.scale * 0.45), d = CS || 2;
+    const W = Math.round(340 * kc * d), Hh = Math.round(360 * kc * d), img = new Image(), sp = { img, kc, ok: false };
+    const horse = { name: o.name || 'Pony', breed: o.breed, coat: o.coat, mane: o.mane || 'natur', maneStyle: o.style || 'offen', face: o.facemark || 'stern', legs: 'keine', eye: 'braun', equip: o.equip || {} };
+    img.onload = () => { sp.ok = true; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(horseSVG(horse, { anim: false, mood: 'happy' }).replace('<svg ', `<svg width="${W}" height="${Hh}" `));
+    return (NPCSPR[key] = sp);
+  }
+  function npc(tx, ty, breed, coat, talk, extra = {}) { return addO('npc', tx, ty, Object.assign({ breed, coat, talk, r: 12, face: extra.face || (hash(tx | 0, ty | 0, 3) < 0.5 ? -1 : 1) }, extra)); }
+
+  // ---------- Allgemeine Höhle (Unterorte) ----------
+  function caveGeneric(def, cfg) {
+    newMap(def.w, def.h, ROCK);
+    const seed = cfg.seed;
+    each((x, y, i) => { const d = polyDist(cfg.main, x + 0.5, y + 0.5), n = fbm(x, y, seed) - 0.5; if (d < (cfg.width || 2.4) + n * 3) tiles[i] = cfg.floor || CAVE; });
+    for (const [cx, cy, rx, ry] of cfg.halls) blob(cx, cy, rx, ry, cfg.floor || CAVE, seed + 1, 0.4);
+    if (cfg.pools) for (const [cx, cy, rx, ry] of cfg.pools) { blob(cx, cy, rx + 1.5, ry + 1.5, SHALLOW, seed + 2, 0.3, [cfg.floor || CAVE]); blob(cx, cy, rx, ry, DEEP, seed + 3, 0.3); }
+    if (cfg.rails) RAILS = cfg.main[0];
+    const pd = new Float32Array(MW * MH); each((x, y, i) => { pd[i] = polyDist(cfg.main, x + 0.5, y + 0.5); });
+    cfg.before && cfg.before(pd);
+    wallSpots((x, y) => { if (hash(x, y, seed + 4) < cfg.torchP) addO(cfg.torch || 'torch', x + 0.5, y + 0.15, { light: 110 }); });
+    wallSpots((x, y) => {
+      if (hash(x, y, seed + 5) > cfg.oreP) return;
+      let h = hash(x, y, seed + 6), v = cfg.ore[0][0];
+      for (const [k, p] of cfg.ore) { if (h < p) { v = k; break; } h -= p; }
+      addO('ore', x + 0.5, y + 0.4, { v, r: 10, light: ['diamant', 'amethyst', 'sterneisen', 'eiskristall'].includes(v) ? 50 : 0 });
+    });
+    if (cfg.supports) for (const p of cfg.main) for (let i = 0; i < p.length - 1; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[i + 1], len = Math.hypot(bx - ax, by - ay);
+      for (let s = 3; s < len; s += 9) { const x = ax + (bx - ax) * s / len, y = ay + (by - ay) * s / len; if (!BLK[Math.floor(y) * MW + Math.floor(x)]) objs.push({ k: 'support', x: x * TS, y: (y + 0.8) * TS }); }
+    }
+    scatter(cfg.scatter || {}, pd, seed + 8, 2.4);
+  }
+
+  const SUB = {
+    scheune: {
+      name: '🐴 Scheune', short: 'Scheune', w: 40, h: 30, inside: true, col: { [WALL]: '#8B5A2B', [PATH]: '#C9A46A', [SAND]: '#E9D38A' },
+      exits: [{ to: 'heimat', x0: 19, x1: 21, y0: 29, y1: 29, in: [20, 25] }],
+      build() {
+        newMap(this.w, this.h, WALL);
+        for (let y = 3; y < 29; y++) for (let x = 3; x < 37; x++) put(x, y, PATH);
+        for (let y = 29; y < 30; y++) for (let x = 19; x <= 21; x++) put(x, y, PATH);
+        // Boxen links und rechts, Stroh darin
+        for (const bx of [3, 31]) for (let k = 0; k < 4; k++) { const y0 = 4 + k * 6; for (let y = y0; y < y0 + 5; y++) for (let x = bx; x < bx + 6; x++) put(x, y, SAND); for (let x = bx; x < bx + 6; x++) put(x, y0 + 5, WALL); }
+        for (let k = 0; k < 4; k++) { put(9, 6 + k * 6, WALL); put(30, 6 + k * 6, WALL); }
+        blob(20, 8, 5, 3, SAND, 120, 0.2);                                     // Strohlager (Rastplatz)
+        addO('strawbed', 20, 9, { light: 0 });
+        for (const [hx, hy] of [[14, 5], [26, 5], [15, 20], [25, 20], [13, 26]]) addO('haybale', hx, hy, { r: 14 });
+        for (const [lx, ly] of [[12, 3.4], [28, 3.4], [20, 3.4]]) addO('lantern', lx, ly, { light: 130 });
+        addO('saddlerack', 34.5, 27, { r: 10 }); addO('bucket', 17, 15, { r: 8 });
+        npc(24, 13, 'haflinger', 'haflinger', 'Gut, dass du wach bist! Ruh dich im Stroh aus, so lange du willst. 🌾', { face: -1 });
+      },
+    },
+    eishoehle: {
+      name: '🧊 Eishöhle', short: 'Eishöhle', w: 112, h: 84, dark: 0.32, cave: true, col: { [ROCK]: '#9DBBD0', [CAVE]: '#C7DCEA', [ICE]: '#DDF0FA' },
+      exits: [{ to: 'nord', x0: 54, x1: 58, y0: 0, y1: 0, in: [56, 4] }],
+      build() {
+        caveGeneric(this, {
+          seed: 140, floor: ICE, width: 3, torchP: 0, torch: 'icelamp', oreP: 0.08, ore: [['eiskristall', 0.7], ['saphir', 0.3]],
+          main: [[[56, 0], [56, 14], [36, 26], [24, 44], [40, 62], [64, 66], [86, 52], [92, 30], [76, 16], [56, 14]]],
+          halls: [[36, 28, 9, 7], [24, 46, 8, 7], [64, 64, 12, 7], [88, 40, 9, 9], [76, 18, 7, 5]],
+          pools: [[64, 66, 5, 3]],
+          scatter: { [ICE]: [['crystal', 0.03, { v: 0, light: 50 }], ['icicle', 0.03]] },
+          before() { addO('icefall', 92, 30.5, { light: 140, r: 16 }); npc(40, 30, 'kaltblut', 'apfelschimmel', 'Die heilige Eishöhle des Frost-Clans. Hier ist es so kalt, dass selbst die Kristalle frieren. ❄️', { equip: { ruecken: 'decke_rot' } }); },
+        });
+      },
+    },
+    stollen: {
+      name: '⚒️ Stollen der Schmiede', short: 'Stollen', w: 128, h: 96, dark: 0.6, cave: true, col: { [ROCK]: '#4A3A30', [CAVE]: '#6E5546' },
+      exits: [{ to: 'pass', x0: 62, x1: 66, y0: 0, y1: 0, in: [64, 4] }],
+      build() {
+        caveGeneric(this, {
+          seed: 150, torchP: 0.12, oreP: 0.11, rails: true, supports: true, ore: [['sterneisen', 0.55], ['eisen', 0.35], ['kohle', 0.1]],
+          main: [[[64, 0], [64, 12], [44, 22], [28, 40], [36, 62], [60, 76], [90, 70], [104, 50], [96, 28], [80, 18], [64, 12]]],
+          halls: [[44, 22, 9, 6], [28, 42, 9, 8], [60, 76, 12, 8], [104, 50, 9, 10], [80, 20, 8, 6], [64, 46, 14, 10]],
+          scatter: { [CAVE]: [['rock', 0.02, { cave: true }], ['ember', 0.012, { light: 60 }]] },
+          before() {
+            carve([[[64, 12], [64, 46]], [[64, 46], [60, 76]]], 2.2, CAVE, { keep: [] });
+            addO('anvil', 60, 48, { r: 10 }); addO('ember', 68, 48, { light: 120 }); addO('orepile', 70, 44, { r: 10 });
+            npc(57, 44, 'kaltblut', 'rappe', 'Psst – das hier ist mein Stollen. Nur hier gibt es Sterneneisen, das härteste Eisen für die besten Hufeisen. ⚒️', { face: 1 });
+          },
+        });
+      },
+    },
+    ruinen: {
+      name: '🗿 Versunkene Ruinen', short: 'Ruinen', w: 112, h: 84, dark: 0.35, fog: true, col: { [WALL]: '#6E7B5C', [STONE]: '#8E9A80', [GRASS]: '#6F8A55' },
+      exits: [{ to: 'moor', x0: 54, x1: 58, y0: 83, y1: 83, in: [56, 79] }],
+      build() {
+        newMap(this.w, this.h, MUD);
+        each((x, y, i) => { const n = fbm(x, y, 160) - 0.5; if (n > 0.2) tiles[i] = DEEP; else if (n > 0.08) tiles[i] = BOG; else if (n < -0.15) tiles[i] = GRASS; });
+        // alte Mauerreste und Plätze
+        const rooms = [[56, 40, 14, 10], [30, 22, 9, 7], [84, 24, 9, 7], [30, 62, 8, 6], [84, 62, 8, 6]];
+        for (const [cx, cy, rx, ry] of rooms) {
+          for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) {
+            const edge = x === cx - rx || x === cx + rx || y === cy - ry || y === cy + ry;
+            put(x, y, edge ? (hash(x, y, 161) < 0.62 ? WALL : STONE) : STONE);
+          }
+        }
+        const pd = carve([[[56, 84], [56, 50]], [[56, 40], [30, 22]], [[56, 40], [84, 24]], [[56, 50], [30, 62]], [[56, 50], [84, 62]]], 1.1, STONE, { bridge: true, keep: [WALL] });
+        addO('altar', 56, 39, { r: 14, light: 120 });
+        for (const [px, py] of [[48, 34], [64, 34], [48, 46], [64, 46]]) addO('pillar', px, py, { r: 12, moss: true });
+        for (const [rx, ry] of [[30, 22], [84, 24], [30, 62], [84, 62]]) addO('glowstone', rx, ry, { light: 130, r: 12 });
+        npc(60, 52, 'pony', 'cremello', 'Willkommen in den Ruinen der alten Druiden. Die Steine erinnern sich an alles. 🍃', { mane: 'mint', face: -1 });
+        scatter({ [MUD]: [['deadtree', 0.03], ['reed', 0.05]], [BOG]: [['reed', 0.1]], [GRASS]: [['bigtree', 0.05, { v: 2 }], ['flowerglow', 0.03, { light: 40 }]] }, pd, 162);
+      },
+    },
+    turm: {
+      name: '🔮 Magierturm', short: 'Magierturm', w: 48, h: 40, inside: true, dark: 0.3, col: { [WALL]: '#4C4A7A', [CASTLE]: '#3B4A7A', [CARPET]: '#6741D9' },
+      exits: [{ to: 'kueste', x0: 22, x1: 25, y0: 39, y1: 39, in: [23.5, 35] }],
+      build() {
+        newMap(this.w, this.h, WALL);
+        each((x, y, i) => { if (Math.hypot((x + 0.5 - 24) / 20, (y + 0.5 - 20) / 17) < 1) tiles[i] = CASTLE; });
+        for (let y = 33; y < 40; y++) for (let x = 22; x <= 25; x++) put(x, y, CASTLE);
+        blob(24, 20, 5, 4, CARPET, 170, 0);
+        addO('orb', 24, 20.5, { light: 150, r: 14 });
+        for (const [sx, sy] of [[10, 12], [14, 8], [34, 8], [38, 12]]) addO('shelf', sx, sy, { r: 14 });
+        addO('cauldron', 12, 28, { light: 110, r: 12 }); addO('telescope', 36, 28, { r: 12 }); addO('stairs', 24, 6, { r: 14 });
+        npc(28, 24, 'araber', 'schimmel', 'Ein Gast im Turm! Der Magier-Zirkel forscht hier an Licht, das selbst die tiefste Dunkelheit vertreibt. ✨', { mane: 'lila', face: -1, equip: { ruecken: 'schab_sterne' } });
+      },
+    },
+    elfenhain: {
+      name: '🌸 Elfenhain', short: 'Elfenhain', w: 112, h: 84, dark: 0.22, fireflies: true, col: { [GRASS]: '#4E9A6A', [FAIRY]: '#2F6B48' },
+      exits: [{ to: 'feenwald', x0: 54, x1: 58, y0: 83, y1: 83, in: [56, 79] }],
+      build() {
+        newMap(this.w, this.h, FAIRY);
+        blob(56, 40, 30, 24, GRASS, 180, 0.25);
+        blob(30, 60, 7, 5, DEEP, 181, 0.2); blob(30, 60, 9, 7, SHALLOW, 182, 0.25, [GRASS, FAIRY]);
+        const pd = carve([[[56, 84], [56, 54]], [[56, 54], [30, 40], [26, 24]], [[56, 54], [84, 42], [90, 24]]], 1.1, PATH, { bridge: true });
+        addO('mothertree', 56, 42, { r: 40, light: 160 });
+        const ring = [[34, 30], [78, 30], [36, 50], [80, 52], [52, 22], [64, 64]];
+        for (const [tx, ty] of ring) addB('treehouse', tx - 3, tx + 3, ty, 1.6, 0, { light: 90 });
+        npc(48, 56, 'araber', 'palomino', 'Ponys im Elfenhain? Hm. Benimm dich, dann reden wir vielleicht weiter. 🏹', { mane: 'gold', face: 1 });
+        npc(66, 58, 'araber', 'cremello', 'Die Mutter aller Bäume wacht über uns. Sie leuchtet, solange wir zusammenhalten. 🌳', { mane: 'mint', face: -1 });
+        scatter({ [FAIRY]: [['bigtree', 0.25], ['mushroom', 0.05, { light: 55 }]], [GRASS]: [['flowerglow', 0.06, { light: 40 }], ['mushroom', 0.02, { light: 55 }]] }, pd, 183, 2.4);
+      },
+    },
+    thronsaal: {
+      name: '👑 Thronsaal', short: 'Thronsaal', w: 64, h: 48, inside: true, col: { [WALL]: '#BFB4D6', [CASTLE]: '#E4DDF0', [CARPET]: '#7048E8' },
+      exits: [{ to: 'burg', x0: 30, x1: 33, y0: 47, y1: 47, in: [31.5, 43] }],
+      build() {
+        newMap(this.w, this.h, WALL);
+        for (let y = 3; y < 47; y++) for (let x = 3; x < 61; x++) put(x, y, CASTLE);
+        for (let y = 47; y < 48; y++) for (let x = 30; x <= 33; x++) put(x, y, CASTLE);
+        for (let y = 7; y < 47; y++) for (let x = 29; x <= 34; x++) put(x, y, CARPET);
+        for (let y = 12; y < 44; y += 8) { addO('pillar', 23, y, { r: 12, light: 1, white: true }); addO('pillar', 41, y, { r: 12, white: true }); }
+        addO('throne', 31.6, 7.6, { r: 18, gold: true });
+        npc(31.6, 9.2, 'minishetty', 'falbe', 'Willkommen, Held! Ich bin König Patrick von Cockington. Klein, aber oho! 👑', { face: 1, equip: { kopf: 'krone', ruecken: 'schab_sterne', halfter: 'halfter_gold' }, king: true });
+        for (const [gx, gy] of [[26, 14], [37, 14]]) npc(gx, gy, 'warmblut', 'brauner', 'Ehre dem König! Seit die Esel vor den Mauern stehen, halten wir hier Wache. 🛡️', { face: gx < 30 ? 1 : -1, equip: { ruecken: 'schab_blau' } });
+        for (const bx of [12, 20, 44, 52]) addO('rbanner', bx, 4, { r: 5 });
+        for (const [bx, by] of [[8, 24], [56, 24], [26, 44], [37, 44]]) addO('brazier', bx, by, { light: 140, r: 8 });
+      },
+    },
+  };
+  Object.assign(REG, SUB);
+  // Eingänge zu den Unterorten in den Haupt-Gebieten
+  REG.heimat.exits.push({ to: 'scheune', x0: 55, x1: 57, y0: 63, y1: 63, in: [56, 65.2] });
+  REG.nord.exits.push({ to: 'eishoehle', x0: 79, x1: 81, y0: 11, y1: 11, in: [80, 14] });
+  REG.pass.exits.push({ to: 'stollen', x0: 67, x1: 69, y0: 30, y1: 30, in: [68, 33] });
+  REG.moor.exits.push({ to: 'ruinen', x0: 57, x1: 59, y0: 58, y1: 58, in: [58, 55.5] });
+  REG.kueste.exits.push({ to: 'turm', x0: 96, x1: 97, y0: 37, y1: 37, in: [96.5, 39.5] });
+  REG.feenwald.exits.push({ to: 'elfenhain', x0: 99, x1: 101, y0: 20, y1: 20, in: [100, 23.5] });
+  REG.burg.exits.push({ to: 'thronsaal', x0: 63, x1: 65, y0: 34, y1: 34, in: [64, 36.5] });
+  // Haupt-Gebiete ergänzen (nach dem eigentlichen Bauen)
+  const EXTRA = {
+    heimat() {
+      fencePath([[[72, 63], [80, 57.5]], [[61, 50], [63.4, 40]]], 1.15, [[61, 50, 3], [64, 38, 3]]);
+      npc(63, 37, 'pony', 'schecke', 'Willkommen in Lindenau! Der Brunnen hat das frischeste Wasser im ganzen Königreich. 💧', { mane: 'blond' });
+      npc(58, 67.5, 'haflinger', 'haflinger', 'In der Scheune liegt frisches Stroh. Und im Süden geht es in die alte Mine – sei vorsichtig! ⛏️');
+    },
+    nord() {
+      for (let y = 0; y <= 10; y++) for (let x = 74; x <= 86; x++) put(x, y, ROCK);
+      carve([[[78, 22], [80, 12]]], 1.2, PATH);
+      for (let y = 11; y <= 13; y++) for (let x = 79; x <= 81; x++) put(x, y, PATH);
+      objs.push({ k: 'caveentrance', x: 80.5 * TS, y: 11.15 * TS, ice: true });
+      fencePath([[[70, 42], [96, 40], [126, 40]]], 1.3, [[70, 42, 4], [126, 40, 3]]);
+      npc(62, 50, 'kaltblut', 'rappschecke', 'Hoh! Ein Fremder im Frost-Clan-Dorf. Wer hier überleben will, braucht ein dickes Fell – oder eine warme Decke! ❄️', { equip: { ruecken: 'decke_rot' } });
+    },
+    pass() {
+      for (let y = 22; y <= 29; y++) for (let x = 62; x <= 74; x++) put(x, y, ROCK);
+      carve([[[73, 42], [72, 36], [68, 31]]], 1.3, PATH, { keep: [] });
+      for (let y = 30; y <= 31; y++) for (let x = 67; x <= 69; x++) put(x, y, PATH);
+      objs.push({ k: 'shafthole', x: 68.5 * TS, y: 30.15 * TS });
+      fencePath([[[0, 30], [20, 32], [36, 22], [52, 30]], [[62, 60], [74, 72], [80, 95]]], 1.2, [[52, 30, 3], [62, 60, 3]]);
+      npc(75, 44, 'kaltblut', 'dunkelfuchs', 'Ich bin der Schmied. Hinter der Schmiede liegt mein Stollen – dort gibt es das gute Eisen. 🔨', { face: -1 });
+    },
+    moor() {
+      blob(58, 58, 2.6, 1.8, STONE, 46, 0);
+      objs.push({ k: 'stairsdown', x: 58.5 * TS, y: 58.9 * TS });
+      fencePath([[[80, 0], [78, 18], [70, 34]], [[80, 58], [104, 60], [126, 60]]], 1.1, [[70, 34, 4], [80, 58, 4]]);
+      npc(70, 47, 'pony', 'apfelschimmel', 'Leise, Wanderer. Unter dem Steinkreis liegen die Ruinen unserer Ahnen. 🌿', { mane: 'mint', face: -1 });
+    },
+    kueste() {
+      fencePath([[[0, 60], [22, 58], [36, 56]]], 1.2, [[36, 56, 4]]);
+      npc(40, 57, 'haflinger', 'palomino', 'Ahoi! Zur großen Insel kommt man bei Ebbe über die Sandbank – später brauchst du ein Boot. ⛵', { face: 1 });
+    },
+    feenwald() {
+      carve([[[96, 46], [100, 30], [100, 22]]], 1.1, PATH, { bridge: true });
+      for (let y = 18; y <= 21; y++) for (let x = 99; x <= 101; x++) put(x, y, PATH);
+      objs.push({ k: 'archtree', x: 100.5 * TS, y: 20.4 * TS, light: 150 });
+      npc(66, 52, 'araber', 'cremello', 'Psst… Ponys sind bei den Elfen nicht gern gesehen. Der Weg zum Elfenhain liegt im Nordosten. 🧚', { mane: 'lila' });
+    },
+    burg() {
+      npc(60, 52, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Der König ist im Thronsaal – die Esel lassen uns kaum noch Luft. 🛡️', { equip: { ruecken: 'schab_blau' } });
+    },
+  };
+
+  // ---------- weitere Gegenstände ----------
+  function drawObj3(c, o, t) {
+    const x = o.x, y = o.y, sh = (rx, ry = rx * 0.35) => { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+    switch (o.k) {
+      case 'npc': {
+        const sp = npcSprite(o); sh(22 * sp.kc / 0.27, 5);
+        if (!sp.ok) return true;
+        const bob = Math.sin(t * 1.5 + x) * 0.6;
+        c.save(); c.translate(x, y); if (o.face < 0) c.scale(-1, 1); c.drawImage(sp.img, -158 * sp.kc, -285 * sp.kc - bob, 340 * sp.kc, 360 * sp.kc); c.restore();
+        if (o.talk) { c.fillStyle = 'rgba(255,255,255,.92)'; rr(c, x - 9, y - 300 * sp.kc - 6, 18, 14, 6); c.fill(); c.fillStyle = '#495057'; c.font = '900 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('…', x, y - 300 * sp.kc + 4); }
+        return true;
+      }
+      case 'caveentrance': case 'shafthole': {
+        c.fillStyle = o.ice ? '#0F2A3A' : '#120E0C'; rr(c, x - 34, y - 58, 68, 58, 26); c.fill();
+        if (o.ice) { c.fillStyle = '#E3F2FB'; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x - 30 + k * 12, y - 52); c.lineTo(x - 26 + k * 12, y - 36 - (k % 2) * 8); c.lineTo(x - 22 + k * 12, y - 52); c.fill(); } }
+        else { c.fillStyle = '#8B5A2B'; c.fillRect(x - 38, y - 64, 8, 64); c.fillRect(x + 30, y - 64, 8, 64); c.fillRect(x - 42, y - 70, 84, 9); c.strokeStyle = '#ADB5BD'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x - 6, y - 30); c.moveTo(x + 8, y); c.lineTo(x + 6, y - 30); c.stroke(); }
+        return true;
+      }
+      case 'stairsdown': { c.fillStyle = '#2B2F26'; rr(c, x - 30, y - 26, 60, 26, 6); c.fill(); c.fillStyle = '#6E7B5C'; for (let k = 0; k < 4; k++) c.fillRect(x - 26 + k * 3, y - 22 + k * 6, 52 - k * 6, 3); c.fillStyle = `rgba(150,255,170,${0.3 + Math.sin(t * 2) * 0.2})`; c.beginPath(); c.ellipse(x, y - 6, 18, 5, 0, 0, 7); c.fill(); return true; }
+      case 'archtree': { sh(46, 12); c.fillStyle = '#4A3428'; rr(c, x - 44, y - 90, 18, 90, 6); c.fill(); rr(c, x + 26, y - 90, 18, 90, 6); c.fill(); c.fillStyle = '#3B2F6B'; for (const [dx, dy, r] of [[0, -110, 50], [-40, -96, 30], [40, -96, 30]]) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } c.fillStyle = `rgba(210,180,255,${0.55 + Math.sin(t * 2) * 0.25})`; rr(c, x - 24, y - 64, 48, 64, 22); c.fill(); return true; }
+      case 'strawbed': c.fillStyle = '#E9C46A'; c.beginPath(); c.ellipse(x, y, 60, 22, 0, 0, 7); c.fill(); c.strokeStyle = '#C99A12'; c.lineWidth = 1.5; for (let k = 0; k < 14; k++) { const a = k * 0.45; c.beginPath(); c.moveTo(x + Math.cos(a) * 40, y + Math.sin(a) * 14); c.lineTo(x + Math.cos(a) * 52, y + Math.sin(a) * 18 - 4); c.stroke(); } return true;
+      case 'haybale': sh(20); c.fillStyle = '#E0B44C'; rr(c, x - 20, y - 26, 40, 26, 6); c.fill(); c.fillStyle = '#F2C94C'; rr(c, x - 20, y - 26, 40, 9, 5); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 8, y - 26); c.lineTo(x - 8, y); c.moveTo(x + 8, y - 26); c.lineTo(x + 8, y); c.stroke(); return true;
+      case 'lantern': c.strokeStyle = '#495057'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 60); c.lineTo(x, y - 46); c.stroke(); c.fillStyle = '#495057'; c.fillRect(x - 6, y - 46, 12, 3); c.fillStyle = `rgba(255,224,102,${0.85 + Math.sin(t * 5 + x) * 0.1})`; c.fillRect(x - 5, y - 43, 10, 12); return true;
+      case 'saddlerack': sh(14); c.fillStyle = '#6B4320'; c.fillRect(x - 3, y - 30, 6, 30); c.fillStyle = '#8B5A2B'; rr(c, x - 16, y - 40, 32, 12, 6); c.fill(); return true;
+      case 'bucket': sh(9); c.fillStyle = '#868E96'; c.beginPath(); c.moveTo(x - 9, y - 16); c.lineTo(x + 9, y - 16); c.lineTo(x + 7, y); c.lineTo(x - 7, y); c.closePath(); c.fill(); c.fillStyle = '#4DABF7'; c.beginPath(); c.ellipse(x, y - 16, 9, 3, 0, 0, 7); c.fill(); return true;
+      case 'icelamp': c.fillStyle = `rgba(190,235,255,${0.8 + Math.sin(t * 3 + x) * 0.2})`; c.beginPath(); c.moveTo(x, y - 40); c.lineTo(x + 6, y - 28); c.lineTo(x, y - 16); c.lineTo(x - 6, y - 28); c.closePath(); c.fill(); return true;
+      case 'icicle': c.fillStyle = 'rgba(220,240,255,.9)'; for (const [dx, h2] of [[-6, 14], [0, 22], [6, 12]]) { c.beginPath(); c.moveTo(x + dx - 3, y - h2); c.lineTo(x + dx + 3, y - h2); c.lineTo(x + dx, y); c.closePath(); c.fill(); } return true;
+      case 'icefall': { sh(30, 10); c.fillStyle = 'rgba(200,235,255,.9)'; rr(c, x - 28, y - 110, 56, 110, 16); c.fill(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x - 20 + k * 10, y - 104); c.lineTo(x - 22 + k * 10, y - 6); c.stroke(); } return true; }
+      case 'ember': c.fillStyle = `rgba(255,${100 + Math.sin(t * 6 + x) * 40 | 0},30,.85)`; c.beginPath(); c.ellipse(x, y - 3, 10, 4, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,220,120,.9)'; c.beginPath(); c.ellipse(x, y - 3, 4, 1.6, 0, 0, 7); c.fill(); return true;
+      case 'mothertree': { sh(70, 18); c.fillStyle = '#5B4030'; rr(c, x - 26, y - 120, 52, 120, 14); c.fill(); c.fillStyle = '#7A5540'; rr(c, x - 26, y - 120, 16, 120, 8); c.fill(); for (const [dx, dy, r, col] of [[0, -190, 80, '#2F7A4A'], [-70, -150, 50, '#3E8F5E'], [70, -150, 50, '#3E8F5E'], [-40, -230, 46, '#4E9A6A'], [40, -230, 46, '#4E9A6A']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } for (let k = 0; k < 14; k++) { c.fillStyle = `rgba(255,230,160,${0.5 + Math.sin(t * 2 + k) * 0.4})`; c.beginPath(); c.arc(x + Math.cos(k * 2.3) * 70, y - 180 + Math.sin(k * 1.7) * 60, 3, 0, 7); c.fill(); } return true; }
+      case 'orb': sh(16); c.fillStyle = '#495057'; c.fillRect(x - 10, y - 16, 20, 16); c.fillStyle = `rgba(160,120,255,${0.75 + Math.sin(t * 2) * 0.2})`; c.beginPath(); c.arc(x, y - 30, 15, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(x - 5, y - 35, 4, 0, 7); c.fill(); return true;
+      case 'shelf': { sh(22); c.fillStyle = '#5E3D20'; c.fillRect(x - 22, y - 70, 44, 70); const cols = ['#C92A2A', '#1C7ED6', '#2F9E44', '#FCC419', '#7048E8']; for (let r2 = 0; r2 < 3; r2++) { c.fillStyle = '#3A2A1E'; c.fillRect(x - 20, y - 64 + r2 * 22, 40, 2); for (let k = 0; k < 6; k++) { c.fillStyle = cols[(k + r2) % 5]; c.fillRect(x - 18 + k * 6, y - 62 + r2 * 22, 5, 18); } } return true; }
+      case 'cauldron': sh(16); c.fillStyle = '#212529'; c.beginPath(); c.ellipse(x, y - 12, 16, 12, 0, 0, 7); c.fill(); c.fillStyle = `rgba(110,240,140,${0.8 + Math.sin(t * 4) * 0.15})`; c.beginPath(); c.ellipse(x, y - 20, 13, 4, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(170,255,190,.6)'; c.beginPath(); c.arc(x - 4 + Math.sin(t * 3) * 3, y - 28 - (t * 15 % 14), 3, 0, 7); c.fill(); return true;
+      case 'telescope': sh(14); c.strokeStyle = '#5E3D20'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 10, y); c.lineTo(x, y - 20); c.lineTo(x + 10, y); c.stroke(); c.fillStyle = '#C99A63'; c.save(); c.translate(x, y - 24); c.rotate(-0.6); rr(c, -16, -5, 32, 10, 4); c.fill(); c.restore(); return true;
+      case 'stairs': c.fillStyle = '#2B2F4A'; rr(c, x - 24, y - 30, 48, 30, 6); c.fill(); c.fillStyle = '#6C6AA0'; for (let k = 0; k < 4; k++) c.fillRect(x - 22 + k * 3, y - 26 + k * 6, 44 - k * 6, 3); return true;
+    }
+    return false;
+  }
+
   // Höhlen-Karte (Mine). lvl 1 = oben, 2 = Goldader, 3 = Diamantader (+ Amulett-Fundstelle)
   function caveMap(def, lvl) {
     newMap(def.w, def.h, ROCK);
@@ -8256,9 +8529,13 @@ const WELT_PHASE = 'Charlie';
     REGION = { id: REG[id] ? id : 'heimat', def };
     if (!REGCACHE[REGION.id]) {
       def.build();
+      if (EXTRA[REGION.id]) EXTRA[REGION.id]();
+      // Natur-Deko, die auf neu angelegten Wegen/Zäunen steht, wieder entfernen
+      const NAT = new Set(['tree', 'pine', 'bush', 'rock', 'bigtree', 'mushroom', 'deadtree', 'reed', 'flowerglow', 'palm', 'shell', 'snowman', 'crystal', 'icicle', 'bones', 'ember']);
+      objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (REGION.id !== 'festung') for (const e of def.exits) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk) };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -8268,6 +8545,7 @@ const WELT_PHASE = 'Charlie';
 
   // ---------- Neue Gegenstände zeichnen ----------
   function drawObj2(c, o, t) {
+    if (drawObj3(c, o, t)) return true;
     const x = o.x, y = o.y, sh = (rx, ry = rx * 0.35) => { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
     switch (o.k) {
       case 'hut': case 'forge': {
@@ -8363,10 +8641,10 @@ const WELT_PHASE = 'Charlie';
       case 'cart': sh(16); c.fillStyle = '#5E5248'; c.beginPath(); c.moveTo(x - 16, y - 22); c.lineTo(x + 16, y - 22); c.lineTo(x + 12, y - 6); c.lineTo(x - 12, y - 6); c.closePath(); c.fill(); c.fillStyle = ['', '#343A40', '#E5B22B', '#A5D8FF'][o.v || 1]; c.beginPath(); c.ellipse(x, y - 22, 14, 5, 0, Math.PI, 0); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 9, y - 5, 4, 0, 7); c.arc(x + 9, y - 5, 4, 0, 7); c.fill(); return true;
       case 'lightshaft': { const a = 0.18 + Math.sin(t * 0.8 + x) * 0.04; c.fillStyle = `rgba(255,245,200,${a})`; c.beginPath(); c.moveTo(x - 40, y - 200); c.lineTo(x + 10, y - 200); c.lineTo(x + 40, y); c.lineTo(x - 30, y); c.closePath(); c.fill(); c.fillStyle = `rgba(255,245,200,${a + 0.08})`; c.beginPath(); c.ellipse(x + 5, y, 38, 12, 0, 0, 7); c.fill(); return true; }
       case 'ore': {
-        const col = { kohle: '#212529', eisen: '#C0A58A', gold: '#FCC419', diamant: '#A5D8FF', saphir: '#3B5BDB', rubin: '#E03131', amethyst: '#9775FA' }[o.v] || '#868E96';
+        const col = { kohle: '#212529', eisen: '#C0A58A', gold: '#FCC419', diamant: '#A5D8FF', saphir: '#3B5BDB', rubin: '#E03131', amethyst: '#9775FA', sterneisen: '#DCE6FF', eiskristall: '#C5F6FA' }[o.v] || '#868E96';
         c.fillStyle = '#5E5248'; c.beginPath(); c.ellipse(x, y - 8, 15, 11, 0, 0, 7); c.fill();
         c.fillStyle = col; for (const [dx, dy, s2] of [[-6, -10, 4], [4, -12, 3.5], [0, -5, 3], [7, -6, 2.5]]) { c.beginPath(); c.moveTo(x + dx, y + dy - s2); c.lineTo(x + dx + s2, y + dy); c.lineTo(x + dx, y + dy + s2); c.lineTo(x + dx - s2, y + dy); c.closePath(); c.fill(); }
-        if (o.v === 'diamant' || o.v === 'gold' || o.v === 'amethyst') { c.fillStyle = `rgba(255,255,255,${0.5 + Math.sin(t * 4 + x) * 0.5})`; c.beginPath(); c.arc(x - 6, y - 12, 1.5, 0, 7); c.fill(); }
+        if (o.v === 'diamant' || o.v === 'gold' || o.v === 'amethyst' || o.v === 'sterneisen' || o.v === 'eiskristall') { c.fillStyle = `rgba(255,255,255,${0.5 + Math.sin(t * 4 + x) * 0.5})`; c.beginPath(); c.arc(x - 6, y - 12, 1.5, 0, 7); c.fill(); }
         return true;
       }
       case 'crystal': { const cc = ['#A5D8FF', '#B197FC', '#96F2D7', '#FFC9C9'][o.v]; for (const [dx, h2] of [[-5, 16], [2, 24], [8, 13]]) { c.fillStyle = cc; c.beginPath(); c.moveTo(x + dx - 4, y); c.lineTo(x + dx, y - h2); c.lineTo(x + dx + 4, y); c.closePath(); c.fill(); } return true; }
@@ -8375,8 +8653,8 @@ const WELT_PHASE = 'Charlie';
       case 'bones': c.strokeStyle = '#E9ECEF'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 2); c.lineTo(x + 8, y - 6); c.moveTo(x - 4, y - 8); c.lineTo(x + 4, y); c.stroke(); return true;
       case 'altar': { sh(24); c.fillStyle = '#495057'; c.fillRect(x - 24, y - 20, 48, 20); c.fillStyle = '#6C757D'; c.fillRect(x - 28, y - 26, 56, 8); c.strokeStyle = '#9775FA'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 14 + k * 14, y - 10, 4, 0, 7); c.stroke(); } c.fillStyle = `rgba(151,117,250,${0.35 + Math.sin(t * 1.5) * 0.25})`; c.beginPath(); c.ellipse(x, y - 30, 10, 4, 0, 0, 7); c.fill(); return true; }
       case 'crack': c.fillStyle = '#120E0C'; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 2, y - 50); c.lineTo(x + 4, y - 20); c.lineTo(x + 8, y); c.closePath(); c.fill(); return true;
-      case 'pillar': sh(16); c.fillStyle = '#4A4458'; c.fillRect(x - 12, y - 80, 24, 80); c.fillStyle = '#5E5870'; c.fillRect(x - 12, y - 80, 8, 80); c.fillStyle = '#3B3548'; c.fillRect(x - 16, y - 86, 32, 8); c.fillRect(x - 16, y - 8, 32, 8); return true;
-      case 'throne': { sh(30); c.fillStyle = '#2B2638'; rr(c, x - 26, y - 90, 52, 70, 10); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 18, y - 80, 36, 50, 8); c.fill(); c.fillStyle = '#3B3548'; c.fillRect(x - 30, y - 30, 60, 30); c.strokeStyle = '#B197FC'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y - 62, 9, 0, 5.2); c.stroke(); c.fillStyle = `rgba(190,140,255,${0.5 + Math.sin(t * 2) * 0.3})`; c.beginPath(); c.arc(x, y - 96, 5, 0, 7); c.fill(); return true; }
+      case 'pillar': { const P1 = o.white ? ['#F1ECF7', '#FFFFFF', '#D9D0E8'] : o.moss ? ['#7C8A6A', '#94A27F', '#5F6E50'] : ['#4A4458', '#5E5870', '#3B3548']; sh(16); c.fillStyle = P1[0]; c.fillRect(x - 12, y - 80, 24, 80); c.fillStyle = P1[1]; c.fillRect(x - 12, y - 80, 8, 80); c.fillStyle = P1[2]; c.fillRect(x - 16, y - 86, 32, 8); c.fillRect(x - 16, y - 8, 32, 8); if (o.moss) { c.fillStyle = '#4E7A3A'; c.beginPath(); c.ellipse(x - 4, y - 40, 9, 14, 0.3, 0, 7); c.fill(); } return true; }
+      case 'throne': { sh(30); if (o.gold) { c.fillStyle = '#E5B22B'; rr(c, x - 30, y - 96, 60, 76, 12); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 20, y - 86, 40, 56, 8); c.fill(); c.fillStyle = '#C99A12'; c.fillRect(x - 34, y - 30, 68, 30); return true; } c.fillStyle = '#2B2638'; rr(c, x - 26, y - 90, 52, 70, 10); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 18, y - 80, 36, 50, 8); c.fill(); c.fillStyle = '#3B3548'; c.fillRect(x - 30, y - 30, 60, 30); c.strokeStyle = '#B197FC'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y - 62, 9, 0, 5.2); c.stroke(); c.fillStyle = `rgba(190,140,255,${0.5 + Math.sin(t * 2) * 0.3})`; c.beginPath(); c.arc(x, y - 96, 5, 0, 7); c.fill(); return true; }
       case 'brazier': sh(10); c.fillStyle = '#343A40'; c.fillRect(x - 3, y - 20, 6, 20); c.fillStyle = '#495057'; c.beginPath(); c.moveTo(x - 12, y - 26); c.lineTo(x + 12, y - 26); c.lineTo(x + 7, y - 18); c.lineTo(x - 7, y - 18); c.closePath(); c.fill(); c.fillStyle = REGION.id === 'festung' || REGION.id === 'festungswald' ? `rgba(180,110,255,.9)` : `rgba(255,150,40,.9)`; c.beginPath(); c.moveTo(x - 8, y - 26); c.quadraticCurveTo(x, y - 46 - Math.sin(t * 10 + x) * 4, x + 8, y - 26); c.fill(); return true;
       case 'exitsign': { c.fillStyle = '#6B4320'; c.fillRect(x - 2, y - 30, 4, 30); c.font = '800 9px system-ui,sans-serif'; const w = c.measureText(o.txt).width + 18; c.fillStyle = '#C99A63'; c.beginPath(); c.moveTo(x - w / 2, y - 40); c.lineTo(x + w / 2 - 6, y - 40); c.lineTo(x + w / 2, y - 33); c.lineTo(x + w / 2 - 6, y - 26); c.lineTo(x - w / 2, y - 26); c.closePath(); c.fill(); c.fillStyle = '#3A2A1E'; c.textAlign = 'center'; c.fillText(o.txt, x - 3, y - 30); return true; }
     }
@@ -8416,7 +8694,7 @@ const WELT_PHASE = 'Charlie';
     for (let cls = 1; cls <= 6; cls++) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const t = T(x, y); if (t < 0 || CLS[t] !== cls) continue;
       if (t === BRIDGE && (T(x, y - 1) === DEEP || T(x, y + 1) === DEEP)) continue;
-      c.fillStyle = t === BRIDGE ? colOf(T(x, y - 1) === BOG || T(x, y + 1) === BOG ? BOG : SHALLOW) : colOf(t);
+      c.fillStyle = t === BRIDGE ? colOf(T(x, y - 1) === BOG || T(x, y + 1) === BOG ? BOG : SHALLOW) : t === FENCE ? colOf(REGION.def.ground ?? GRASS) : colOf(t);
       rr(c, x * TS - 5, y * TS - 5, TS + 10, TS + 10, 13); c.fill();
     }
     // Details
@@ -8484,6 +8762,20 @@ const WELT_PHASE = 'Charlie';
         for (let s2 = 0; s2 < len; s2 += 9) { const px = (ax + 0.5) * TS + ux * s2, py = (ay + 0.5) * TS + uy * s2; c.beginPath(); c.moveTo(px - uy * 11, py + ux * 11); c.lineTo(px + uy * 11, py - ux * 11); c.stroke(); }
       }
       for (const off of [-7, 7]) { c.strokeStyle = '#ADB5BD'; c.lineWidth = 2.5; c.beginPath(); RAILS.forEach(([x, y], i) => { const nx = RAILS[Math.min(i + 1, RAILS.length - 1)], pv = RAILS[Math.max(i - 1, 0)], dx = nx[0] - pv[0], dy = nx[1] - pv[1], l = Math.hypot(dx, dy) || 1; const px = (x + 0.5) * TS - dy / l * off, py = (y + 0.5) * TS + dx / l * off; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); }
+    }
+    // Zäune: Pfosten mit Latten bzw. Seil zu den Nachbar-Zaunfeldern
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      if (T(x, y) !== FENCE) continue;
+      const X = x * TS + 16, Y = y * TS + 20, sty = REGION.def.fence || 'wood';
+      c.strokeStyle = sty === 'rope' ? '#C9A46A' : sty === 'snow' ? '#6B4320' : '#8B5A2B'; c.lineWidth = sty === 'rope' ? 1.8 : 3.4; c.lineCap = 'round';
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+        if (T(x + dx, y + dy) !== FENCE) continue;
+        if (dx && dy && (T(x + dx, y) === FENCE || T(x, y + dy) === FENCE)) continue;
+        for (const hh of sty === 'rope' ? [9] : [7, 14]) { c.beginPath(); c.moveTo(X, Y - hh); c.lineTo(X + dx * TS, Y + dy * TS - hh); c.stroke(); }
+      }
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(X, Y + 1, 6, 2.4, 0, 0, 7); c.fill();
+      c.fillStyle = sty === 'snow' ? '#5E3D20' : '#6B4320'; rr(c, X - 3, Y - 18, 6, 19, 2); c.fill();
+      if (sty === 'snow') { c.fillStyle = '#F8FBFF'; c.beginPath(); c.ellipse(X, Y - 18, 4.5, 2.5, 0, 0, 7); c.fill(); }
     }
     // Felsen und Mauern: Vorderseite, wo unten keine Wand mehr ist
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
@@ -8833,7 +9125,8 @@ const WELT_PHASE = 'Charlie';
     // Steuer-Knauf: erscheint, wo der Daumen hinfasst
     const JR = 56;
     cv.addEventListener('pointerdown', e => {
-      if (joy) return;
+      // ein neuer Finger übernimmt immer (kein „hängender“ Knauf mehr)
+      if (joy && joy.id !== e.pointerId) { try { cv.releasePointerCapture(joy.id); } catch (_) {} }
       const r = cv.getBoundingClientRect();
       joy = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, dx: 0, dy: 0 };
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -8844,12 +9137,17 @@ const WELT_PHASE = 'Charlie';
       const r = cv.getBoundingClientRect();
       let dx = e.clientX - r.left - joy.ox, dy = e.clientY - r.top - joy.oy;
       const d = Math.hypot(dx, dy);
-      if (d > JR * 1.6) { joy.ox += dx * (1 - JR * 1.6 / d); joy.oy += dy * (1 - JR * 1.6 / d); dx = e.clientX - r.left - joy.ox; dy = e.clientY - r.top - joy.oy; }   // Knauf wandert mit
-      joy.dx = dx; joy.dy = dy;
+      if (d > JR * 2.2) { joy.ox += dx * (1 - JR * 2.2 / d); joy.oy += dy * (1 - JR * 2.2 / d); dx = e.clientX - r.left - joy.ox; dy = e.clientY - r.top - joy.oy; }   // Knauf wandert erst sehr spät mit
+      joy.dx = dx; joy.dy = dy; joy.seen = performance.now();
     });
     const up = e => { if (joy && e.pointerId === joy.id) joy = null; };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    const kd = e => { keys[e.key] = e.type === 'keydown'; if (e.key.startsWith('Arrow')) e.preventDefault(); };
+    const release = () => { joy = null; for (const k in keys) keys[k] = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
+    window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+    const tend = e => { if (!e.touches || e.touches.length === 0) joy = null; };
+    window.addEventListener('touchend', tend, true); window.addEventListener('touchcancel', tend, true);
+    window.addEventListener('blur', release); document.addEventListener('visibilitychange', release);
+    const kd = e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = e.type === 'keydown'; if (e.key.startsWith('Arrow')) e.preventDefault(); };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', kd);
     miniC.onclick = () => { big = !big; miniC.classList.toggle('big', big); Snd.play('click'); };
     window.addEventListener('resize', fit);
@@ -8880,7 +9178,7 @@ const WELT_PHASE = 'Charlie';
     // Übergang in ein anderes Gebiet
     let busy = false;
     function travel(e) {
-      busy = true; H.vx = H.vy = 0; fadeEl.classList.add('on'); Snd.play('swish');
+      busy = true; H.vx = H.vy = 0; fadeEl.classList.add('on'); Snd.play('swish'); a.querySelector('.wl-say').classList.remove('show'); sayT = 0;
       setTimeout(() => {
         saveSeen(REGION.id, seen);
         const from = REGION.id;
@@ -8910,8 +9208,15 @@ const WELT_PHASE = 'Charlie';
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
       const vmax = [0, 62, 118, 200][gait] * slow;
-      const tx = ix * vmax, ty = iy * vmax, acc = Math.min(1, dt * (gait ? 7 : 9));
-      H.vx += (tx - H.vx) * acc; H.vy += (ty - H.vy) * acc;
+      // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
+      const tx = ix * vmax, ty = iy * vmax;
+      if (gait) {
+        const cur = Math.hypot(H.vx, H.vy), want = vmax, ns = cur + (want - cur) * Math.min(1, dt * 6);
+        const ang = Math.atan2(H.vy, H.vx), tang = Math.atan2(ty, tx);
+        let da = tang - ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+        const na = cur < 10 ? tang : ang + da * Math.min(1, dt * 14);
+        H.vx = Math.cos(na) * ns; H.vy = Math.sin(na) * ns;
+      } else { const acc = Math.min(1, dt * 10); H.vx += (0 - H.vx) * acc; H.vy += (0 - H.vy) * acc; if (Math.hypot(H.vx, H.vy) < 4) H.vx = H.vy = 0; }
       const sp = Math.hypot(H.vx, H.vy);
       H.gait = sp < 8 ? 0 : sp < 85 * slow ? 1 : sp < 160 * slow ? 2 : 3;
       if (Math.abs(H.vx) > 8) H.face = H.vx > 0 ? 1 : -1;
@@ -8920,9 +9225,14 @@ const WELT_PHASE = 'Charlie';
       // Bewegung mit Gleiten an Hindernissen
       const nx = H.x + H.vx * dt, ny = H.y + H.vy * dt;
       if (free(nx, ny, H.x, H.y)) { H.x = nx; H.y = ny; }
-      else if (free(nx, H.y, H.x, H.y)) { H.x = nx; H.vy *= 0.5; }
-      else if (free(H.x, ny, H.x, H.y)) { H.y = ny; H.vx *= 0.5; }
-      else { H.vx *= 0.3; H.vy *= 0.3; }
+      else if (Math.abs(H.vx) > 1 && free(nx, H.y, H.x, H.y)) { H.x = nx; }          // an Hindernissen entlang gleiten
+      else if (Math.abs(H.vy) > 1 && free(H.x, ny, H.x, H.y)) { H.y = ny; }
+      else {
+        // um Ecken herum: kleines Ausweichen quer zur Laufrichtung
+        const sp2 = Math.hypot(H.vx, H.vy) || 1, px = -H.vy / sp2, py = H.vx / sp2, st = Math.min(3, sp2 * dt);
+        if (free(H.x + px * st + H.vx * dt * 0.3, H.y + py * st + H.vy * dt * 0.3, H.x, H.y)) { H.x += px * st; H.y += py * st; }
+        else if (free(H.x - px * st + H.vx * dt * 0.3, H.y - py * st + H.vy * dt * 0.3, H.x, H.y)) { H.x -= px * st; H.y -= py * st; }
+      }
       // Hufgeräusch und Staub
       if (H.gait) {
         stepT -= dt * [0, 2.2, 3.4, 4.2][H.gait];
@@ -8940,6 +9250,7 @@ const WELT_PHASE = 'Charlie';
       // erkunden, Tore, Sprechblase
       const ti = cty0 * MW + ctx0; if (ti !== lastSeenTile) { lastSeenTile = ti; reveal(ctx0, cty0); }
       if (sayT > 0) { sayT -= dt; if (sayT <= 0) a.querySelector('.wl-say').classList.remove('show'); }
+      { const now = Date.now(); for (const o of REGCACHE[REGION.id].talk) if (Math.hypot(H.x - o.x, H.y - o.y) < 70 && !(o.said > now - 9000)) { o.said = now; say(o.talk); Snd.play('pop'); } }
       for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1) { travel(e); break; }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
       gaitEl.textContent = ['', '🐴 Schritt', '🐎 Trab', '💨 Galopp'][H.gait] + (H.wade ? ' · 💦 im Wasser' : '');
