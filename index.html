@@ -946,7 +946,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.16';
+const APP_VERSION = '1.19.17';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1607,6 +1607,157 @@ function horseSVG(horse, opts = {}) {
     s += `<path d="M${f(sx - 2)},${f(sy + 4)} L${f(sx - 2)},${f(cy + ry * 0.62)}" stroke="#5A3A20" stroke-width="3"/><rect x="${f(sx - 7)}" y="${f(cy + ry * 0.6)}" width="10" height="7" rx="2" fill="none" stroke="#B9B9B9" stroke-width="2.4"/>`;
     return s;
   }
+  // ---------- Klassen-Kleidung (nur im Abenteuer: horse.outfit = Klasse) ----------
+  const OF = horse.outfit;
+  function hemPath(x0, x1, yTop, yBot, waves, amp, round) {
+    // Decke über den Rücken mit welligem/zackigem Saum
+    let d = `M${f(x0)},${f(backY(x0) + 2)} `;
+    for (let i = 1; i <= 12; i++) { const x = x0 + (x1 - x0) * i / 12; d += `L${f(x)},${f(backY(x) - 3)} `; }
+    d += `L${f(x1 + 2)},${f(yBot)} `;
+    for (let i = waves; i >= 1; i--) {
+      const xa = x0 + (x1 - x0) * i / waves, xb = x0 + (x1 - x0) * (i - 1) / waves, xm = (xa + xb) / 2;
+      d += round ? `Q${f(xm)},${f(yBot + amp)} ${f(xb)},${f(yBot)} ` : `L${f(xm)},${f(yBot + amp)} L${f(xb)},${f(yBot)} `;
+    }
+    return d + 'Z';
+  }
+  function outfitBody() {
+    if (!OF || lie) return '';
+    const k = rx / 80, x0 = cx - rx * 0.78, x1 = cx + rx * 0.62;
+    if (OF === 'krieger') {
+      const yb = cy + ry * 0.5;
+      let s = `<path d="${hemPath(x0 - 4, x1 + 4, 0, yb + 4, 7, 14 * k, true)}" fill="#C92A2A"/><path d="${hemPath(x0 - 4, x1 + 4, 0, yb + 4, 7, 14 * k, true)}" fill="none" stroke="#FCC419" stroke-width="${f(2.5 * k)}"/>`;
+      s += `<linearGradient id="${id}stl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F3F5"/><stop offset=".5" stop-color="#ADB5BD"/><stop offset="1" stop-color="#868E96"/></linearGradient>`;
+      s += `<g clip-path="url(#${id}cbody)"><path d="${hemPath(x0 + 6, x1 - 4, 0, cy + ry * 0.12, 1, 0, true)}" fill="url(#${id}stl)"/>`;
+      for (let i = 1; i < 4; i++) { const x = x0 + (x1 - x0) * i / 4; s += `<path d="M${f(x)},${f(backY(x) - 4)} L${f(x)},${f(cy + ry * 0.12)}" stroke="#6C757D" stroke-width="${f(1.6 * k)}"/>`; }
+      for (let i = 0; i < 9; i++) { const x = x0 + 12 + (x1 - x0 - 24) * i / 8; s += `<circle cx="${f(x)}" cy="${f(cy + ry * 0.04)}" r="${f(1.8 * k)}" fill="#495057"/>`; }
+      s += `</g>`;
+      // Wappenschild
+      const wx = cx - rx * 0.05, wy = cy + ry * 0.28, ws = 13 * k;
+      s += `<path d="M${f(wx - ws)},${f(wy - ws)} L${f(wx + ws)},${f(wy - ws)} L${f(wx + ws)},${f(wy + ws * 0.2)} Q${f(wx + ws)},${f(wy + ws * 1.1)} ${f(wx)},${f(wy + ws * 1.4)} Q${f(wx - ws)},${f(wy + ws * 1.1)} ${f(wx - ws)},${f(wy + ws * 0.2)} Z" fill="#1C7ED6" stroke="#FCC419" stroke-width="${f(2 * k)}"/>`;
+      s += `<path d="M${f(wx)},${f(wy - ws * 0.7)} L${f(wx)},${f(wy + ws * 0.95)} M${f(wx - ws * 0.6)},${f(wy - ws * 0.05)} L${f(wx + ws * 0.6)},${f(wy - ws * 0.05)}" stroke="#FCC419" stroke-width="${f(3 * k)}" stroke-linecap="round"/>`;
+      return s;
+    }
+    if (OF === 'magier') {
+      const yb = cy + ry * 0.82;
+      let s = `<path d="${hemPath(x0 - 6, x1 + 6, 0, yb, 6, 9 * k, true)}" fill="#3B5BDB"/>`;
+      s += `<path d="M${f(x0 - 4)},${f(yb - 4)} ${Array.from({ length: 7 }, (_, i) => `L${f(x0 - 4 + (x1 - x0 + 8) * i / 6)},${f(yb - 4 + (i % 2) * 6 * k)}`).join(' ')}" stroke="#FCC419" stroke-width="${f(3 * k)}" fill="none"/>`;
+      for (const [dx, dy, r] of [[-0.45, 0.1, 6], [0.05, 0.45, 5], [0.35, 0.05, 4], [-0.2, 0.55, 4], [-0.6, 0.5, 3]]) s += `<path d="${starPath(cx + rx * dx, cy + ry * dy, r * k, r * k * 0.45)}" fill="#FFE066"/>`;
+      const mxx = cx + rx * 0.25, myy = cy + ry * 0.62;
+      s += `<path d="M${f(mxx + 6 * k)},${f(myy - 7 * k)} A${f(7 * k)},${f(7 * k)} 0 1 0 ${f(mxx + 6 * k)},${f(myy + 7 * k)} A${f(5 * k)},${f(5 * k)} 0 1 1 ${f(mxx + 6 * k)},${f(myy - 7 * k)} Z" fill="#E5DBFF"/>`;
+      s += `<circle cx="${f(A.x - 4)}" cy="${f(A.y + 6)}" r="${f(6 * k)}" fill="#FCC419" stroke="#E67700" stroke-width="${f(1.5 * k)}"/>`;
+      return s;
+    }
+    if (OF === 'barbar') {
+      const yb = cy + ry * 0.38;
+      let s = `<path d="${hemPath(x0 + 2, x1 - 2, 0, yb, 9, 12 * k, false)}" fill="#8D6E63"/>`;
+      for (let i = 0; i < 22; i++) { const x = x0 + 8 + (x1 - x0 - 16) * ((i * 37) % 22) / 22, y = backY(x) + 6 + ((i * 13) % 5) * (yb - backY(x) - 6) / 5; s += `<path d="M${f(x)},${f(y)} q${f(3 * k)},${f(4 * k)} ${f(1 * k)},${f(8 * k)}" stroke="#5D4037" stroke-width="${f(1.6 * k)}" fill="none"/>`; }
+      // Lederriemen + Schnalle
+      s += `<path d="M${f(A.x + 4)},${f(A.y + 10)} Q${f(cx + rx * 0.55)},${f(cy + ry * 0.6)} ${f(cx + rx * 0.2)},${f(cy + ry * 0.92)}" stroke="#5D4037" stroke-width="${f(6 * k)}" fill="none"/>`;
+      s += `<rect x="${f(cx + rx * 0.42 - 6 * k)}" y="${f(cy + ry * 0.5 - 5 * k)}" width="${f(12 * k)}" height="${f(10 * k)}" rx="2" fill="none" stroke="#ADB5BD" stroke-width="${f(2.4 * k)}"/>`;
+      // Schulterplatte mit Stacheln
+      const sx = A.x - 6, sy = backY(A.x - 6) + 4;
+      s += `<path d="M${f(sx - 18 * k)},${f(sy + 10 * k)} Q${f(sx)},${f(sy - 10 * k)} ${f(sx + 18 * k)},${f(sy + 10 * k)} Z" fill="#495057"/>`;
+      for (const dx of [-10, 0, 10]) s += `<path d="M${f(sx + dx * k - 3 * k)},${f(sy + 2 * k)} L${f(sx + dx * k)},${f(sy - 9 * k)} L${f(sx + dx * k + 3 * k)},${f(sy + 2 * k)} Z" fill="#DEE2E6"/>`;
+      return s;
+    }
+    if (OF === 'bogen') {
+      const yb = cy + ry * 0.45;
+      let s = `<path d="${hemPath(x0 + 8, x1, 0, yb, 8, 10 * k, false)}" fill="#2B8A3E"/><path d="${hemPath(x0 + 8, x1, 0, yb, 8, 10 * k, false)}" fill="none" stroke="#1B5E20" stroke-width="${f(1.6 * k)}"/>`;
+      // Köcher mit Pfeilen
+      const qx = cx - rx * 0.52, qy = cy - ry * 0.25;
+      s += `<g transform="rotate(-28 ${f(qx)} ${f(qy)})">`;
+      for (const [dx, col] of [[-5, '#FA5252'], [0, '#F8F9FA'], [5, '#FA5252']]) s += `<path d="M${f(qx + dx * k)},${f(qy - 26 * k)} l${f(-3 * k)},${f(-9 * k)} l${f(3 * k)},${f(3 * k)} l${f(3 * k)},${f(-3 * k)} Z" fill="${col}"/><path d="M${f(qx + dx * k)},${f(qy - 26 * k)} L${f(qx + dx * k)},${f(qy - 14 * k)}" stroke="#8B5A2B" stroke-width="${f(1.4 * k)}"/>`;
+      s += `<rect x="${f(qx - 9 * k)}" y="${f(qy - 16 * k)}" width="${f(18 * k)}" height="${f(40 * k)}" rx="${f(5 * k)}" fill="#8B5A2B" stroke="#5E3D20" stroke-width="${f(1.6 * k)}"/><path d="M${f(qx - 9 * k)},${f(qy - 8 * k)} h${f(18 * k)} M${f(qx - 9 * k)},${f(qy + 16 * k)} h${f(18 * k)}" stroke="#FCC419" stroke-width="${f(2 * k)}"/></g>`;
+      return s;
+    }
+    if (OF === 'druide') {
+      const yb = cy + ry * 0.5;
+      let s = `<path d="${hemPath(x0 + 2, x1, 0, yb, 8, 12 * k, true)}" fill="#5C940D"/>`;
+      const greens = ['#74B816', '#94D82D', '#5C940D', '#82C91E'];
+      for (let i = 0; i < 18; i++) {
+        const x = x0 + 10 + (x1 - x0 - 16) * (i % 6) / 5 + (Math.floor(i / 6) % 2) * 6 * k, y = backY(x) + 6 + Math.floor(i / 6) * (yb - backY(x) - 4) / 3;
+        s += `<path d="M${f(x)},${f(y)} q${f(7 * k)},${f(-2 * k)} ${f(10 * k)},${f(8 * k)} q${f(-8 * k)},${f(1 * k)} ${f(-10 * k)},${f(-8 * k)} Z" fill="${greens[i % 4]}" transform="rotate(${(i * 47) % 70 - 20} ${f(x)} ${f(y)})"/>`;
+      }
+      for (const [dx, dy, c] of [[-0.4, 0.3, '#FFF3BF'], [0.15, 0.4, '#FCC2D7'], [0.4, 0.1, '#FFF3BF']]) { const x = cx + rx * dx, y = cy + ry * dy; for (let p = 0; p < 5; p++) { const a = p * 1.2566; s += `<circle cx="${f(x + Math.cos(a) * 3 * k)}" cy="${f(y + Math.sin(a) * 3 * k)}" r="${f(2.4 * k)}" fill="${c}"/>`; } s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.8 * k)}" fill="#FAB005"/>`; }
+      return s;
+    }
+    if (OF === 'abenteurer') {
+      let s = `<path d="${hemPath(x0 + 14, x1 - 8, 0, cy + ry * 0.2, 5, 8 * k, true)}" fill="#4E6E81"/><path d="${hemPath(x0 + 14, x1 - 8, 0, cy + ry * 0.2, 5, 8 * k, true)}" fill="none" stroke="#2F4858" stroke-width="${f(1.6 * k)}"/>`;
+      s += `<path d="M${f(A.x)},${f(A.y + 8)} Q${f(cx)},${f(cy + ry * 0.3)} ${f(cx - rx * 0.35)},${f(cy + ry * 0.55)}" stroke="#5E3D20" stroke-width="${f(3.5 * k)}" fill="none"/>`;
+      s += `<rect x="${f(cx - rx * 0.5)}" y="${f(cy + ry * 0.4)}" width="${f(24 * k)}" height="${f(18 * k)}" rx="${f(4 * k)}" fill="#8B5A2B" stroke="#5E3D20" stroke-width="${f(1.5 * k)}"/><path d="M${f(cx - rx * 0.5)},${f(cy + ry * 0.4 + 6 * k)} h${f(24 * k)}" stroke="#5E3D20" stroke-width="${f(1.5 * k)}"/>`;
+      return s;
+    }
+    return '';
+  }
+  function outfitNeck() {
+    if (!OF || lie) return '';
+    const p = t => bez(M0, M1, M2, t), k = rx / 80;
+    if (OF === 'krieger') {
+      // Halsberge: Stahlkragen am Halsansatz
+      const a = { x: A.x - 8, y: A.y + 2 }, b = { x: A.x + 34 * k, y: A.y + 40 * k }, c2 = { x: A.x + 30 * k, y: A.y - 4 };
+      let s = `<path d="M${f(a.x)},${f(a.y)} Q${f(c2.x)},${f(c2.y)} ${f(b.x)},${f(b.y)} L${f(b.x - 12 * k)},${f(b.y + 8 * k)} Q${f(c2.x - 14 * k)},${f(c2.y + 14 * k)} ${f(a.x - 2)},${f(a.y + 14 * k)} Z" fill="#CED4DA" stroke="#868E96" stroke-width="1.6"/>`;
+      for (let i = 1; i < 4; i++) { const t = i / 4, x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c2.x + t * t * b.x, y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c2.y + t * t * b.y; s += `<circle cx="${f(x - 3 * k)}" cy="${f(y + 6 * k)}" r="${f(1.8 * k)}" fill="#495057"/>`; }
+      return s;
+    }
+    if (OF === 'barbar') {
+      const a = { x: hx - R * 0.35, y: hy + R * 0.85 }, b = { x: A.x + 18, y: A.y + 22 };
+      let s = `<path d="M${f(a.x)},${f(a.y)} Q${f((a.x + b.x) / 2 + 14)},${f((a.y + b.y) / 2 + 16)} ${f(b.x)},${f(b.y)}" stroke="#5D4037" stroke-width="2.4" fill="none"/>`;
+      for (let i = 1; i < 6; i++) { const t = i / 6, x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * ((a.x + b.x) / 2 + 14) + t * t * b.x, y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * ((a.y + b.y) / 2 + 16) + t * t * b.y; s += `<path d="M${f(x - 3)},${f(y)} L${f(x)},${f(y + 9)} L${f(x + 3)},${f(y)} Z" fill="#F8F0E3" stroke="#ADB5BD" stroke-width=".8"/>`; }
+      return s;
+    }
+    if (OF === 'abenteurer') {
+      const col = OF === 'abenteurer' ? '#E03131' : '#5C940D', a = { x: hx - R * 0.42, y: hy + R * 0.78 }, b = { x: A.x + 14, y: A.y + 18 };
+      return `<path d="M${f(a.x)},${f(a.y)} Q${f((a.x + b.x) / 2 + 10)},${f((a.y + b.y) / 2 + 14)} ${f(b.x)},${f(b.y)}" stroke="${col}" stroke-width="${f(9 * hs)}" fill="none" stroke-linecap="round"/><path d="M${f((a.x + b.x) / 2 + 6)},${f((a.y + b.y) / 2 + 10)} l${f(-6 * hs)},${f(16 * hs)} l${f(10 * hs)},${f(-2 * hs)} Z" fill="${col}"/>`;
+    }
+    if (OF === 'druide') {
+      let s = ''; const a = { x: hx - R * 0.4, y: hy + R * 0.8 }, b = { x: A.x + 14, y: A.y + 18 };
+      for (let i = 0; i <= 6; i++) { const t = i / 6, x = a.x + (b.x - a.x) * t + Math.sin(t * 3.1) * 12, y = a.y + (b.y - a.y) * t + Math.sin(t * 3.1) * 10; s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(3.4 * hs)}" fill="${['#FCC2D7', '#FFF3BF', '#D0BFFF'][i % 3]}"/><path d="M${f(x + 3)},${f(y + 2)} q5,1 7,6 q-5,0 -7,-6 Z" fill="#74B816"/>`; }
+      return s;
+    }
+    return '';
+  }
+  function outfitHead() {
+    if (!OF || lie) return '';
+    const tx = hx - R * 0.35, ty = hy - R * 0.92;
+    if (OF === 'krieger') {
+      // Rossstirn (Kopfplatte) + Federbusch
+      let s = `<path d="M${f(hx - R * 0.35)},${f(hy - R * 0.72)} Q${f(hx + R * 0.35)},${f(hy - R * 0.85)} ${f(hx + R * 0.7)},${f(hy - R * 0.25)} L${f(mx + mrx * 0.15)},${f(my - mry * 0.75)} Q${f(mx - mrx * 0.2)},${f(my - mry * 0.2)} ${f(hx + R * 0.2)},${f(hy + R * 0.15)} Q${f(hx - R * 0.25)},${f(hy - R * 0.2)} ${f(hx - R * 0.35)},${f(hy - R * 0.72)} Z" fill="#CED4DA" stroke="#868E96" stroke-width="2"/>`;
+      s += `<path d="M${f(hx)},${f(hy - R * 0.7)} L${f(mx - mrx * 0.1)},${f(my - mry * 0.65)}" stroke="#F1F3F5" stroke-width="2.4"/><circle cx="${f(hx + R * 0.15)}" cy="${f(hy - R * 0.45)}" r="${f(3 * hs)}" fill="#FCC419"/>`;
+      s += `<path d="M${f(tx)},${f(ty + 4)} Q${f(tx - 26 * hs)},${f(ty - 30 * hs)} ${f(tx - 40 * hs)},${f(ty - 10 * hs)} Q${f(tx - 22 * hs)},${f(ty - 14 * hs)} ${f(tx - 4)},${f(ty + 8)} Z" fill="#E03131"/><path d="M${f(tx)},${f(ty + 4)} Q${f(tx - 18 * hs)},${f(ty - 22 * hs)} ${f(tx - 30 * hs)},${f(ty - 12 * hs)}" stroke="#FA5252" stroke-width="2" fill="none"/>`;
+      return s;
+    }
+    if (OF === 'magier') {
+      const bx = hx - R * 0.25, by = hy - R * 0.78, w = 46 * hs, h = 70 * hs;
+      let s = `<g transform="rotate(-14 ${f(bx)} ${f(by)})"><ellipse cx="${f(bx)}" cy="${f(by)}" rx="${f(w)}" ry="${f(9 * hs)}" fill="#364FC7"/>`;
+      s += `<path d="M${f(bx - w * 0.55)},${f(by - 2)} Q${f(bx - w * 0.2)},${f(by - h * 0.6)} ${f(bx - w * 0.15)},${f(by - h)} Q${f(bx - w * 0.5)},${f(by - h * 1.05)} ${f(bx - w * 0.8)},${f(by - h * 0.85)} Q${f(bx - w * 0.3)},${f(by - h * 0.95)} ${f(bx - w * 0.05)},${f(by - h * 0.85)} Q${f(bx + w * 0.3)},${f(by - h * 0.4)} ${f(bx + w * 0.55)},${f(by - 2)} Z" fill="#3B5BDB"/>`;
+      s += `<path d="M${f(bx - w * 0.55)},${f(by - 6 * hs)} Q${f(bx)},${f(by - 13 * hs)} ${f(bx + w * 0.55)},${f(by - 6 * hs)}" stroke="#FCC419" stroke-width="${f(5 * hs)}" fill="none"/>`;
+      s += `<path d="${starPath(bx - w * 0.05, by - h * 0.45, 7 * hs, 3 * hs)}" fill="#FFE066"/><path d="${starPath(bx + w * 0.22, by - h * 0.2, 4 * hs, 1.8 * hs)}" fill="#FFE066"/><circle cx="${f(bx - w * 0.8)}" cy="${f(by - h * 0.85)}" r="${f(4 * hs)}" fill="#FFE066"/></g>`;
+      return s;
+    }
+    if (OF === 'barbar') {
+      const bx = hx - R * 0.3, by = hy - R * 0.72;
+      let s = `<path d="M${f(bx - 22 * hs)},${f(by + 6 * hs)} Q${f(bx)},${f(by - 28 * hs)} ${f(bx + 24 * hs)},${f(by + 4 * hs)} Z" fill="#495057"/><path d="M${f(bx - 22 * hs)},${f(by + 5 * hs)} L${f(bx + 24 * hs)},${f(by + 3 * hs)}" stroke="#ADB5BD" stroke-width="${f(4 * hs)}"/>`;
+      s += `<path d="M${f(bx - 18 * hs)},${f(by - 2 * hs)} Q${f(bx - 40 * hs)},${f(by - 10 * hs)} ${f(bx - 36 * hs)},${f(by - 38 * hs)} Q${f(bx - 30 * hs)},${f(by - 18 * hs)} ${f(bx - 12 * hs)},${f(by - 10 * hs)} Z" fill="#F1E3C6" stroke="#C9B48A" stroke-width="1.2"/>`;
+      s += `<path d="M${f(bx + 18 * hs)},${f(by - 4 * hs)} Q${f(bx + 40 * hs)},${f(by - 12 * hs)} ${f(bx + 34 * hs)},${f(by - 40 * hs)} Q${f(bx + 28 * hs)},${f(by - 20 * hs)} ${f(bx + 10 * hs)},${f(by - 12 * hs)} Z" fill="#F1E3C6" stroke="#C9B48A" stroke-width="1.2"/>`;
+      s += `<path d="M${f(hx + R * 0.1)},${f(hy + R * 0.05)} l${f(14 * hs)},${f(4 * hs)} M${f(hx + R * 0.05)},${f(hy + R * 0.25)} l${f(14 * hs)},${f(4 * hs)}" stroke="#1C7ED6" stroke-width="${f(3.4 * hs)}" stroke-linecap="round"/>`;
+      return s;
+    }
+    if (OF === 'bogen') {
+      const bx = hx - R * 0.28, by = hy - R * 0.8;
+      let s = `<path d="M${f(bx - 28 * hs)},${f(by + 6 * hs)} Q${f(bx - 4 * hs)},${f(by - 30 * hs)} ${f(bx + 30 * hs)},${f(by + 2 * hs)} Q${f(bx + 4 * hs)},${f(by - 4 * hs)} ${f(bx - 28 * hs)},${f(by + 6 * hs)} Z" fill="#2B8A3E"/><path d="M${f(bx - 30 * hs)},${f(by + 6 * hs)} Q${f(bx)},${f(by - 2 * hs)} ${f(bx + 32 * hs)},${f(by + 2 * hs)}" stroke="#1B5E20" stroke-width="${f(4 * hs)}" fill="none"/>`;
+      s += `<path d="M${f(bx - 6 * hs)},${f(by - 12 * hs)} Q${f(bx - 30 * hs)},${f(by - 40 * hs)} ${f(bx - 46 * hs)},${f(by - 30 * hs)} Q${f(bx - 26 * hs)},${f(by - 26 * hs)} ${f(bx - 6 * hs)},${f(by - 8 * hs)} Z" fill="#E03131"/>`;
+      return s;
+    }
+    if (OF === 'druide') {
+      const bx = hx - R * 0.35, by = hy - R * 0.85;
+      let s = '';
+      for (const sd of [-1, 1]) { const ax = bx + sd * 12 * hs; s += `<path d="M${f(ax)},${f(by)} L${f(ax + sd * 6 * hs)},${f(by - 30 * hs)} M${f(ax + sd * 3 * hs)},${f(by - 14 * hs)} L${f(ax + sd * 14 * hs)},${f(by - 22 * hs)} M${f(ax + sd * 5 * hs)},${f(by - 24 * hs)} L${f(ax - sd * 2 * hs)},${f(by - 36 * hs)}" stroke="#8B5A2B" stroke-width="${f(4 * hs)}" stroke-linecap="round" fill="none"/>`; }
+      for (let i = 0; i < 5; i++) { const x = bx - 20 * hs + i * 10 * hs, y = by + 2 - Math.sin(i / 4 * Math.PI) * 6 * hs; s += `<path d="M${f(x)},${f(y)} q${f(6 * hs)},${f(-6 * hs)} ${f(11 * hs)},${f(0)} q${f(-6 * hs)},${f(5 * hs)} ${f(-11 * hs)},${f(0)} Z" fill="${['#74B816', '#94D82D'][i % 2]}"/>`; }
+      s += `<circle cx="${f(bx - 2)}" cy="${f(by - 4 * hs)}" r="${f(4 * hs)}" fill="#FCC2D7"/><circle cx="${f(bx - 2)}" cy="${f(by - 4 * hs)}" r="${f(1.6 * hs)}" fill="#FAB005"/>`;
+      return s;
+    }
+    return '';
+  }
   function halfter() {
     const it = item('halfter');
     if (!it) return '';
@@ -1798,6 +1949,7 @@ function horseSVG(horse, opts = {}) {
   s += `<g clip-path="url(#${id}cbody)">${pat}${dirt()}</g>`;
   if (lie) s += foldedLegs();
   s += backItem();
+  s += outfitBody();
   // Kopf + Hals in einer Gruppe (zum Fressen neigen)
   s += `<g class="${anim ? 'headgrp' : ''}">`;
   s += mane.back;
@@ -1807,6 +1959,7 @@ function horseSVG(horse, opts = {}) {
   s += `<g clip-path="url(#${id}ch)"><ellipse cx="${f(mx + 4)}" cy="${f(my + 4)}" rx="${f(mrx * 0.95)}" ry="${f(mry * 0.9)}" fill="${muzzle}" opacity=".55" transform="rotate(18 ${f(mx)} ${f(my)})"/>${faceMark()}</g>`;
   s += mane.front;
   s += neckItem();
+  s += outfitNeck();
   s += `<ellipse cx="${f(ex + 2)}" cy="${f(hy + R * 0.48)}" rx="${f(7 * hs)}" ry="${f(4.5 * hs)}" fill="#FF8FA3" opacity="${dark ? 0.22 : 0.38}"/>`;
   s += `<ellipse cx="${f(mx + mrx * 0.62)}" cy="${f(my - mry * 0.12)}" rx="${f(3.6 * hs)}" ry="${f(2.6 * hs)}" transform="rotate(25 ${f(mx + mrx * 0.62)} ${f(my)})" fill="${shade(muzzle, -0.45)}"/>`;
   s += mouthSVG();
@@ -1819,6 +1972,7 @@ function horseSVG(horse, opts = {}) {
   s += headItem('under');
   s += ear(hx - R * 0.3, hy - R * 0.8, earRot[0], true);
   s += headItem('over');
+  s += outfitHead();
   s += bow();
   s += `</g>`; // headgrp
   if (clean >= 92) s += `<path d="${starPath(cx + rx * 0.2, cy - ry * 0.55, 6, 1.8)}" fill="#FFFFFF" opacity=".9"/>`;
@@ -8509,7 +8663,7 @@ const RPG = (() => {
   function heroUnit(opt = {}) {
     const R = st(), cls = opt.cls || R.cls || 'abenteurer', lvl = opt.lvl || R.lvl;
     const alloc = opt.alloc || R.alloc;
-    const u = makeUnit({ id: 'held', name: S.horse.name || 'Held', cls, lvl, look: S.horse, pas: passives(cls, alloc), roots: opt.roots || R.roots, alloc, god: R.god, hpFrac: 1 });
+    const u = makeUnit({ id: 'held', name: S.horse.name || 'Held', cls, lvl, look: Object.assign({}, S.horse, { outfit: cls }), pas: passives(cls, alloc), roots: opt.roots || R.roots, alloc, god: R.god, hpFrac: 1 });
     applyGear(u, R.equip || {});
     u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp.held ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
     return u;
@@ -8518,7 +8672,7 @@ const RPG = (() => {
     const R = st(); if (!R.companions) return [];
     return COMPANIONS.filter(c => R.companions.includes(c.id)).map(c => {
       const alloc = autoAlloc(c.cls, R.lvl);
-      const u = makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {} }, pas: passives(c.cls, alloc), alloc, god: R.god, hpFrac: 1 });
+      const u = makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {}, outfit: c.cls }, pas: passives(c.cls, alloc), alloc, god: R.god, hpFrac: 1 });
       applyGear(u, (R.cequip || {})[c.id] || {}); u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp[c.id] ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
       return u;
     });
@@ -8626,7 +8780,8 @@ const RPG = (() => {
   }
   const IMG = {};
   function img(key, svg) { if (!IMG[key]) IMG[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return IMG[key]; }
-  const ponyImg = look => img('p' + JSON.stringify([look.breed, look.coat, look.mane, look.equip]), horseSVG(look, { anim: false, mood: 'happy' }));
+  const ponyImg = look => img('p' + JSON.stringify([look.breed, look.coat, look.mane, look.equip, look.outfit, look.maneStyle, look.face]), horseSVG(look, { anim: false, mood: 'happy' }));
+  const heroLook = () => { const R = st(); return R.story === 'frei' && R.cls ? Object.assign({}, S.horse, { outfit: R.cls }) : S.horse; };
   const unitImg = u => u.look ? ponyImg(u.look) : img(u.art + u.v, artSVG(u.art, u.v));
   // kleine Symbole für Arten (statt Emojis)
   const ICO = {
@@ -9078,7 +9233,7 @@ const RPG = (() => {
       let i = 0;
       const show = () => {
         const l = lines[i];
-        el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(S.horse) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
+        el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(heroLook()) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
         Snd.play('pop');
       };
       el.addEventListener('click', () => { i++; if (i >= lines.length) { el.remove(); res(); } else show(); });
@@ -9191,7 +9346,7 @@ const RPG = (() => {
   // ---------- Prolog ----------
   const LOOK = (name, breed, coat, mane = 'natur', face = 'stern') => ({ name, breed, coat, mane, maneStyle: 'offen', face, legs: 'keine', eye: 'braun', equip: {} });
   const NW = LOOK('Nachtwind', 'friese', 'rappe'), BRUNO = LOOK('Bruno', 'kaltblut', 'brauner'), LOTTE = LOOK('Lotte', 'pony', 'palomino', 'blond');
-  const RESC = Object.fromEntries(COMPANIONS.map(c => [c.id, LOOK(c.name, c.breed, c.coat, c.mane || 'natur')]));
+  const RESC = Object.fromEntries(COMPANIONS.map(c => [c.id, Object.assign(LOOK(c.name, c.breed, c.coat, c.mane || 'natur'), { outfit: c.cls })]));
   async function prolog(api) {
     const R = st(), host = api.host;
     R.story = 'prolog'; save(); api.busy(true);
@@ -9202,8 +9357,8 @@ const RPG = (() => {
       { who: 'Lotte', look: LOTTE, t: 'Esel! Ein ganzes Heer kommt über den Fluss!' },
       { who: 'Nachtwind', look: NW, t: 'Wir halten sie auf. Du mit Schwert, Bogen und Feuer – ich mit meinen Zaubern. Los!' },
     ]);
-    const mk = (id, name, cls, look) => { const alloc = autoAlloc(cls, 15); return makeUnit({ id, name, cls, lvl: 15, look, pas: passives(cls, alloc), alloc, god: R.god }); };
-    const party = [makeUnit({ id: 'held', name: S.horse.name || 'Held', cls: 'abenteurer', lvl: 15, look: S.horse, god: R.god }), mk('nachtwind', 'Nachtwind', 'magier', NW), mk('bruno', 'Bruno', 'krieger', BRUNO), mk('lotte', 'Lotte', 'druide', LOTTE)];
+    const mk = (id, name, cls, look) => { const alloc = autoAlloc(cls, 15); return makeUnit({ id, name, cls, lvl: 15, look: Object.assign({}, look, { outfit: cls }), pas: passives(cls, alloc), alloc, god: R.god }); };
+    const party = [makeUnit({ id: 'held', name: S.horse.name || 'Held', cls: 'abenteurer', lvl: 15, look: Object.assign({}, S.horse, { outfit: 'abenteurer' }), god: R.god }), mk('nachtwind', 'Nachtwind', 'magier', NW), mk('bruno', 'Bruno', 'krieger', BRUNO), mk('lotte', 'Lotte', 'druide', LOTTE)];
     const scene = api.scene();
     let r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Die Brücke', music: 'k_heimat', intro: 'Tippe ein Pony an, dann eine Fähigkeit, dann ein Ziel.', enemies: [{ key: 'esel', lvl: 12 }, { key: 'eselspeer', lvl: 12 }, { key: 'esel', lvl: 12 }] });
     if (r.result === 'win') {
@@ -10209,7 +10364,7 @@ const RPG = (() => {
   function ask(host, q) {
     return new Promise(res => {
       const el = document.createElement('div'); el.className = 'kd kd-ask'; host.appendChild(el);
-      const pic = q.look ? `<div class="kd-pic"><img src="${q.look === 'held' ? ponyImg(S.horse) : q.look.art ? img(q.look.art + (q.look.v || 0), artSVG(q.look.art, q.look.v)) : ponyImg(q.look)}"></div>` : '';
+      const pic = q.look ? `<div class="kd-pic"><img src="${q.look === 'held' ? ponyImg(heroLook()) : q.look.art ? img(q.look.art + (q.look.v || 0), artSVG(q.look.art, q.look.v)) : ponyImg(q.look)}"></div>` : '';
       el.innerHTML = `<div class="kd-box">${pic}<div class="kd-txt">${q.who ? `<b>${q.who}</b>` : ''}<p>${q.t}</p></div><div class="kd-opts">${q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join('')}</div></div>`;
       Snd.play('pop');
       el.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; Snd.play('click'); el.remove(); res(+b.dataset.o); });
@@ -10492,7 +10647,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -12641,7 +12796,7 @@ const WELT_PHASE = 'RPG 1';
     const spr = { kc, ready: false, n: 0, total: 1 + NF * 3, stand: null, walk: [], trot: [], gallop: [] };
     const make = legs => {
       const img = new Image();
-      const svg = horseSVG(S.horse, { anim: false, legs, clean: S.stats.clean, mood: 'happy' }).replace('<svg ', `<svg width="${W}" height="${Hh}" `);
+      const svg = horseSVG(RPG.heroLook(), { anim: false, legs, clean: S.stats.clean, mood: 'happy' }).replace('<svg ', `<svg width="${W}" height="${Hh}" `);
       img.onload = () => { if (++spr.n >= spr.total) spr.ready = true; };
       img.onerror = () => { spr.failed = true; };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -12711,7 +12866,7 @@ const WELT_PHASE = 'RPG 1';
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     const L = horseLook();
-    SPR = buildSprites(dpr);
+    SPR = buildSprites(dpr); let sprCls = RPG.heroLook().outfit || '';
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
@@ -12720,7 +12875,7 @@ const WELT_PHASE = 'RPG 1';
     // Pony-Fenster: Charakter · Ausrüstung (mit Taschen, Ziehen aufs Pferd) · Baum
     const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '', invWho = 'held';
     const compDef = id => RPG.COMPANIONS_DEF().find(c => c.id === id);
-    const compLook = c => ({ name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {} });
+    const compLook = c => ({ name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {}, outfit: c.cls });
     const whoEq = () => { const R = rpg(); if (invWho === 'held') return R.equip; R.cequip = R.cequip || {}; return (R.cequip[invWho] = R.cequip[invWho] || {}); };
     const SLOTPOS = { sattel: [37, 45], ruestung: [57, 66], amulett: [70, 49], hufe: [52, 91], waffe: [24, 67] };
     const bagItems = () => {
@@ -12769,7 +12924,7 @@ const WELT_PHASE = 'RPG 1';
       if (invTab === 'pony') {
         const rast = ['scheune', 'nord', 'pass', 'moor', 'kueste', 'feenwald', 'burg'], G = RPG.st(), h = RPG.heroUnit(), cn = G.cls ? RPG.CLS[G.cls].n : 'Abenteurer';
         const comps = RPG.companionUnits();
-        body = `<div class="pc-top"><div class="pc-portrait" data-god="1">${horseSVG(S.horse, { anim: false, mood: 'happy' })}</div><div class="pc-id"><div class="pc-name">${esc(S.horse.name || 'Pony')}</div><div class="pc-sub">${br.name} · ${co.name}</div>
+        body = `<div class="pc-top"><div class="pc-portrait" data-god="1">${horseSVG(RPG.heroLook(), { anim: false, mood: 'happy' })}</div><div class="pc-id"><div class="pc-name">${esc(S.horse.name || 'Pony')}</div><div class="pc-sub">${br.name} · ${co.name}</div>
           <div class="pc-badges"><span>Pferde-Level ${lv.level}</span><span>${cn} · Stufe ${G.lvl}</span>${G.god ? '<span class="god">Gott-Modus</span>' : ''}</div></div></div>
           ${G.god ? `<div class="pc-h">Kapitel springen</div><div class="pc-stages">${RPG.STAGES.map(([id, n]) => `<button data-stage="${id}">${n}</button>`).join('')}</div>` : ''}
           ${G.god ? `<div class="pc-god">Stufe wählen <button data-lv="-5">−5</button><button data-lv="-1">−1</button><b>${G.lvl}</b><button data-lv="1">+1</button><button data-lv="5">+5</button><button data-lv="50">50</button></div><div class="pc-god">Münzen <b>${(S.coins || 0).toLocaleString('de-DE')}</b> <button data-coins="1">+10.000</button></div>` : ''}
@@ -12783,8 +12938,8 @@ const WELT_PHASE = 'RPG 1';
       } else if (invTab === 'ausr') {
         const bag = bagItems(), cells = Math.max(10, Math.ceil(bag.length / 2) * 2);
         const comps = (RPG.st().companions || []).map(compDef).filter(Boolean); if (invWho !== 'held' && !comps.some(c => c.id === invWho)) invWho = 'held';
-        const who = invWho === 'held' ? null : compDef(invWho), look = who ? compLook(who) : S.horse, slots = who ? SLOTS.filter(x => x.id !== 'sattel') : SLOTS;
-        const whoRow = comps.length ? `<div class="eq-who">${[['held', S.horse.name || 'Held', S.horse]].concat(comps.map(c => [c.id, c.name, compLook(c)])).map(([id, n, lk]) => `<button data-who="${id}" class="${invWho === id ? 'on' : ''}"><img src="${RPG.ponyImg(lk)}"><span>${esc(n)}</span><small>${id === 'held' ? (RPG.st().cls ? RPG.CLS[RPG.st().cls].n : 'Abenteurer') : RPG.CLS[compDef(id).cls].n}</small></button>`).join('')}</div>` : '';
+        const who = invWho === 'held' ? null : compDef(invWho), look = who ? compLook(who) : RPG.heroLook(), slots = who ? SLOTS.filter(x => x.id !== 'sattel') : SLOTS;
+        const whoRow = comps.length ? `<div class="eq-who">${[['held', S.horse.name || 'Held', RPG.heroLook()]].concat(comps.map(c => [c.id, c.name, compLook(c)])).map(([id, n, lk]) => `<button data-who="${id}" class="${invWho === id ? 'on' : ''}"><img src="${RPG.ponyImg(lk)}"><span>${esc(n)}</span><small>${id === 'held' ? (RPG.st().cls ? RPG.CLS[RPG.st().cls].n : 'Abenteurer') : RPG.CLS[compDef(id).cls].n}</small></button>`).join('')}</div>` : '';
         body = whoRow + `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
           <div class="eq-horse"><div class="eq-stage">${horseSVG(look, { anim: false, mood: 'happy' })}
           ${slots.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
@@ -13048,6 +13203,7 @@ const WELT_PHASE = 'RPG 1';
       const [ctx0, cty0] = tileAt(H.x, H.y), ground = T(ctx0, cty0);
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
+      { const oc = RPG.heroLook().outfit || ''; if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(dpr); } }
       const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0));
       // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
       const tx = ix * vmax, ty = iy * vmax;
