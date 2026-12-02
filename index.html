@@ -940,7 +940,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.14';
+const APP_VERSION = '1.19.15';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -8402,6 +8402,8 @@ const RPG = (() => {
     grauohr: { n: 'Hauptmann Grauohr', art: 'esel', v: 3, hp: 4.2, atk: 1.45, arm: 1.6, ab: ['tritt', 'kriegsruf', 'ansturm'], esel: 1, boss: 1 },
     eselkanonier: { n: 'Esel-Kanonier', art: 'esel', v: 4, hp: 1, atk: 1.15, arm: 0.9, ab: ['tritt', 'kanone'], esel: 1 },
     eisgolem: { n: 'Eisgolem', art: 'golem', v: 2, hp: 5, atk: 1.35, arm: 2.2, ab: ['stampfen', 'eishauch', 'eisfaust'], boss: 1 },
+    rostzahn: { n: 'Hauptmann Rostzahn', art: 'esel', v: 3, hp: 5, atk: 1.45, arm: 1.8, ab: ['tritt', 'kriegsruf', 'ansturm', 'kanone'], esel: 1, boss: 1 },
+    kaeferkoenigin: { n: 'Glutkäfer-Königin', art: 'kaefer', v: 1, hp: 4.5, atk: 1.4, arm: 2, ab: ['biss', 'feuerspucke', 'stampfen'], boss: 1 },
     glutkaefer: { n: 'Glutkäfer', art: 'kaefer', v: 0, hp: 0.9, atk: 1, arm: 1.6, ab: ['biss', 'feuerspucke'] },
   };
   // Gegner in den Gebieten: id (bleibt gleich), Stelle, Stufe, Gruppe
@@ -8414,7 +8416,7 @@ const RPG = (() => {
     feenwald: [{ id: 'f1', at: [40, 74], lvl: 18, g: ['schattenwolf', 'schattenwolf'] }, { id: 'f2', at: [100, 82], lvl: 19, g: ['esel', 'eselspeer', 'eselschamane', 'esel'] }],
     burg: [{ id: 'b1', at: [70, 114], lvl: 22, g: ['esel', 'eselspeer', 'esel', 'eselschamane'] }, { id: 'b2', at: [104, 116], lvl: 24, g: ['eselhauptmann', 'esel', 'eselspeer'] }],
     eishoehle: [{ id: 'e1', at: [64, 62], lvl: 8, g: ['eisgeist', 'eisgeist'] }],
-    stollen: [{ id: 's1', at: [60, 74], lvl: 11, g: ['glutkaefer', 'glutkaefer'] }],
+    stollen: [{ id: 's1', at: [84, 66], lvl: 10, g: ['glutkaefer', 'glutkaefer'] }],
     ruinen: [{ id: 'r1', at: [30, 60], lvl: 14, g: ['moorgeist', 'irrlicht'] }],
     mine1: [{ id: 'mi1', at: [40, 20], lvl: 4, g: ['ratte', 'ratte'] }, { id: 'mi2', at: [92, 34], lvl: 6, g: ['fledermaus', 'fledermaus', 'fledermaus'] }],
     mine2: [{ id: 'mi3', at: [40, 58], lvl: 26, g: ['spinne', 'spinne'] }, { id: 'mi4', at: [80, 64], lvl: 27, g: ['spinne', 'fledermaus', 'spinne'] }],
@@ -8600,6 +8602,7 @@ const RPG = (() => {
     } else if (art === 'kaefer') {
       for (const s of [-1, 1]) for (let k = 0; k < 3; k++) g += `<path d="M${52 + k * 14} 70 q${s * 0} 10 ${s * 6 + (k - 1) * 4} 22" stroke="#212529" stroke-width="3" fill="none"/>`;
       g += `<ellipse cx="64" cy="60" rx="32" ry="20" fill="#343A40"/><path d="M64 40 L64 80" stroke="#212529" stroke-width="2"/><ellipse cx="54" cy="56" rx="8" ry="5" fill="#FF922B" opacity=".9"/><ellipse cx="76" cy="62" rx="7" ry="4" fill="#FF922B" opacity=".9"/>`;
+      if (v === 1) g += `<path d="M18 46 L20 34 L26 42 L30 30 L34 42 L40 34 L42 46 Z" fill="#FCC419" stroke="#E67700"/>`;
       g += `<circle cx="30" cy="58" r="11" fill="#212529"/><circle cx="25" cy="55" r="2.4" fill="#FF922B"/><path d="M22 50 Q12 38 8 40 M26 48 Q20 34 14 32" stroke="#212529" stroke-width="2" fill="none"/>`;
     } else if (art === 'skelett') {
       const b = '#F1F3F5';
@@ -9247,7 +9250,7 @@ const RPG = (() => {
     const isEsel = sp.g.some(k => E[k].esel);
     const boss = sp.g.find(k => E[k].boss);
     const r = await fight({ host: api.host, party, scene: api.scene(), music: fightMusic(api.region(), !!boss), lootRegion: api.region(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel || sp.when ? sp.id : null });
-    if (r.result === 'win') { await questFoe(sp.id, api); await questFoe2(sp.id, api); }
+    if (r.result === 'win') { await questFoe(sp.id, api); await questFoe2(sp.id, api); await questFoe3(sp.id, api); }
     if (r.result === 'lose') { R.hp = {}; save(); await narrate(api.host, ['Du wachst in der Rast-Scheune wieder auf.', isEsel ? 'Die Esel, die du schon besiegt hast, bleiben besiegt.' : 'Ruh dich aus und versuch es noch einmal.']); }
     return r.result;
   }
@@ -9398,6 +9401,7 @@ const RPG = (() => {
   function oreState(id, kind, region) {
     const R = st(); R.mined = R.mined || {}; R.items = R.items || [];
     if (!R.items.some(i => i.id === 'spitzhacke')) return 'Du brauchst eine Spitzhacke. In der oberen Mine steckt eine im Gestein …';
+    if (kind === 'sterneisen' && !R.items.some(i => i.id === 'meisterhacke')) return 'Sterneneisen ist zu hart für eine normale Spitzhacke. Dafür brauchst du eine Meisterhacke.';
     if (R.mined[id] === today()) return 'Hier ist für heute nichts mehr zu holen. Morgen wächst das Gestein nach.';
     if (!R.god && region === 'mine2' && R.lvl < 25) return 'Das Golderz ist zu hart. Dafür brauchst du Klassen-Stufe 25.';
     if (!R.god && region === 'mine3' && R.lvl < 40) return 'Diese Adern sind zu hart. Dafür brauchst du Klassen-Stufe 40.';
@@ -9450,7 +9454,8 @@ const RPG = (() => {
     if (r.n) R.mats[kind] = (R.mats[kind] || 0) + r.n;
     if (r.bonus) R.mats.diamant = (R.mats.diamant || 0) + 1;
     save();
-    return r.n ? `+${r.n} ${MATS[kind].n}${r.bonus ? ' und ein Diamant!' : ''}` : 'Das Gestein hält.';
+    const sc = r.n ? sternCheck() : null;
+    return r.n ? `+${r.n} ${MATS[kind].n}${r.bonus ? ' und ein Diamant!' : ''}${sc ? ' – ' + sc : ''}` : 'Das Gestein hält.';
   }
 
   // ---------- Kapitel 1: Die Spur der Esel (Heimatdorf) ----------
@@ -9467,6 +9472,11 @@ const RPG = (() => {
   K1.scouts.forEach(o => o.when = 'k1:2'); K1.bridge.forEach(o => o.when = 'k1:3'); K1.boss.when = 'k1:4';
   ITEMS_RPG = {
     goldeneerdbeere: { name: 'Goldene Erdbeere', icon: '🍓', desc: 'Sie glänzt seltsam warm. Niemand weiß, wofür sie gut ist. Noch nicht.' },
+    meisterhacke: { name: 'Meisterhacke', icon: '⛏️', desc: 'Brandts Meisterhacke. Damit kommst du sogar durch Sterneneisen.' },
+    breithufe: { name: 'Breithufe', icon: '🐾', desc: 'Breite Hufeisen aus Sterneneisen. Damit versinkt dein Pony nicht im Moor.' },
+    pflugschar: { name: 'Pflugschar', icon: '🔧', desc: 'Funkes erstes Meisterstück. Für Anton in Lindenau.' },
+    seil: { name: 'Seil', icon: '🪢', desc: 'Jörgs Seil – damit rettest du die kleine Ziege Zimt.' },
+    goldeneerdbeere2: { name: 'Zweite goldene Erdbeere', icon: '🍓', desc: 'Rostzahn hat sie verloren. Was will der Maskierte nur mit diesen Erdbeeren?' },
     eisstollen: { name: 'Eisstollen', icon: '🧊', desc: 'Geschenk des Frost-Clans. Damit rutscht dein Pony auf keinem Eis mehr aus.' },
     wolle: { name: 'Wollballen', icon: '🧶', desc: 'Weiche Wolle von Ingas Schafen. Für Mina in Lindenau.' },
     frostdecke: { name: 'Frostdecke', icon: '🧣', desc: 'Doppelt gewebt von Mina. Im Norden frierst du nur noch halb so schnell.' },
@@ -9491,7 +9501,7 @@ const RPG = (() => {
   }
   function questLine() {
     const R = st(); if (R.story !== 'frei' || !R.k1) return null;
-    if (k1().step >= 6) return R.k2 ? questLine2() : ['Kapitel 2', 'Reise durch das Nordtor in den Kalten Norden.'];
+    if (k1().step >= 6) { if (R.k2 && R.k2.step >= 7) return R.k3 ? questLine3() : ['Kapitel 3', 'Reite nach Osten zum Schmiede-Pass.']; return R.k2 ? questLine2() : ['Kapitel 2', 'Reise durch das Nordtor in den Kalten Norden.']; }
     const s0 = k1().step, dn = ids => ids.filter(o => R.defeated[o.id]).length;
     return [
       ['Kapitel 1', 'Sprich mit der Dorfältesten auf dem Dorfplatz.'],
@@ -9506,6 +9516,7 @@ const RPG = (() => {
   // Ziele für die Übersichtskarte (Kacheln)
   function questMarks(region = 'heimat') {
     if (region === 'nord') return questMarks2();
+    if (region === 'pass' || region === 'stollen') return questMarks3(region);
     if (region !== 'heimat') return [];
     const R = st(), s0 = R.story === 'frei' && R.k1 ? k1().step : -1, out = [];
     if (s0 === 0 || s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6)) out.push(K1.elder);
@@ -9516,6 +9527,8 @@ const RPG = (() => {
     return out;
   }
   function pick(id) {
+    if (id === 'hacke') return pickHacke();
+    if (id === 'ring') return passEvent('ring');
     if (id === 'ball') { const sd = side(); if (sd.fohlen !== 1) return null; sd.fohlen = 2; save(); return 'Da ist ja der Ball – rot mit weißen Punkten! Bring ihn zum Fohlen zurück.'; }
     const g = k1().got; if (g[id]) return null; g[id] = 1; save();
     const a = Math.min(8, cnt('a')), gr = Math.min(6, cnt('g'));
@@ -9561,6 +9574,12 @@ const RPG = (() => {
   async function sideTalk(api, id) {
     const R = st(); if (R.story !== 'frei') return; const sd = side(), s0 = sd[id] || 0, host = api.host;
     if (id === 'bjoerna') return bjoernaTalk(api);
+    if (id === 'brandt') return brandtTalk(api);
+    if (PQ[id]) return passTalk(api, id);
+    if (id === 'pflug' && sd.funke === 2 && R.items.some(i => i.id === 'pflugschar')) {
+      await talk(host, [{ who: 'Arbeiterpony Anton', look: ANTON, t: 'Eine neue Pflugschar? Vom Pass? Die ist ja scharf wie ein Schwert!' }, { who: 'Arbeiterpony Anton', look: ANTON, t: 'Richte Funke aus: Das ist die beste Pflugschar, die ich je hatte :)' }]);
+      R.items = R.items.filter(i => i.id !== 'pflugschar'); sd.funke = 3; const r = reward({ xp: 300, coins: 120, gear: ['hufeisen', 2, 'heimat'] }); await narrate(host, ['Nebenaufgabe erledigt: Eine neue Pflugschar', r.join(' · ')]); return;
+    }
     if (NQ[id]) return nordTalk(api, id);
     if (id === 'fohlen') {
       const F = t => ({ who: 'Fohlen Pünktchen', look: FOAL, t });
@@ -9715,6 +9734,7 @@ const RPG = (() => {
   const useMat = (k, n) => { const R = st(); R.mats[k] = Math.max(0, (R.mats[k] || 0) - n); };
   // Beim Betreten eines Gebiets (Kapitelstart)
   async function onEnter(api, id) {
+    await onEnter3(api, id);
     if (id !== 'nord' || !k2on()) return;
     const R = st(); if (R.k2) return;
     k2(); save();
@@ -9825,10 +9845,11 @@ const RPG = (() => {
       const el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
       const pic = o.kind === 'axt'
         ? '<svg viewBox="0 0 120 90" class="bg-pic"><rect x="44" y="10" width="32" height="76" rx="6" fill="#8B5A2B"/><path d="M48 20 h24 M50 40 h20 M48 60 h24" stroke="#6B4320" stroke-width="3"/><ellipse cx="60" cy="86" rx="40" ry="5" fill="rgba(0,0,0,.25)"/><path class="bg-cut" d="M44 50 L60 46" stroke="#F4E3C1" stroke-width="5" opacity="0"/></svg>'
+        : o.kind === 'balg' ? '<svg viewBox="0 0 120 90" class="bg-pic"><path d="M20 30 L80 20 L80 70 L20 60 Z" fill="#8B5A2B"/><path d="M26 34 L74 26 M26 45 L74 45 M26 56 L74 64" stroke="#5E3D20" stroke-width="3"/><rect x="80" y="38" width="26" height="14" rx="4" fill="#868E96"/><circle class="bg-glow" cx="112" cy="45" r="6" fill="#FF922B"/></svg>'
         : '<svg viewBox="0 0 120 90" class="bg-pic"><rect x="10" y="56" width="100" height="26" rx="4" fill="#A0714B"/><path d="M10 64 h100 M10 74 h100" stroke="#6B4320" stroke-width="2"/><rect class="bg-nail" x="56" y="26" width="8" height="34" rx="2" fill="#ADB5BD"/><rect class="bg-head" x="50" y="22" width="20" height="6" rx="2" fill="#868E96"/></svg>';
       el.innerHTML = `<div class="km-box"><h2>${o.title}</h2><p class="km-sub">${o.sub}</p>${pic}
         <div class="bg-bar"><div class="bg-zone"></div><div class="bg-mark"></div></div>
-        <div class="km-stat"><span>Treffer <b class="bg-h">0</b>/${o.hits}</span><span>Versuche <b class="bg-t">4</b></span></div><button class="km-tap">${o.kind === 'axt' ? 'Hacken!' : 'Hämmern!'}</button></div>`;
+        <div class="km-stat"><span>Treffer <b class="bg-h">0</b>/${o.hits}</span><span>Versuche <b class="bg-t">4</b></span></div><button class="km-tap">${{ axt: 'Hacken!', balg: 'Pumpen!', amboss: 'Schmieden!' }[o.kind] || 'Hämmern!'}</button></div>`;
       const $ = q => el.querySelector(q);
       let pos = 0, dir = 1, hits = 0, tries = 4, done = false, last = performance.now(), zone = 0;
       const zw = 22, newZone = () => { zone = 10 + Math.random() * (80 - zw); $('.bg-zone').style.left = zone + '%'; $('.bg-zone').style.width = zw + '%'; };
@@ -9841,7 +9862,7 @@ const RPG = (() => {
         if (pos >= zone && pos <= zone + zw) {
           hits++; Snd.play(o.kind === 'axt' ? 'knock' : 'clop');
           if (o.kind === 'axt') { $('.bg-cut').setAttribute('opacity', '1'); $('.bg-cut').setAttribute('d', `M44 50 L${44 + hits * 10} ${46 - hits}`); }
-          else { $('.bg-nail').setAttribute('y', 26 + hits * 7); $('.bg-head').setAttribute('y', 22 + hits * 7); }
+          else if ($('.bg-nail')) { $('.bg-nail').setAttribute('y', 26 + hits * 7); $('.bg-head').setAttribute('y', 22 + hits * 7); } else if ($('.bg-glow')) { $('.bg-glow').setAttribute('r', 6 + hits * 4); $('.bg-glow').setAttribute('fill', ['#FF922B', '#FF6B6B', '#FAB005', '#FFD43B', '#FFF3BF'][Math.min(4, hits)]); }
           $('.bg-pic').animate([{ transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 140 }); newZone();
         } else { tries--; Snd.play('nope'); }
         $('.bg-h').textContent = hits; $('.bg-t').textContent = tries;
@@ -9953,6 +9974,204 @@ const RPG = (() => {
     return out;
   };
 
+  // ---------- Kapitel 3: Der Schmiede-Pass ----------
+  const K3 = {
+    brandt: [75, 45.2],
+    hacke: [60, 78],          // Meisterhacke tief im Stollen
+    swarm: [{ id: 'k3a', at: [44, 24], lvl: 9, g: ['glutkaefer', 'glutkaefer', 'glutkaefer'], when: 'k3:2' }, { id: 'k3b', at: [30, 44], lvl: 10, g: ['glutkaefer', 'glutkaefer'], when: 'k3:2' }],
+    raid: [{ id: 'k3c', at: [56, 47], lvl: 10, g: ['esel', 'eselspeer', 'eselkanonier'], when: 'k3:5' }, { id: 'k3d', at: [78, 54], lvl: 11, g: ['eselwache', 'eselwache', 'eselschamane'], when: 'k3:5' }],
+    boss: { id: 'k3boss', at: [66, 58], lvl: 12, g: ['rostzahn', 'eselwache'], when: 'k3:6' },
+    queen: { id: 'k3q', at: [104, 50], lvl: 12, g: ['kaeferkoenigin', 'glutkaefer'], when: 'side:hanne:1' },
+    HOLZ: 6, KOHLE: 4, STERN: 3,
+  };
+  const BRANDT = LOOK('Brandt', 'kaltblut', 'dunkelfuchs', 'schwarz', 'blesse');
+  const k3 = () => { const R = st(); R.k3 = R.k3 || { step: 0 }; return R.k3; };
+  const k3on = () => { const R = st(); return R.story === 'frei' && R.k2 && R.k2.step >= 7; };
+  const CLASS_WPN = { krieger: 'schwert', abenteurer: 'schwert', barbar: 'axt', bogen: 'bogen', magier: 'stab', druide: 'druidenstab' };
+  async function onEnter3(api, id) {
+    if (id !== 'pass' || !k3on() || st().k3) return;
+    k3(); save();
+    await narrate(api.host, ['Kapitel 3', 'Der Schmiede-Pass', 'Kein Hämmern, kein Funkenflug. Die berühmte Schmiede am Pass ist still und kalt.']);
+    await talk(api.host, [{ who: 'Flitz', look: RESC.flitz, t: 'Komisch. Hier hat es doch früher Tag und Nacht geklungen.' }, { who: 'Hafer', look: RESC.hafer, t: 'Lasst uns mit dem Schmied reden. Ohne gute Hufeisen kommen wir im Moor da unten nie weiter.' }]);
+  }
+  async function brandtTalk(api) {
+    const K = k3(), host = api.host, B = t => ({ who: 'Meister Brandt', look: BRANDT, t });
+    if (K.step === 0) {
+      await talk(host, [B('Besuch? Hier oben? Ich bin Brandt, der Schmied vom Pass.'), B('Die Esel sind letzte Woche durchgezogen. Sie haben mir den Blasebalg zerschlitzt und das Feuer in der Esse ausgetreten.'), B('Du willst ins Moor? Dann brauchst du Breithufe – breite Hufeisen, die nicht im Schlamm versinken. Aber ohne Feuer schmiede ich gar nichts.'), B(`Bring mir ${K3.HOLZ} Holz und ${K3.KOHLE} Kohle, dann heizen wir die Esse wieder an. Den Blasebalg flick ich derweil.`)]);
+      K.step = 1; save(); return;
+    }
+    if (K.step === 1) return talk(host, [B(`${K3.HOLZ} Holz und ${K3.KOHLE} Kohle – dann pump den Blasebalg an der Esse. Du hast ${mat('holz')} Holz und ${mat('kohle')} Kohle.`)]);
+    if (K.step === 2) return talk(host, [B('Meine Meisterhacke liegt noch unten im Stollen. Die Glutkäfer haben mich verjagt. Ganz tief unten, in der großen Halle im Süden.')]);
+    if (K.step === 3) return talk(host, [B(`Mit der Meisterhacke kommst du durch Sterneneisen. ${K3.STERN} Brocken brauche ich – du hast ${mat('sterneisen')}.`)]);
+    if (K.step === 4) return talk(host, [B('Leg das Sterneneisen auf den Amboss und schlag zu, wenn ich es sage!')]);
+    if (K.step === 5 || K.step === 6) return talk(host, [B('Die Esel! Sie wollen das Sterneneisen! Halt sie auf, ich verteidige die Schmiede!')]);
+    if (K.step === 7) {
+      await talk(host, [B('Rostzahn ist weg und die Schmiede steht noch. Du bist ein echter Teufelskerl, weißt du das?'), B('Hier – deine Breithufe. Damit trägt dich das Moor wie fester Boden.'), B('Und weil du mir die Meisterhacke zurückgebracht hast: Das hier habe ich aus dem restlichen Sterneneisen geschmiedet. Nur für dich.'), B('Der Weg ins Moor führt südlich die Serpentinen hinunter. Pass auf dich auf :)')]);
+      give('breithufe'); K.step = 8;
+      const R = st(), base = CLASS_WPN[R.cls] || 'schwert'; R.gear = R.gear || [];
+      const g = makeGear(base, Math.max(12, R.lvl), 3, 'pass'); g.name = 'Sterneisen-' + BASES[base].n; R.gear.push(g);
+      const r = reward({ xp: 700, coins: 400 });
+      await narrate(host, ['Kapitel 3 abgeschlossen', r.concat([`${g.name} (Episch)`, 'Breithufe']).join(' · '), 'Der Weg hinunter ins Moor ist frei.']);
+      return;
+    }
+    return talk(host, [B('Die Esse brennt wieder Tag und Nacht. Komm vorbei, wenn du was Gutes brauchst.')]);
+  }
+  // Esse anheizen (Blasebalg)
+  async function esse(api) {
+    const K = k3(); if (K.step !== 1) return null;
+    if (mat('holz') < K3.HOLZ || mat('kohle') < K3.KOHLE) return `Für die Esse brauchst du ${K3.HOLZ} Holz und ${K3.KOHLE} Kohle (du hast ${mat('holz')} Holz, ${mat('kohle')} Kohle). Kohle gibt es in den Minen oder bei Erza.`;
+    const ok = await beatGame(api.host, { title: 'Blasebalg pumpen', sub: 'Drück im grünen Feld – jeder gute Stoß facht das Feuer an.', hits: 4, speed: 1.05, kind: 'balg' });
+    if (!ok) return 'Das Feuer ist wieder ausgegangen. Nochmal!';
+    useMat('holz', K3.HOLZ); useMat('kohle', K3.KOHLE); K.step = 2; const r = reward({ xp: 250 }); save();
+    await talk(api.host, [{ who: 'Meister Brandt', look: BRANDT, t: 'Hörst du das Fauchen? Die Esse lebt wieder!' }, { who: 'Meister Brandt', look: BRANDT, t: 'Für Breithufe brauche ich Sterneneisen. Das bekommt man nur mit meiner Meisterhacke los – und die liegt unten im Stollen, wo die Glutkäfer hausen.' }, { who: 'Meister Brandt', look: BRANDT, t: 'Der Eingang ist gleich nördlich der Schmiede. Nimm eine Laterne mit … na gut, deine Freunde reichen auch ;)' }]);
+    return 'Die Esse brennt! ' + r.join(' · ');
+  }
+  // Schmieden am Amboss
+  async function amboss(api) {
+    const K = k3(); if (K.step !== 4) return null;
+    if (mat('sterneisen') < K3.STERN) return `Du brauchst ${K3.STERN} Sterneneisen (du hast ${mat('sterneisen')}).`;
+    const ok = await beatGame(api.host, { title: 'Breithufe schmieden', sub: 'Schlag im Takt, wenn der Hammer im grünen Feld ist!', hits: 5, speed: 1.1, kind: 'amboss' });
+    if (!ok) return 'Das Eisen ist abgekühlt. Leg es nochmal ins Feuer!';
+    useMat('sterneisen', K3.STERN); K.step = 5; const r = reward({ xp: 300 }); save();
+    await talk(api.host, [{ who: 'Meister Brandt', look: BRANDT, t: 'Wunderbar! Jetzt nur noch abkühlen lassen und …' }, { who: '', t: 'Ein Horn ertönt. Von beiden Seiten des Passes marschieren Esel heran.' }, { who: 'Hauptmann Rostzahn', look: { art: 'esel', v: 3 }, t: 'Sterneneisen! Der Maskierte will jeden Brocken davon. Schnappt es euch!' }, { who: 'Mira', look: RESC.mira, t: 'Nicht mit uns! Schnell, wir müssen die beiden Trupps aufhalten!' }]);
+    return 'Die Breithufe kühlen ab … ' + r.join(' · ');
+  }
+  async function questFoe3(id, api) {
+    const R = st(), K = R.k3, sd = side();
+    if (id === K3.queen.id && sd.hanne === 1) { sd.hanne = 2; save(); await talk(api.host, [{ who: '', t: 'Die Glutkäfer-Königin zerfällt zu glühender Asche. Im Nest glitzert etwas.' }]); return; }
+    if (!K) return;
+    if (K.step === 2 && K3.swarm.every(o => R.defeated[o.id])) { await talk(api.host, [{ who: 'Flitz', look: RESC.flitz, t: 'Die Käfer ziehen sich zurück! Weiter runter, zur großen Halle im Süden – da muss die Hacke liegen.' }]); }
+    if (K.step === 5 && K3.raid.every(o => R.defeated[o.id])) {
+      K.step = 6; save();
+      await talk(api.host, [{ who: 'Hauptmann Rostzahn', look: { art: 'esel', v: 3 }, t: 'Unfähige Bande! Dann hole ich mir das Eisen eben selbst!' }, { who: 'Hafer', look: RESC.hafer, t: 'Da kommt er – unten am Weg!' }]);
+    } else if (K.step === 6 && R.defeated[K3.boss.id]) {
+      K.step = 7; R.berries = (R.berries || 0) + 1; give('goldeneerdbeere2'); save();
+      await talk(api.host, [{ who: 'Hauptmann Rostzahn', look: { art: 'esel', v: 3 }, t: 'Das … das ist noch nicht vorbei! Der Maskierte wird …' }, { who: '', t: 'Rostzahn galoppiert davon. Zurück bleibt eine zweite goldene Erdbeere.' }, { who: 'Mira', look: RESC.mira, t: 'Schon wieder so eine Erdbeere … Was hat der Maskierte nur damit vor? Komm, zurück zu Brandt.' }]);
+    }
+  }
+  // Meisterhacke aufheben
+  function pickHacke() {
+    const R = st(), K = R.k3; if (!K || K.step !== 2) return null;
+    if (!K3.swarm.every(o => R.defeated[o.id])) { if (Date.now() - (pickHacke.t || 0) < 8000) return null; pickHacke.t = Date.now(); return 'Hier liegt etwas Schweres'; }
+    if (false) return 'Hier liegt etwas Schweres … aber überall krabbeln Glutkäfer. Erst die Schwärme im Stollen vertreiben!';
+    give('meisterhacke'); K.step = 3; const r = reward({ xp: 300 }); save();
+    return `Die Meisterhacke! ${r.join(' · ')} – jetzt kommst du durch Sterneneisen.`;
+  }
+  function sternCheck() { const R = st(), K = R.k3; if (K && K.step === 3 && mat('sterneisen') >= K3.STERN) { K.step = 4; reward({ xp: 200 }); save(); return 'Genug Sterneneisen! Bring es zu Brandt an den Amboss.'; } return null; }
+  function questLine3() {
+    const R = st(); if (!R.k3) return null; const K = R.k3, dn = ids => ids.filter(o => R.defeated[o.id]).length;
+    return [
+      ['Kapitel 3: Der Schmiede-Pass', 'Sprich mit Meister Brandt an der Schmiede.'],
+      ['Die kalte Esse', `Holz ${Math.min(K3.HOLZ, mat('holz'))}/${K3.HOLZ} · Kohle ${Math.min(K3.KOHLE, mat('kohle'))}/${K3.KOHLE} – dann Blasebalg pumpen`],
+      ['Die Meisterhacke', K3.swarm.every(o => R.defeated[o.id]) ? 'Hol die Meisterhacke aus der großen Halle im Süden des Stollens.' : `Glutkäfer-Schwärme im Stollen ${dn(K3.swarm)}/2`],
+      ['Sterneneisen', `Baue Sterneneisen im Stollen ab: ${Math.min(K3.STERN, mat('sterneisen'))}/${K3.STERN}`],
+      ['Am Amboss', 'Schmiede mit Brandt die Breithufe.'],
+      ['Der Überfall', `Halte die Esel-Trupps auf ${dn(K3.raid)}/2`],
+      ['Hauptmann Rostzahn', 'Besiege Rostzahn unten am Weg.'],
+      ['Zurück zu Brandt', 'Hol dir deine Breithufe ab.'],
+      null,
+    ][K.step];
+  }
+  function questMarks3(region) {
+    const R = st(); if (!R.k3) return []; const K = R.k3, out = [];
+    if (region === 'pass') {
+      if (K.step === 0 || K.step === 7) out.push(K3.brandt);
+      if (K.step === 1) out.push([66, 42.5]);
+      if (K.step === 2 || K.step === 3) out.push([68.5, 31]);
+      if (K.step === 4) out.push([72, 43]);
+      if (K.step === 5) K3.raid.forEach(o => { if (!R.defeated[o.id]) out.push(o.at); });
+      if (K.step === 6) out.push(K3.boss.at);
+    }
+    if (region === 'stollen') {
+      if (K.step === 2) { K3.swarm.forEach(o => { if (!R.defeated[o.id]) out.push(o.at); }); out.push(K3.hacke); }
+      if (K.step === 3) out.push([96, 28], [104, 50]);
+      if (side().hanne === 1) out.push(K3.queen.at);
+    }
+    return out;
+  }
+  // ---------- Nebenaufgaben am Pass ----------
+  const PQ = {
+    grete: LOOK('Grete', 'haflinger', 'haflinger', 'braun'), erza: LOOK('Erza', 'kaltblut', 'dunkelfuchs', 'schwarz'), funke: LOOK('Funke', 'pony', 'fuchs', 'gold'),
+    joerg: LOOK('Jörg', 'pony', 'falbe', 'schwarz', 'keins'), hanne: LOOK('Hanne', 'kaltblut', 'rappe', 'weiss'), berta: LOOK('Berta', 'pony', 'brauner', 'natur', 'keins'),
+  };
+  const PQN = { grete: 'Grete', erza: 'Schmiedin Erza', funke: 'Lehrling Funke', joerg: 'Ziegenhirt Jörg', hanne: 'Bergmeisterin Hanne', berta: 'Oma Berta' };
+  async function passTalk(api, id) {
+    const sd = side(), s0 = sd[id] || 0, host = api.host, R = st(), P = t => ({ who: PQN[id], look: PQ[id], t });
+    if (!R.k3) return talk(host, [P('Hallo! Schau doch erst mal bei Meister Brandt an der Schmiede vorbei.')]);
+    if (id === 'grete') {
+      if (s0 === 0) { await talk(host, [P('Bitte, du musst helfen! Als die Käfer kamen, ist im Stollen ein Gang eingestürzt.'), P('Mein Kalle und sein Freund Mats sind dahinter eingeschlossen. Ich höre sie klopfen!'), P('Zwei Stellen sind verschüttet. Räum das Geröll weg – mit einer Spitzhacke geht das.')]); sd.grete = 1; sd.rubble = {}; save(); return; }
+      if (s0 === 1) return talk(host, [P(`Bitte beeil dich! ${Object.keys(sd.rubble || {}).length}/2 Stellen sind frei.`)]);
+      if (s0 === 2) { await talk(host, [P('Kalle! Mats! Ihr seid wieder da!'), P('Ich weiß gar nicht, wie ich dir danken soll. Nimm das – und komm jederzeit zum Essen vorbei :)')]); sd.grete = 3; const r = reward({ xp: 350, coins: 150, pot: 'heil' }); await narrate(host, ['Nebenaufgabe erledigt: Verschüttet!', r.join(' · ')]); return; }
+      return talk(host, [P('Kalle sagt, er geht nie wieder ohne Laterne in den Stollen.')]);
+    }
+    if (id === 'erza') {
+      if (s0 === 0) { await talk(host, [P('Ach, so ein Pech. Ich habe meinen Ring verloren – den Ring von meiner Oma.'), P('Ich war auf dem Weg nach Westen, Richtung Norden, als mich ein Windstoß umgeworfen hat. Irgendwo dort muss er glitzern.')]); sd.erza = 1; save(); return; }
+      if (s0 === 1) return talk(host, [P('Er muss irgendwo am Westweg liegen, zwischen den Felsen. Achte auf ein Glitzern!')]);
+      if (s0 === 2) { await talk(host, [P('Mein Ring! Du bist ein Schatz!'), P('Ab heute bist du meine Lieblingskundin. Hier, das geht aufs Haus.')]); sd.erza = 3; const r = reward({ xp: 250, coins: 80, gear: ['amulett', 2, 'pass'] }); await narrate(host, ['Nebenaufgabe erledigt: Omas Ring', r.join(' · ')]); return; }
+      return talk(host, [P('Der Ring bleibt ab jetzt am Huf. Versprochen!')]);
+    }
+    if (id === 'funke') {
+      if (s0 === 0) { await talk(host, [P('Hi! Ich bin Funke, Brandts Lehrling. Ich darf endlich mein erstes eigenes Stück schmieden!'), P('In Lindenau braucht ein Arbeiterpony namens Anton eine neue Pflugschar. Seine ist auf dem neuen Feld zerbrochen.'), P('Bring mir 3 Eisenerz – dann schmiede ich sie, und du bringst sie ihm. Abgemacht?')]); sd.funke = 1; save(); return; }
+      if (s0 === 1) { if (mat('eisen') < 3) return talk(host, [P(`Noch ${3 - mat('eisen')} Eisenerz, dann lege ich los!`)]);
+        useMat('eisen', 3); give('pflugschar'); sd.funke = 2; save(); await talk(host, [P('*klong* *klong* *zisch* … Fertig! Meine erste Pflugschar!'), P('Bringst du sie Anton nach Lindenau? Er steht bestimmt bei den Kornfeldern.')]); return; }
+      if (s0 === 2) return talk(host, [P('Hast du Anton die Pflugschar schon gebracht? Er wohnt in Lindenau, bei den Kornfeldern.')]);
+      return talk(host, [P('Anton hat sich bedankt? Wahnsinn! Vielleicht werde ich doch noch ein richtiger Schmied :)')]);
+    }
+    if (id === 'joerg') {
+      if (s0 === 0) { await talk(host, [P('Meine kleine Ziege Zimt ist auf den Felsvorsprung im Nordosten geklettert. Jetzt traut sie sich nicht mehr runter!'), P('Nimm dieses Seil. Wirf es ihr zu, dann zieht sie sich zu dir rüber.')]); give('seil'); sd.joerg = 1; save(); return; }
+      if (s0 === 1) return talk(host, [P('Der Vorsprung liegt hinter dem Plateau im Nordosten. Hörst du sie meckern?')]);
+      if (s0 === 2) { await talk(host, [P('Zimt! Mäh! Da bist du ja wieder!'), P('Danke! Hier, Ziegenkäse vom Pass – und ein paar Münzen.')]); R.items = R.items.filter(i => i.id !== 'seil'); sd.joerg = 3; const r = reward({ xp: 300, coins: 120, pot: 'aus' }); await narrate(host, ['Nebenaufgabe erledigt: Zimt in Not', r.join(' · ')]); return; }
+      return talk(host, [P('Zimt klettert schon wieder überall rauf. Diesmal binde ich ihr ein Glöckchen um ;)')]);
+    }
+    if (id === 'hanne') {
+      if (s0 === 0) { await talk(host, [P('Psst. Ich bin Hanne, die Bergmeisterin. Weißt du, woher all die Glutkäfer kommen?'), P('Ganz im Osten des Stollens hat sich eine Königin eingenistet. Solange sie lebt, schlüpfen immer neue.'), P('Wenn du dich traust … mach dem ein Ende. Aber sie ist stark, sei vorbereitet!')]); sd.hanne = 1; save(); return; }
+      if (s0 === 1) return talk(host, [P('Die Königin sitzt in der Halle ganz im Osten. Viel Glück!')]);
+      if (s0 === 2) { await talk(host, [P('Die Königin ist besiegt? Dann ist der Stollen endlich wieder sicher!'), P('Im Nest lag das hier – es gehört jetzt dir.')]); sd.hanne = 3; const base = CLASS_WPN[R.cls] || 'schwert'; const r = reward({ xp: 400, coins: 200, gear: [base, 3, 'mine'] }); await narrate(host, ['Nebenaufgabe erledigt: Die Käferkönigin', r.join(' · ')]); return; }
+      return talk(host, [P('Endlich kann ich wieder in Ruhe Erz klopfen.')]);
+    }
+    if (id === 'berta') {
+      if (s0 === 0) { await talk(host, [P('Da bist du ja! Jetzt, wo du weit herumkommst, wird es Zeit für deine erste Brau-Lektion.'), P('Bring mir 3 Feuerblumen vom Schmiede-Pass und 3 Kamille von der Wiese. Daraus brauen wir zusammen etwas Feines.')]); sd.berta = 1; save(); return; }
+      if (s0 === 1) { if (mat('feuerblume') < 3 || mat('kamille') < 3) return talk(host, [P(`Feuerblumen ${Math.min(3, mat('feuerblume'))}/3 · Kamille ${Math.min(3, mat('kamille'))}/3. Feuerblumen wachsen oben am Pass zwischen den Felsen.`)]);
+        useMat('feuerblume', 3); useMat('kamille', 3); sd.berta = 2; R.potions.heil += 3; R.potions.mana++;
+        await talk(host, [P('Erst die Kamille … dann vorsichtig die Feuerblumen … umrühren … und jetzt: Blubb!'), P('Drei Heiltränke und ein Manatrank. Nicht schlecht für die erste Lektion! Irgendwann bringe ich dir mehr bei.')]);
+        const r = reward({ xp: 250 }); await narrate(host, ['Nebenaufgabe erledigt: Die erste Brau-Lektion', r.concat(['3 Heiltränke', '1 Manatrank']).join(' · ')]); return; }
+      return talk(host, [P('Üben, üben, üben! Bald kannst du eigene Tränke brauen :)')]);
+    }
+  }
+  const passMark = id => {
+    const sd = side(), R = st(), v = sd[id] || 0;
+    if (id === 'brandt') { const s0 = R.k3 ? R.k3.step : -1; return s0 === 0 || s0 === 7 ? '!' : ''; }
+    if (!R.k3) return '';
+    if (id === 'funke') return v === 0 ? '!' : v === 1 && mat('eisen') >= 3 ? '?' : '';
+    if (id === 'berta') return v === 0 ? '!' : v === 1 && mat('feuerblume') >= 3 && mat('kamille') >= 3 ? '?' : '';
+    return v === 0 ? '!' : v === 2 ? '?' : '';
+  };
+  function passEvent(kind) {
+    const sd = side();
+    if (kind === 'ring' && sd.erza === 1) { sd.erza = 2; save(); return 'Da glitzert etwas zwischen den Steinen – Erzas Ring!'; }
+    if (kind === 'zicklein' && sd.joerg === 1) { sd.joerg = 2; save(); return 'Du wirfst Zimt das Seil zu. Sie klettert herüber und trottet dir hinterher.'; }
+    return null;
+  }
+  async function rubble(api, i) {
+    const sd = side(); if (sd.grete !== 1 || (sd.rubble || {})[i]) return null;
+    if (!st().items.some(x => x.id === 'spitzhacke' || x.id === 'meisterhacke')) return 'Ohne Spitzhacke kommst du hier nicht durch.';
+    const ok = await beatGame(api.host, { title: 'Geröll wegräumen', sub: 'Hack im grünen Feld – 3 gute Schläge, dann bricht der Fels.', hits: 3, speed: 1.1, kind: 'axt' });
+    if (!ok) return 'Der Fels sitzt fest. Nochmal!';
+    sd.rubble[i] = 1; const n = Object.keys(sd.rubble).length; if (n >= 2) sd.grete = 2; save();
+    return n >= 2 ? 'Auch Mats ist frei! Beide Bergleute sind gerettet – sag es Grete.' : 'Der Gang ist frei – Kalle krabbelt heraus! Noch eine Stelle.';
+  }
+  const rubbleOpen = i => !!(side().rubble || {})[i];
+  const sideLines3 = () => {
+    const R = st(), sd = side(), out = []; if (!R.k3) return out;
+    if (sd.grete === 1) out.push(['Verschüttet!', `Geröll im Stollen wegräumen ${Object.keys(sd.rubble || {}).length}/2`]); if (sd.grete === 2) out.push(['Verschüttet!', 'Sag Grete Bescheid.']);
+    if (sd.erza === 1) out.push(['Omas Ring', 'Such am Westweg nach einem Glitzern.']); if (sd.erza === 2) out.push(['Omas Ring', 'Bring Erza den Ring.']);
+    if (sd.funke === 1) out.push(['Eine neue Pflugschar', `Eisenerz ${Math.min(3, mat('eisen'))}/3 für Funke`]); if (sd.funke === 2) out.push(['Eine neue Pflugschar', 'Bring die Pflugschar zu Anton nach Lindenau.']);
+    if (sd.joerg === 1) out.push(['Zimt in Not', 'Rette die Ziege vom Felsvorsprung im Nordosten.']); if (sd.joerg === 2) out.push(['Zimt in Not', 'Bring Zimt zu Jörg.']);
+    if (sd.hanne === 1) out.push(['Die Käferkönigin', 'Besiege die Königin im Osten des Stollens.']); if (sd.hanne === 2) out.push(['Die Käferkönigin', 'Erzähl Hanne davon.']);
+    if (sd.berta === 1) out.push(['Die erste Brau-Lektion', `Feuerblumen ${Math.min(3, mat('feuerblume'))}/3 · Kamille ${Math.min(3, mat('kamille'))}/3 für Oma Berta`]);
+    return out;
+  };
+
   // gepflügte Kachel melden; gibt Text zurück, wenn das Feld fertig ist
   function plow(key, total) {
     const sd = side(); if (sd.pflug !== 1) return null; sd.plow = sd.plow || {}; if (sd.plow[key]) return null;
@@ -9960,8 +10179,8 @@ const RPG = (() => {
     if (sd.plowN >= total) { sd.pflug = 2; save(); return 'Fertig gepflügt! Sag Anton Bescheid.'; }
     return null;
   }
-  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'bjoerna' || NQ[id]) return nordMark(id); if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
-  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out.concat(sideLines2()); };
+  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'bjoerna' || NQ[id]) return nordMark(id); if (id === 'brandt' || PQ[id]) return passMark(id); if (id === 'pflug' && side().funke === 2) return '?'; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
+  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out.concat(sideLines2(), sideLines3()); };
   // nach einem gewonnenen Kampf: Fortschritt im Kapitel
   async function questFoe(id, api) {
     const R = st(), K = k1(); if (R.story !== 'frei') return;
@@ -9980,14 +10199,28 @@ const RPG = (() => {
   const STAGES = [
     ['prolog', 'Prolog von vorn'], ['wahl', 'Prolog: Klassenwahl'], ['k1s0', 'Kapitel 1: Start'], ['k1s1', 'K1: Vorräte'], ['k1s2', 'K1: Späher'], ['k1s3', 'K1: Brücke'], ['k1s4', 'K1: Anführer'], ['k1s6', 'Kapitel 1 fertig'],
     ['k2s0', 'Kapitel 2: Start'], ['k2s1', 'K2: Björna'], ['k2s2', 'K2: Langhaus'], ['k2s3', 'K2: Leuchtfeuer'], ['k2s4', 'K2: Kanoniere'], ['k2s5', 'K2: Eisgolem'], ['k2s7', 'Kapitel 2 fertig'],
+    ['k3s0', 'Kapitel 3: Start'], ['k3s1', 'K3: Esse'], ['k3s2', 'K3: Meisterhacke'], ['k3s3', 'K3: Sterneneisen'], ['k3s4', 'K3: Amboss'], ['k3s5', 'K3: Überfall'], ['k3s6', 'K3: Rostzahn'], ['k3s8', 'Kapitel 3 fertig'],
   ];
   function setStage(stg) {
     const R = st();
     const clear = ids => ids.forEach(o => delete R.defeated[o.id]);
     const allK1 = K1.scouts.concat(K1.bridge, [K1.boss]);
-    if (stg === 'prolog' || stg === 'wahl') { R.story = 'neu'; R.k1 = null; R.k2 = null; clear(allK1); return stg; }
+    if (stg === 'prolog' || stg === 'wahl') { R.story = 'neu'; R.k1 = null; R.k2 = null; R.k3 = null; clear(allK1); return stg; }
+    if (stg.startsWith('k3')) {
+      setStage('k2s7'); const n = +stg.slice(3); R.mats = R.mats || {};
+      if (!R.god) R.lvl = [9, 9, 9, 10, 10, 10, 11, 11, 12][n];
+      R.k3 = { step: n }; const all3 = K3.swarm.concat(K3.raid, [K3.boss]); all3.forEach(o => delete R.defeated[o.id]);
+      if (n >= 3) K3.swarm.forEach(o => R.defeated[o.id] = 1);
+      if (n >= 6) K3.raid.forEach(o => R.defeated[o.id] = 1);
+      if (n >= 7) R.defeated[K3.boss.id] = 1;
+      R.items = R.items.filter(i => !['meisterhacke', 'breithufe', 'goldeneerdbeere2'].includes(i.id));
+      if (n >= 3) give('meisterhacke'); if (n >= 7) give('goldeneerdbeere2'); if (n >= 8) give('breithufe');
+      if (R.god && n === 1) { R.mats.holz = Math.max(R.mats.holz || 0, 6); R.mats.kohle = Math.max(R.mats.kohle || 0, 4); }
+      if (R.god && n === 4) R.mats.sterneisen = Math.max(R.mats.sterneisen || 0, 3);
+      save(); return 'k3';
+    }
     if (stg.startsWith('k2')) {
-      setStage('k1s6'); const n = +stg.slice(3); R.mats = R.mats || {};
+      setStage('k1s6'); R.k3 = null; const n = +stg.slice(3); R.mats = R.mats || {};
       if (!R.god) R.lvl = [6, 6, 7, 7, 8, 8, 9, 9][n];
       R.k2 = { step: n, fires: n >= 1 ? { 0: 1, 1: 1, 2: 1 } : {}, build: n >= 3 ? 3 : 0 };
       const all2 = K2.gunners.concat([K2.boss]); all2.forEach(o => delete R.defeated[o.id]);
@@ -10001,7 +10234,7 @@ const RPG = (() => {
     const step = +stg.slice(3);
     R.story = 'frei'; if (!R.cls) R.cls = 'magier'; R.companions = COMPANIONS.map(c => c.id);
     if (!R.god) R.lvl = [1, 1, 2, 3, 5, 5, 6][step];
-    R.k1 = { step, got: {} }; R.k2 = null; clear(allK1); R.items = R.items.filter(i => i.id !== 'warmedecke' && i.id !== 'goldeneerdbeere');
+    R.k1 = { step, got: {} }; R.k2 = null; R.k3 = null; clear(allK1); R.items = R.items.filter(i => i.id !== 'warmedecke' && i.id !== 'goldeneerdbeere');
     if (step >= 2) { K1.apples.forEach((_, i) => R.k1.got['a' + i] = 1); K1.grain.forEach((_, i) => R.k1.got['g' + i] = 1); }
     if (step >= 3) K1.scouts.forEach(o => R.defeated[o.id] = 1);
     if (step >= 4) K1.bridge.forEach(o => R.defeated[o.id] = 1);
@@ -10012,7 +10245,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -10417,7 +10650,7 @@ const WELT_PHASE = 'RPG 1';
       name: 'Schmiede-Pass', icon: '⚒️', short: 'Schmiede-Pass', w: 128, h: 96, ground: MOUNT, fence: 'wood', col: { [MOUNT]: '#A8A29A', [ROCK]: '#7D7468' },
       exits: [
         { to: 'nord', x0: 0, x1: 0, y0: 26, y1: 34, in: [5, 30] },
-        { to: 'moor', x0: 76, x1: 84, y0: 95, y1: 95, in: [80, 90] },
+        { to: 'moor', x0: 76, x1: 84, y0: 95, y1: 95, in: [80, 90], need: 'breithufe', lockMsg: 'Unten beginnt das Moor. Ohne breite Hufeisen versinkt dein Pony sofort im Schlamm.' },
       ],
       build() {
         newMap(this.w, this.h, ROCK);
@@ -10765,7 +10998,9 @@ const WELT_PHASE = 'RPG 1';
           before() {
             carve([[[64, 12], [64, 46]], [[64, 46], [60, 76]]], 2.2, CAVE, { keep: [] });
             addO('anvil', 60, 48, { r: 10 }); addO('ember', 68, 48, { light: 120 }); addO('orepile', 70, 44, { r: 10 });
-            npc(57, 44, 'kaltblut', 'rappe', 'Psst – das hier ist mein Stollen. Nur hier gibt es Sterneneisen, das härteste Eisen für die besten Hufeisen. ;)', { face: 1 });
+            npc(57, 44, 'kaltblut', 'rappe', '', { face: 1, quest: 'hanne', when: 'frei', mane: 'weiss' });
+            objs.push({ k: 'pickup', kind: 'hacke', id: 'hacke', x: 60 * TS, y: 78 * TS, when: 'k3:2' });
+            [[96, 30], [36, 60]].forEach(([rx, ry], i) => addO('rubble', rx, ry, { i, r: 0, act: 'rubble', when: 'side:grete:1' }));
           },
         });
       },
@@ -10934,7 +11169,7 @@ const WELT_PHASE = 'RPG 1';
       npcs: [[10, 13, 'pony', 'schimmel', 'Mein Ole sitzt wieder am Waldsee und wartet auf seinen Gustav. Seit dreißig Jahren!', { mane: 'mint', face: 1 }]] },
     haus6: { b: 6, name: 'Kräuterstube', floor: '#BFA27A', wall: '#5E4630', small: 1,
       items: [['cauldron', 16, 6.5, { light: 70 }], ['herbrack', 5, 4], ['herbrack', 17, 4], ['shelf', 18, 11, { v: 4 }], ['chest', 4, 13, { id: 'h6' }]],
-      npcs: [[14, 12, 'pony', 'brauner', 'Ich bin Oma Berta. Bring mir eines Tages Kräuter aus allen Ecken des Königreichs – dann zeige ich dir, wie man Tränke braut.', { mane: 'natur', face: -1 }]] },
+      npcs: [[14, 12, 'pony', 'brauner', 'Ich bin Oma Berta. Bring mir eines Tages Kräuter aus allen Ecken des Königreichs – dann zeige ich dir, wie man Tränke braut.', { mane: 'natur', face: -1, quest: 'berta' }]] },
     haus7: { b: 7, name: 'Brunos Stube', floor: '#C9A46A', wall: '#7A5232', small: 1,
       items: [['weights', 6, 6], ['shelf', 16, 4.5, { v: 1 }], ['bed', 16, 12], ['table', 8, 12], ['chest', 4, 13, { id: 'h7' }]],
       npcs: [[11, 9, 'kaltblut', 'brauner', 'Bruno hier! Weißt du noch, die Nacht, als die Esel kamen? Ohne dich wären wir verloren gewesen.', { face: 1 }]] },
@@ -11041,7 +11276,16 @@ const WELT_PHASE = 'RPG 1';
       objs.push({ k: 'shafthole', x: 68.5 * TS, y: 30.15 * TS });
       fencePath([[[0, 30], [20, 32], [36, 22], [52, 30]], [[62, 60], [74, 72], [80, 95]]], 1.2, [[52, 30, 3], [62, 60, 3]]);
       restBarn(80, 39); shopHouse(86, 44, 'pass', 2);
-      npc(75, 44, 'kaltblut', 'dunkelfuchs', 'Ich bin der Schmied. Hinter der Schmiede liegt mein Stollen – dort gibt es das gute Eisen.', { face: -1 });
+      // ---------- Kapitel 3: Der Schmiede-Pass ----------
+      const K3 = RPG.K3;
+      npc(K3.brandt[0], K3.brandt[1], 'kaltblut', 'dunkelfuchs', '', { face: -1, quest: 'brandt', when: 'frei', mane: 'schwarz', facemark: 'blesse' });
+      for (const o of objs) { if (o.k === 'forge') o.act = 'esse'; if (o.k === 'anvil') o.act = 'amboss'; }
+      npc(76, 49.6, 'haflinger', 'haflinger', '', { face: -1, quest: 'grete', when: 'frei', mane: 'braun' });
+      { const sp = findSpot(83, 48.5, [MOUNT, PATH], 4) || [83, 48.5]; npc(sp[0], sp[1], 'kaltblut', 'dunkelfuchs', '', { face: 1, quest: 'erza', when: 'frei', mane: 'schwarz' }); }
+      npc(70, 45.8, 'pony', 'fuchs', '', { face: -1, quest: 'funke', when: 'frei', mane: 'gold' });
+      { const sp = findSpot(100, 31, [MOUNT, PATH, SNOW], 4) || [100, 31]; npc(sp[0], sp[1], 'pony', 'falbe', '', { face: 1, quest: 'joerg', when: 'frei', mane: 'schwarz', facemark: 'keins' }); }
+      { const sp = findSpot(31, 25, [MOUNT, SNOW, PATH], 5) || [31, 25]; objs.push({ k: 'pickup', kind: 'ring', id: 'ring', x: sp[0] * TS, y: sp[1] * TS, when: 'side:erza:1' }); }
+      { const sp = findSpot(110, 21, [MOUNT, SNOW], 5) || [110, 21]; objs.push({ k: 'zicklein', x: sp[0] * TS, y: sp[1] * TS, when: 'side:joerg:1' }); }
     },
     moor() {
       blob(58, 58, 2.6, 1.8, STONE, 46, 0);
@@ -11137,6 +11381,8 @@ const WELT_PHASE = 'RPG 1';
         const b2 = Math.sin(t * 3 + x * 0.1) * 2.5, gl = 0.35 + Math.sin(t * 4 + x) * 0.25;
         c.fillStyle = `rgba(255,236,153,${gl})`; c.beginPath(); c.ellipse(x, y - 8, 18, 10, 0, 0, 7); c.fill();
         c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 9, 3, 0, 0, 7); c.fill();
+        if (o.kind === 'hacke') { c.save(); c.translate(x, y - 8); c.rotate(-0.5); c.fillStyle = '#8B5A2B'; c.fillRect(-2, -14, 4, 26); c.fillStyle = '#91A7FF'; c.beginPath(); c.moveTo(-14, -12); c.quadraticCurveTo(0, -20, 14, -12); c.lineTo(12, -9); c.quadraticCurveTo(0, -15, -12, -9); c.fill(); c.restore(); c.fillStyle = `rgba(145,167,255,${0.4 + Math.sin(t * 4) * 0.3})`; c.beginPath(); c.arc(x, y - 14, 18, 0, 7); c.fill(); return true; }
+        if (o.kind === 'ring') { const g2 = 0.5 + Math.sin(t * 5 + x) * 0.5; c.strokeStyle = '#FCC419'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y - 5, 5, 3.5, 0, 0, 7); c.stroke(); c.fillStyle = `rgba(255,255,255,${g2})`; c.beginPath(); c.moveTo(x + 4, y - 16); c.lineTo(x + 5.5, y - 11); c.lineTo(x + 10, y - 9.5); c.lineTo(x + 5.5, y - 8); c.lineTo(x + 4, y - 3); c.lineTo(x + 2.5, y - 8); c.lineTo(x - 2, y - 9.5); c.lineTo(x + 2.5, y - 11); c.fill(); return true; }
         if (o.kind === 'ball') { c.fillStyle = '#E03131'; c.beginPath(); c.arc(x, y - 7, 7, 0, 7); c.fill(); c.fillStyle = '#fff'; for (const [dx, dy] of [[-3, -9], [2.5, -4], [3, -10]]) { c.beginPath(); c.arc(x + dx, y + dy, 1.6, 0, 7); c.fill(); } return true; }
         if (o.kind === 'apple') { c.fillStyle = '#E03131'; c.beginPath(); c.arc(x, y - 9 + b2, 7.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(x - 2.5, y - 12 + b2, 2.2, 0, 7); c.fill(); c.strokeStyle = '#6B4320'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 16 + b2); c.lineTo(x + 1, y - 20 + b2); c.stroke(); c.fillStyle = '#40C057'; c.beginPath(); c.ellipse(x + 4, y - 19 + b2, 4, 2, -0.5, 0, 7); c.fill(); }
         else { c.strokeStyle = '#E0B44C'; c.lineWidth = 2.2; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(x + k * 1.2, y - 2 + b2); c.lineTo(x + k * 3.2, y - 26 + b2); c.stroke(); } c.fillStyle = '#C99A12'; c.fillRect(x - 6, y - 12 + b2, 12, 4); c.fillStyle = '#F2C94C'; for (let k = -3; k <= 3; k++) { c.beginPath(); c.ellipse(x + k * 3.2, y - 27 + b2, 2, 4, k * 0.15, 0, 7); c.fill(); } }
@@ -11455,7 +11701,7 @@ const WELT_PHASE = 'RPG 1';
       def.build();
       if (EXTRA[REGION.id]) EXTRA[REGION.id]();
       // Gegner (Abenteuer): sichtbar auf der Karte, Kampf bei Berührung
-      for (const sp of (RPG.SPAWNS[REGION.id] || []).concat(REGION.id === 'heimat' ? RPG.K1.scouts.concat(RPG.K1.bridge, [RPG.K1.boss]) : REGION.id === 'nord' ? RPG.K2.gunners.concat([RPG.K2.boss]) : [])) {
+      for (const sp of (RPG.SPAWNS[REGION.id] || []).concat(REGION.id === 'heimat' ? RPG.K1.scouts.concat(RPG.K1.bridge, [RPG.K1.boss]) : REGION.id === 'nord' ? RPG.K2.gunners.concat([RPG.K2.boss]) : REGION.id === 'pass' ? RPG.K3.raid.concat([RPG.K3.boss]) : REGION.id === 'stollen' ? RPG.K3.swarm.concat([RPG.K3.queen]) : [])) {
         const at = findSpot(sp.at[0], sp.at[1], [GRASS, MEADOW, SNOW, SAND, MUD, FAIRY, DARK, MOUNT, CAVE, ICE, PATH, STONE, CASTLE, CARPET, FOREST, FARM, BRIDGE], 8);
         if (at) objs.push({ k: 'foe', sp, x: at[0] * TS, y: at[1] * TS, foe: true, when: sp.when });
       }
@@ -11479,7 +11725,7 @@ const WELT_PHASE = 'RPG 1';
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (!def.secret && !def.inside) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), herbs: objs.filter(o => o.k === 'herb'), acts: objs.filter(o => o.act), fires: objs.filter(o => o.k === 'firepit'), warm: objs.filter(o => ['campfire', 'firepit', 'hotspring', 'longhouse', 'watchtower', 'restpt'].includes(o.k) || o.rest), ev: objs.filter(o => ['calf', 'hotspring', 'runestone', 'gate'].includes(o.k)), chests: objs.filter(o => o.k === 'chest'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), herbs: objs.filter(o => o.k === 'herb'), acts: objs.filter(o => o.act), fires: objs.filter(o => o.k === 'firepit'), warm: objs.filter(o => ['campfire', 'firepit', 'hotspring', 'longhouse', 'watchtower', 'restpt'].includes(o.k) || o.rest), ev: objs.filter(o => ['calf', 'hotspring', 'runestone', 'gate', 'zicklein'].includes(o.k)), chests: objs.filter(o => o.k === 'chest'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -11501,8 +11747,9 @@ const WELT_PHASE = 'RPG 1';
         c.fillStyle = snow ? '#F4F8FC' : moss ? '#6E8B3D' : '#5E3D20'; c.beginPath(); c.moveTo(X - 8, y - wh + 4); c.lineTo(X + w / 2, y - wh - rh); c.lineTo(X + w + 8, y - wh + 4); c.closePath(); c.fill();
         if (snow) { c.fillStyle = '#DCE7F0'; c.fillRect(X - 6, y - wh, w + 12, 5); }
         if (o.k === 'forge') {
+          const K3c = RPG.st().k3, coldF = K3c && K3c.step < 2; o.light = coldF ? 0 : 150;
           c.fillStyle = '#3A2A1E'; rr(c, X + w / 2 - 20, y - 34, 40, 34, 6); c.fill();
-          c.fillStyle = `rgba(255,${120 + Math.sin(t * 9) * 40 | 0},40,.95)`; c.beginPath(); c.ellipse(X + w / 2, y - 10, 13, 9 + Math.sin(t * 11) * 2, 0, 0, 7); c.fill();
+          c.fillStyle = coldF ? 'rgba(90,80,75,.95)' : `rgba(255,${120 + Math.sin(t * 9) * 40 | 0},40,.95)`; c.beginPath(); c.ellipse(X + w / 2, y - 10, 13, 9 + Math.sin(t * 11) * 2, 0, 0, 7); c.fill();
           c.fillStyle = '#5E5248'; c.fillRect(X + w - 22, y - wh - rh + 4, 12, 26); c.fillStyle = 'rgba(200,200,200,.5)'; c.beginPath(); c.arc(X + w - 16 + Math.sin(t) * 3, y - wh - rh - 8 - (t * 12 % 20), 6, 0, 7); c.fill();
         } else { c.fillStyle = '#5E3D20'; rr(c, X + w / 2 - 8, y - 26, 16, 26, 3); c.fill(); c.fillStyle = '#FFD43B'; c.fillRect(X + 10, y - 36, 12, 10); }
         return true;
@@ -11669,6 +11916,8 @@ const WELT_PHASE = 'RPG 1';
         c.fillStyle = 'rgba(231,245,255,.7)'; c.beginPath(); c.moveTo(x - 30, y - 4); c.lineTo(x - 18, y - 26); c.lineTo(x - 10, y - 8); c.lineTo(x + 6, y - 30); c.lineTo(x + 14, y - 6); c.lineTo(x + 30, y - 18); c.lineTo(x + 32, y - 2); c.closePath(); c.fill();
         return true;
       }
+      case 'rubble': if (RPG.rubbleOpen(o.i)) return true; sh(30, 8); for (const [dx, dy, r] of [[-20, -8, 12], [0, -14, 16], [18, -8, 11], [-8, -24, 10], [10, -26, 9]]) { c.fillStyle = '#6E5546'; c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.arc(x + dx - r * 0.3, y + dy - r * 0.3, r * 0.4, 0, 7); c.fill(); } c.strokeStyle = '#6B4320'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 26, y - 30); c.lineTo(x + 20, y - 4); c.stroke(); return true;
+      case 'zicklein': { const f = o.face || -1; sh(10, 3); c.fillStyle = '#5E3D20'; c.fillRect(x - 7, y - 10, 2.5, 10); c.fillRect(x + 4, y - 10, 2.5, 10); c.fillStyle = '#E9D8C4'; c.beginPath(); c.ellipse(x, y - 14, 11, 6.5, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 11 * f, y - 21, 5, 4.5, 0, 0, 7); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x + 13 * f, y - 22, 1.2, 0, 7); c.fill(); c.strokeStyle = '#8B6B4A'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 9 * f, y - 25); c.lineTo(x + 6 * f, y - 30); c.stroke(); c.fillStyle = '#E9D8C4'; c.beginPath(); c.moveTo(x + 13 * f, y - 18); c.lineTo(x + 14 * f, y - 13); c.lineTo(x + 11 * f, y - 17); c.fill(); return true; }
       case 'sheep': sh(12, 4); c.fillStyle = '#343A40'; c.fillRect(x - 7, y - 8, 3, 8); c.fillRect(x + 4, y - 8, 3, 8); c.fillStyle = '#F8F9FA'; for (const [dx, dy] of [[-6, -14], [0, -17], [6, -14], [0, -11], [-3, -19], [4, -19]]) { c.beginPath(); c.arc(x + dx, y + dy, 6, 0, 7); c.fill(); } c.fillStyle = '#343A40'; c.beginPath(); c.ellipse(x + (o.v % 2 ? 11 : -11), y - 15, 4.5, 3.5, 0, 0, 7); c.fill(); return true;
       case 'calf': { const f = o.face || -1; sh(12, 4); c.fillStyle = '#8B5A2B'; c.fillRect(x - 8, y - 12, 3, 12); c.fillRect(x + 5, y - 12, 3, 12); c.fillStyle = '#F8F9FA'; c.beginPath(); c.ellipse(x, y - 17, 13, 8, 0, 0, 7); c.fill(); c.fillStyle = '#A0714B'; c.beginPath(); c.ellipse(x - 3 * f, y - 19, 5, 3.5, 0, 0, 7); c.fill(); c.fillStyle = '#F8F9FA'; c.beginPath(); c.ellipse(x + 13 * f, y - 25, 6, 5, 0, 0, 7); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x + 15 * f, y - 26, 1.3, 0, 7); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 11 * f, y - 29); c.lineTo(x + 9 * f, y - 36); c.lineTo(x + 6 * f, y - 38); c.moveTo(x + 9 * f, y - 34); c.lineTo(x + 13 * f, y - 37); c.stroke(); return true; }
       case 'tracks': c.fillStyle = 'rgba(120,140,160,.45)'; c.save(); c.translate(x, y); c.rotate(o.a); for (const [dx, dy] of [[-6, -4], [6, 4]]) { c.beginPath(); c.ellipse(dx, dy, 3.5, 2.2, 0, 0, 7); c.fill(); } c.restore(); return true;
@@ -12138,8 +12387,8 @@ const WELT_PHASE = 'RPG 1';
   function saveSeen(id, bits) { let s = ''; for (let i = 0; i < bits.length; i++) s += String.fromCharCode(bits[i]); seenStore()[id] = MW + 'x' + MH + ':' + btoa(s); }
 
   // Nur diese Orte gehören schon zur Geschichte – alle anderen Übergänge sind zu (Teleport geht weiter)
-  const STORY_OPEN = new Set(['heimat', 'scheune', 'mine1', 'nord', 'haus1', 'haus2', 'haus3', 'haus4', 'haus5', 'haus6', 'haus7']);
-  const lockText = to => to === 'pass' && hasItem('eisstollen') ? 'Hier beginnt der Schmiede-Pass – Kapitel 3 ist noch in Arbeit.' : /^mine|tiefe|tempel/.test(to) ? 'Die Leiter nach unten ist morsch und abgesperrt. Hier geht es noch nicht weiter.' : /hoehle|stollen|ruinen|turm|thronsaal|elfenhain/.test(to) ? 'Der Eingang ist mit Geröll verschüttet. Hier geht es noch nicht weiter.' : 'Umgestürzte Bäume und Geröll versperren den Weg. Hier geht es später weiter.';
+  const STORY_OPEN = new Set(['heimat', 'scheune', 'mine1', 'nord', 'pass', 'stollen', 'haus1', 'haus2', 'haus3', 'haus4', 'haus5', 'haus6', 'haus7']);
+  const lockText = to => to === 'moor' && hasItem('breithufe') ? 'Unten im Tal beginnt das Moor – Kapitel 4 ist noch in Arbeit.' : /^mine|tiefe|tempel/.test(to) ? 'Die Leiter nach unten ist morsch und abgesperrt. Hier geht es noch nicht weiter.' : /hoehle|stollen|ruinen|turm|thronsaal|elfenhain/.test(to) ? 'Der Eingang ist mit Geröll verschüttet. Hier geht es noch nicht weiter.' : 'Umgestürzte Bäume und Geröll versperren den Weg. Hier geht es später weiter.';
   // ---------- Abenteuer-Inventar ----------
   const ITEMS = {
     tempelschluessel: { name: 'Alter Schlüssel', icon: '🗝️', slot: null, desc: 'Von den Druiden aus den Versunkenen Ruinen. Keiner weiß mehr, was er öffnet – „irgendwas mit der Mine“.' },
@@ -12292,6 +12541,7 @@ const WELT_PHASE = 'RPG 1';
         const stg = stb.dataset.stage, kind = RPG.setStage(stg); invEl.classList.remove('show'); Snd.play('sparkle');
         if (kind === 'prolog') startProlog();
         else if (kind === 'wahl') { advApi.busy(true); RPG.prologB(advApi).then(() => { prologBtn.style.display = 'none'; }); }
+        else if (kind === 'k3') { advApi.busy(true); const n = RPG.st().k3.step; const at = [[12, 31, 'pass'], [70, 47, 'pass'], [64, 6, 'stollen'], [64, 50, 'stollen'], [72, 45, 'pass'], [66, 48, 'pass'], [66, 50, 'pass'], [74, 48, 'pass'], [74, 48, 'pass']][n]; advApi.place(at[2], at[0], at[1]).then(() => advApi.busy(false)); }
         else if (kind === 'k2') { advApi.busy(true); const n = RPG.st().k2.step; const at = [[64, 90], [66, 53], [62, 45], [79, 29], [90, 60], [92, 66], [66, 53], [66, 53]][n]; advApi.place('nord', at[0], at[1]).then(() => advApi.busy(false)); }
         else { advApi.busy(true); const st0 = RPG.st().k1.step; const at = st0 >= 3 && st0 <= 4 ? [74, 57] : [RPG.K1.elder[0], RPG.K1.elder[1] + 4]; advApi.place('heimat', at[0], at[1]).then(() => advApi.busy(false)); }
         return;
@@ -12436,7 +12686,7 @@ const WELT_PHASE = 'RPG 1';
       host: a,
       busy: b => { busy = b; H.vx = H.vy = 0; joy = null; a.classList.toggle('wl-story', b); a.querySelector('.wl-say').classList.remove('show'); sayT = 0; },
       region: () => REGION.id,
-      scene: () => { const d = REGION.def, id = REGION.id; const kind = d.cave ? 'hoehle' : d.inside ? (d.secret ? 'dunkel' : 'innen') : ['nord', 'eishoehle'].includes(id) ? 'schnee' : id === 'kueste' ? 'strand' : id === 'moor' ? 'moor' : (d.dark || 0) >= 0.45 || id === 'festungswald' ? 'dunkel' : 'wiese'; return { kind, banner: d.secret ? '#3B1F5C' : '#7048E8' }; },
+      scene: () => { const d = REGION.def, id = REGION.id; const kind = d.cave ? 'hoehle' : d.inside ? (d.secret ? 'dunkel' : 'innen') : ['nord', 'eishoehle', 'pass'].includes(id) ? 'schnee' : id === 'kueste' ? 'strand' : id === 'moor' ? 'moor' : (d.dark || 0) >= 0.45 || id === 'festungswald' ? 'dunkel' : 'wiese'; return { kind, banner: d.secret ? '#3B1F5C' : '#7048E8' }; },
       place: (id, tx, ty) => new Promise(res => {
         fadeEl.classList.add('on');
         setTimeout(() => {
@@ -12444,6 +12694,7 @@ const WELT_PHASE = 'RPG 1';
           camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = MH * TS < VH ? (MH * TS - VH) / 2 - 20 : Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
           setupFog(); region = ''; first = true; Music.set(REGION.def.music || 'wander');
           S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y), rast: (S.welt || {}).rast }; save();
+          setTimeout(() => { const p0 = RPG.onEnter(advApi, REGION.id); if (p0) { advApi.busy(true); p0.then(() => advApi.busy(false)); } }, 450);
           setTimeout(() => { fadeEl.classList.remove('on'); res(); }, 150);
         }, 350);
       }),
@@ -12462,7 +12713,7 @@ const WELT_PHASE = 'RPG 1';
       e.stopPropagation(); const o = actOre; if (!o || busy) return;
       busy = true; H.vx = H.vy = 0; joy = null; actEl.classList.remove('show');
       if (o === FISHSPOT) { RPG.fish(advApi, REGION.id).then(m => { busy = false; actOre = null; if (m) say(m); }); return; }
-      if (o.act) { const fn = o.act === 'chop' ? RPG.chop(advApi, o.id) : o.act === 'build' ? RPG.build(advApi) : RPG.beacon(advApi); Promise.resolve(fn).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }); return; }
+      if (o.act) { const fn = o.act === 'chop' ? RPG.chop(advApi, o.id) : o.act === 'build' ? RPG.build(advApi) : o.act === 'esse' ? RPG.esse(advApi) : o.act === 'amboss' ? RPG.amboss(advApi) : o.act === 'rubble' ? RPG.rubble(advApi, o.i) : RPG.beacon(advApi); Promise.resolve(fn).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }); return; }
       RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); });
     });
     function actLabel(o) {
@@ -12470,6 +12721,10 @@ const WELT_PHASE = 'RPG 1';
       if (o.act === 'chop') return K && K.step >= 2 && !RPG.gathered(o.id) ? 'Holz hacken' : '';
       if (o.act === 'build') return K && K.step === 2 && K.build < 3 ? `Bauen: ${['Dach', 'Wände', 'Tür'][K.build]} (${RPG.K2.HOLZ} Holz)` : '';
       if (o.act === 'beacon') return K && K.step === 3 ? `Leuchtfeuer entzünden (${RPG.K2.KOHLE} Kohle)` : '';
+      const K3 = RPG.st().k3;
+      if (o.act === 'esse') return K3 && K3.step === 1 ? `Esse anheizen (${RPG.K3.HOLZ} Holz, ${RPG.K3.KOHLE} Kohle)` : '';
+      if (o.act === 'amboss') return K3 && K3.step === 4 ? `Schmieden (${RPG.K3.STERN} Sterneneisen)` : '';
+      if (o.act === 'rubble') return RPG.side().grete === 1 && !RPG.rubbleOpen(o.i) ? 'Geröll wegräumen' : '';
       return '';
     }
     // Kälte im Norden
@@ -12569,7 +12824,7 @@ const WELT_PHASE = 'RPG 1';
         for (const o of REGCACHE[REGION.id].quests) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 52 && !o.near) { o.near = true; advApi.busy(true); RPG.sideTalk(advApi, o.quest).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
         for (const o of REGCACHE[REGION.id].fires) { const lit = RPG.fireLit(o.i); o.light = lit ? 150 : 0; if (!lit && Math.hypot(H.x - o.x, H.y - o.y) < 40) { const m = RPG.lightFire(advApi, o.i); if (m) { say(m); Snd.play('fire'); } } }
         for (const o of REGCACHE[REGION.id].acts) if (o.k === 'watchtower') o.light = (RPG.st().k2 || {}).step >= 4 ? 260 : 0;
-        for (const o of REGCACHE[REGION.id].ev) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < (o.k === 'hotspring' ? 60 : o.k === 'gate' ? 34 : 30)) { if (!o.near) { o.near = true; const m = RPG.nordEvent(o.k === 'calf' ? 'kalb' : o.k === 'hotspring' ? 'quelle' : o.k === 'runestone' ? 'rune' : o.k, o.i); if (m) { say(m); if (o.k !== 'runestone' && o.k !== 'gate') Snd.play('sparkle'); } } } else if (d > 60) o.near = false; }
+        for (const o of REGCACHE[REGION.id].ev) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < (o.k === 'hotspring' ? 60 : o.k === 'gate' ? 34 : 30)) { if (!o.near) { o.near = true; const m = o.k === 'zicklein' ? RPG.passEvent('zicklein') : RPG.nordEvent(o.k === 'calf' ? 'kalb' : o.k === 'hotspring' ? 'quelle' : o.k === 'runestone' ? 'rune' : o.k, o.i); if (m) { say(m); if (o.k !== 'runestone' && o.k !== 'gate') Snd.play('sparkle'); } } } else if (d > 60) o.near = false; }
         { const rl = RPG.raceLeft(); raceEl.classList.toggle('show', !!rl && REGION.id === 'nord'); if (rl) raceEl.innerHTML = `Rennen · <b>${Math.ceil(rl.left)} s</b> · Fähnchen ${rl.n}/6`; }
         { const G = RPG.st(), COLD = (REGION.id === 'nord' || REGION.id === 'eishoehle') && G.story === 'frei' && !G.god;
           coldEl.classList.toggle('show', COLD);
@@ -12635,6 +12890,7 @@ const WELT_PHASE = 'RPG 1';
       const list = [];
       const bbx0 = Math.floor((cx - 80) / 128), bbx1 = Math.floor((cx + VW + 80) / 128), bby0 = Math.floor((cy - 40) / 128), bby1 = Math.floor((cy + VH + 140) / 128);
       for (let j = bby0; j <= bby1; j++) for (let i = bbx0; i <= bbx1; i++) { const l = buckets.get(i + ',' + j); if (l) for (const o of l) if (!o.foe && (!o.when || RPG.when(o.when))) list.push(o); }
+      if (REGION.id === 'pass' && RPG.side().joerg === 2) list.push({ k: 'zicklein', x: H.x - (H.face || 1) * 32, y: H.y + 6, face: H.face || 1 });
       if (REGION.id === 'nord' && RPG.side().ylva === 2) list.push({ k: 'calf', x: H.x - (H.face || 1) * 34, y: H.y + 6, face: H.face || 1 });
       for (const o of REGCACHE[REGION.id].foes) if ((!o.when || RPG.when(o.when)) && o.x > camX - 200 && o.x < camX + VW + 200 && o.y > camY - 200 && o.y < camY + VH + 300) list.push(o);
       list.push(H); list.sort((p, q) => p.y - q.y);
@@ -12678,7 +12934,7 @@ const WELT_PHASE = 'RPG 1';
       // Übersichtskarte
       mctx.clearRect(0, 0, MW, MH); mctx.drawImage(mini, 0, 0); mctx.drawImage(fog, 0, 0);
       mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1; mctx.strokeRect(cx / TS, cy / TS, VW / TS, VH / TS);
-      if (REGION.id === 'heimat' || REGION.id === 'nord') { mctx.fillStyle = '#FFD43B'; mctx.strokeStyle = '#7A4B00'; mctx.lineWidth = 0.6; const pf = REGCACHE[REGION.id].plows[0], marks = RPG.questMarks(REGION.id).concat(pf && (RPG.side().pflug === 1) ? [[(pf.x0 + pf.x1) / 2, (pf.y0 + pf.y1) / 2]] : []); for (const [qx, qy] of marks) { mctx.beginPath(); mctx.arc(qx, qy, big ? 1.6 : 2.2, 0, 7); mctx.fill(); mctx.stroke(); } }
+      if (['heimat', 'nord', 'pass', 'stollen'].includes(REGION.id)) { mctx.fillStyle = '#FFD43B'; mctx.strokeStyle = '#7A4B00'; mctx.lineWidth = 0.6; const pf = REGCACHE[REGION.id].plows[0], marks = RPG.questMarks(REGION.id).concat(pf && (RPG.side().pflug === 1) ? [[(pf.x0 + pf.x1) / 2, (pf.y0 + pf.y1) / 2]] : []); for (const [qx, qy] of marks) { mctx.beginPath(); mctx.arc(qx, qy, big ? 1.6 : 2.2, 0, 7); mctx.fill(); mctx.stroke(); } }
       mctx.fillStyle = '#FF4D9D'; mctx.beginPath(); mctx.arc(H.x / TS, H.y / TS, big ? 2 : 2.6, 0, 7); mctx.fill();
     }
     draw();
