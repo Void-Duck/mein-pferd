@@ -619,6 +619,99 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .tz-none { text-align: center; font-weight: 800; color: #B9B0E0; padding: 30px 10px; font-size: 14px; }
 .tz-info { margin-top: 10px; background: rgba(0,0,0,.3); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #E5DEFF; text-align: center; min-height: 2.6em; } .tz-info b { color: #FFE8A3; } .tz-info p { margin: 4px 0 0; } .tz-why { color: #FFA8A8; }
 .tz-learn { margin-top: 8px; border: 0; border-radius: 12px; padding: 9px 18px; font-weight: 900; background: linear-gradient(180deg, #FFE066, #F59F00); color: #3B2A00; box-shadow: 0 3px 0 #B07A00; } .tz-learn:disabled { opacity: .4; }
+/* ===== Kampf 2.0: Szene, Stellplätze, Lebensleisten, Effekte ===== */
+.kf { background: #1C1638; }
+.kf-field { position: relative; flex: 1; overflow: hidden; display: block; padding: 0; }
+.kf-scene, .kf-units { position: absolute; inset: 0; }
+.kf-scene svg { width: 100%; height: 100%; display: block; }
+.kf-field.shake { animation: kshake .32s; }
+@keyframes kshake { 20% { transform: translate(-5px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, 0); } }
+.kf-turn { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 120; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(43,138,62,.9); color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.kf-turn.foe { background: rgba(224,49,49,.9); } .kf-turn:empty { display: none; }
+.kf-msg { top: 60%; z-index: 130; }
+.ku { position: absolute; width: 90px; transform: translate(-50%, -100%); display: block; transition: opacity .3s, filter .3s; }
+.ku.foe { width: 86px; } .ku.foe.boss { width: 124px; } .ku.sum { width: 70px; }
+.ku-img { position: relative; width: 100%; aspect-ratio: 1.15; display: flex; align-items: flex-end; justify-content: center; z-index: 2; transition: transform .2s; }
+.ku-img img { width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
+.ku.own.sum .ku-img img { transform: scaleX(-1); }
+.ku-sh { position: absolute; left: 14%; right: 14%; bottom: -4px; height: 12px; border-radius: 50%; background: rgba(0,0,0,.32); z-index: 1; }
+.ku-ring { position: absolute; left: 4%; right: 4%; bottom: -9px; height: 20px; border-radius: 50%; border: 3px solid transparent; z-index: 1; }
+.ku.sel .ku-ring { border-color: #FFD43B; box-shadow: 0 0 12px #FFD43B, inset 0 0 8px #FFD43B; animation: kring 1s infinite alternate; }
+.ku.pickable .ku-ring { border-color: #FF6B6B; box-shadow: 0 0 12px #FF6B6B; animation: kring .7s infinite alternate; }
+.ku.own.pickable .ku-ring { border-color: #8CE99A; box-shadow: 0 0 12px #8CE99A; }
+@keyframes kring { to { transform: scale(1.08); opacity: .7; } }
+.ku-mark { position: absolute; left: 50%; top: -14px; width: 0; height: 0; transform: translateX(-50%); border: 9px solid transparent; border-top: 12px solid #FFD43B; display: none; z-index: 3; animation: kbob .6s infinite alternate; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.ku.sel .ku-mark { display: block; } .ku.pickable .ku-mark { display: block; border-top-color: #FF6B6B; } .ku.own.pickable .ku-mark { border-top-color: #8CE99A; }
+@keyframes kbob { to { transform: translate(-50%, -5px); } }
+.ku-plate { position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%); width: 88px; background: rgba(20,14,40,.78); border-radius: 9px; padding: 3px 4px 4px; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.ku.foe .ku-plate { border: 1.5px solid rgba(255,107,107,.7); } .ku.own .ku-plate { border: 1.5px solid rgba(140,233,154,.6); }
+.ku.boss .ku-plate { width: 120px; border-color: #FFD43B; }
+.ku-n { font-size: 10.5px; font-weight: 900; color: #fff; display: flex; justify-content: space-between; gap: 3px; white-space: nowrap; overflow: hidden; text-shadow: none; }
+.ku-n b { flex: none; background: #FFD43B; color: #3B2A00; border-radius: 5px; padding: 0 4px; font-size: 9.5px; }
+.ku-hp { position: relative; width: 100%; height: 12px; margin-top: 2px; border-radius: 6px; background: #2A1F1F; border: 1.5px solid #000; overflow: hidden; }
+.ku-hp i { display: block; height: 100%; transition: width .35s, background .35s; }
+.ku-hp span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.ku-rs { width: 100%; height: 5px; margin-top: 2px; border-radius: 3px; background: rgba(0,0,0,.5); overflow: hidden; }
+.ku-st { display: flex; flex-wrap: wrap; gap: 2px; min-height: 0; margin-top: 2px; } .ku-st:empty { display: none; }
+.ku-st span { display: flex; align-items: center; gap: 1px; background: rgba(255,255,255,.12); border-radius: 5px; padding: 0 3px; font-size: 9px; font-weight: 900; color: #fff; }
+.ku.dead .ku-img { opacity: .3; filter: grayscale(1); transform: rotate(-8deg) translateY(6px); } .ku.dead .ku-plate { opacity: .45; } .ku.dead { opacity: 1; filter: none; }
+.ku.acted:not(.dead) .ku-img { filter: grayscale(.7) brightness(.85); } .ku.acted:not(.dead) .ku-plate::after { content: 'fertig'; position: absolute; right: -6px; top: -9px; background: #495057; color: #fff; font-size: 8.5px; font-weight: 900; border-radius: 6px; padding: 1px 5px; }
+.ku.sel .ku-img { transform: translateY(-4px); }
+.ku.act .ku-img { transform: translateY(-10px) scale(1.06); } .ku.foe.act .ku-img { transform: translateY(6px) scale(1.06); }
+.ku.fx .ku-img img { animation: kwhite .35s; }
+@keyframes kwhite { 30% { filter: brightness(2.2) drop-shadow(0 0 6px #fff); } }
+.ku.fx::after { display: none; }
+.kf-num { top: -6px; font-size: 20px; -webkit-text-stroke: 1px rgba(0,0,0,.7); paint-order: stroke fill; z-index: 5; }
+.kf-num.crit { font-size: 24px; color: #FFD43B; } .kf-num.heal { color: #69DB7C; } .kf-num.st { font-size: 13px; } .kf-num.sh { font-size: 13px; }
+/* Geschosse */
+.kp { position: absolute; left: 0; top: 0; z-index: 140; pointer-events: none; margin: -9px 0 0 -9px; width: 18px; height: 18px; border-radius: 50%; }
+.kp-fire { background: radial-gradient(circle, #FFF3BF 0 25%, #FF922B 45%, rgba(255,80,0,0) 72%); width: 30px; height: 30px; margin: -15px 0 0 -15px; box-shadow: -14px 0 14px rgba(255,120,0,.55); }
+.kp-ice { background: linear-gradient(90deg, rgba(165,216,255,0), #E7F5FF 70%, #74C0FC); width: 38px; height: 10px; margin: -5px 0 0 -30px; border-radius: 0; clip-path: polygon(0 50%, 80% 0, 100% 50%, 80% 100%); }
+.kp-arrow { width: 40px; height: 4px; margin: -2px 0 0 -34px; border-radius: 2px; background: linear-gradient(90deg, #E9ECEF 0 12%, #8B5A2B 12% 85%, #CED4DA 85%); }
+.kp-dark { background: radial-gradient(circle, #F3F0FF 0 20%, #9775FA 45%, rgba(112,72,232,0) 72%); width: 28px; height: 28px; margin: -14px 0 0 -14px; box-shadow: -12px 0 14px rgba(151,117,250,.55); }
+.kp-nature { background: radial-gradient(circle, #EBFBEE 0 20%, #51CF66 50%, rgba(43,138,62,0) 72%); width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+/* Treffer-Effekte */
+.kx { position: absolute; z-index: 135; pointer-events: none; transform: translate(-50%, -50%); }
+.kx-fire, .kx-ice, .kx-dark, .kx-nature, .kx-hit { width: 90px; height: 90px; border-radius: 50%; animation: kburst .55s forwards; }
+.kx-fire { background: radial-gradient(circle, rgba(255,243,191,.95), rgba(255,146,43,.8) 35%, rgba(255,80,0,0) 70%); }
+.kx-ice { background: radial-gradient(circle, rgba(231,245,255,.95), rgba(116,192,252,.7) 40%, rgba(116,192,252,0) 70%); }
+.kx-dark { background: radial-gradient(circle, rgba(243,240,255,.9), rgba(151,117,250,.75) 40%, rgba(112,72,232,0) 70%); }
+.kx-nature { background: radial-gradient(circle, rgba(235,251,238,.9), rgba(81,207,102,.7) 40%, rgba(43,138,62,0) 70%); }
+.kx-hit { width: 60px; height: 60px; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 65%); }
+@keyframes kburst { from { transform: translate(-50%, -50%) scale(.3); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } }
+.kx-slash { width: 80px; height: 80px; border-radius: 50%; border-top: 6px solid #fff; border-right: 3px solid rgba(255,255,255,.6); filter: drop-shadow(0 0 4px #fff); animation: kslash .4s forwards; }
+@keyframes kslash { from { transform: translate(-50%, -50%) rotate(-70deg) scale(.6); opacity: 1; } to { transform: translate(-50%, -50%) rotate(40deg) scale(1.1); opacity: 0; } }
+.kx-bolt { width: 30px; height: 200px; transform: translate(-50%, -100%); background: linear-gradient(180deg, rgba(255,236,153,0), #FFF9DB 60%, #FFE066); clip-path: polygon(40% 0, 70% 0, 50% 40%, 80% 40%, 30% 100%, 45% 55%, 15% 55%); filter: drop-shadow(0 0 8px #FFE066); animation: kbolt .42s forwards; }
+@keyframes kbolt { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.kx-storm { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(255,249,219,.95), rgba(255,212,59,.6) 40%, rgba(255,212,59,0) 70%); animation: kburst .5s forwards; }
+.kx-heal { width: 70px; height: 90px; background: radial-gradient(circle at 30% 70%, #8CE99A 0 3px, transparent 4px), radial-gradient(circle at 70% 60%, #B2F2BB 0 3px, transparent 4px), radial-gradient(circle at 50% 80%, #EBFBEE 0 2.5px, transparent 3.5px), radial-gradient(circle at 40% 40%, #8CE99A 0 2.5px, transparent 3.5px), radial-gradient(ellipse, rgba(140,233,154,.35), rgba(140,233,154,0) 65%); animation: krise .9s forwards; }
+@keyframes krise { from { transform: translate(-50%, -30%); opacity: 1; } to { transform: translate(-50%, -85%); opacity: 0; } }
+.kx-shield { width: 96px; height: 96px; border-radius: 50%; border: 3px solid rgba(116,192,252,.9); background: radial-gradient(circle, rgba(116,192,252,0) 55%, rgba(116,192,252,.35)); animation: kburst .8s forwards; }
+.kx-buff { width: 60px; height: 70px; background: linear-gradient(135deg, transparent 40%, #FFA94D 40% 55%, transparent 55%) top/30px 20px no-repeat, linear-gradient(225deg, transparent 40%, #FFA94D 40% 55%, transparent 55%) top right/30px 20px no-repeat; animation: krise .8s forwards; }
+/* Fähigkeiten-Leiste */
+.kf-bar { min-height: 172px; }
+.kb { flex-direction: row; justify-content: flex-start; gap: 6px; padding: 6px 7px; text-align: left; min-height: 50px; }
+.kb > svg { flex: none; width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: rgba(0,0,0,.35); box-sizing: border-box; }
+.kb b { display: block; font-size: 11.5px; } .kb small { display: block; }
+.kb .kbt { display: flex; flex-direction: column; min-width: 0; }
+.kb.picking { outline: 3px solid #FFD43B; }
+.ku.sel, .ku.act, .ku.foe.act, .ku.hit { transform: translate(-50%, -100%); }
+.ku.hit { animation: none; } .ku.hit .ku-img { animation: khit .35s; }
+/* Gespräche in der Bildschirmmitte */
+.kd { align-items: center; justify-content: center; padding: 20px 14px; background: rgba(10,6,24,.45); }
+.kd-box { flex-direction: column; align-items: center; gap: 0; max-width: 380px; }
+.kd-pic { width: 128px; margin-bottom: -10px; position: relative; z-index: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+.kd-txt { width: 100%; box-sizing: border-box; padding: 16px 16px 14px; text-align: center; border-radius: 22px; }
+.kd-txt::before { content: ''; position: absolute; left: 50%; top: -12px; transform: translateX(-50%); border: 12px solid transparent; border-top: 0; border-bottom: 12px solid #E5B22B; }
+.kd-txt b { display: inline-block; background: #7048E8; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 12.5px; margin-bottom: 4px; }
+.kd-txt p { font-size: 16.5px; }
+.kd-next { margin-top: 8px; color: rgba(255,255,255,.8); font-weight: 800; font-size: 11px; }
+.wl-quest { margin-top: 4px; max-width: 220px; background: rgba(28,22,56,.82); color: #fff; border-left: 4px solid #FFD43B; border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.wl-quest b { display: block; color: #FFD43B; font-size: 12px; } .wl-quest:empty { display: none; }
+.pc-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .pc-stages button { border: 0; border-radius: 10px; padding: 8px 6px; font-weight: 800; font-size: 12px; background: rgba(255,212,59,.15); color: #FFE8A3; border: 1px solid rgba(255,212,59,.4); }
+.kf-abs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kb { min-width: 0; overflow: hidden; } .kb .kbt { overflow: hidden; } .kb b, .kb small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb > svg { width: 26px; height: 26px; padding: 4px; }
 
 </style>
 </head>
@@ -729,7 +822,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.9';
+const APP_VERSION = '1.19.10';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -7965,6 +8058,7 @@ function wearSaddle(id) {
 
 // ===== Abenteuer: Klassen, Fähigkeiten, Kampf, Prolog (nur Baustelle/Testversion) =====
 // RPG.* wird von welt.js benutzt. Alles liegt in S.rpg (Fortschritt) – Aleas Pferd und Sachen werden nie verändert.
+let ITEMS_RPG = {};
 const RPG = (() => {
   // ---------- Klassen ----------
   // hp/mp/sp/arm/atk: [Grundwert, + pro Stufe]
@@ -8145,11 +8239,12 @@ const RPG = (() => {
     moorgeist: { n: 'Moorgeist', art: 'geist', v: 2, hp: 1, atk: 1.1, arm: 0.6, ab: ['dunkelblitz', 'gift'] },
     schatten: { n: 'Schattenwesen', art: 'geist', v: 3, hp: 1.3, atk: 1.3, arm: 0.8, ab: ['dunkelblitz'] },
     schlange: { n: 'Moorschlange', art: 'schlange', v: 0, hp: 0.9, atk: 1, arm: 0.7, ab: ['biss', 'gift'] },
+    grauohr: { n: 'Hauptmann Grauohr', art: 'esel', v: 3, hp: 4.2, atk: 1.45, arm: 1.6, ab: ['tritt', 'kriegsruf', 'ansturm'], esel: 1, boss: 1 },
     glutkaefer: { n: 'Glutkäfer', art: 'kaefer', v: 0, hp: 0.9, atk: 1, arm: 1.6, ab: ['biss', 'feuerspucke'] },
   };
   // Gegner in den Gebieten: id (bleibt gleich), Stelle, Stufe, Gruppe
   const SPAWNS = {
-    heimat: [{ id: 'h1', at: [46, 46], lvl: 2, g: ['fuchs', 'fuchs'] }, { id: 'h2', at: [80, 78], lvl: 3, g: ['esel', 'eselspeer'] }],
+    heimat: [{ id: 'h1', at: [112, 72], lvl: 2, g: ['fuchs', 'fuchs'] }, { id: 'h2', at: [80, 80], lvl: 6, g: ['esel', 'eselspeer'], when: 'k1:6' }],
     nord: [{ id: 'n1', at: [36, 64], lvl: 6, g: ['schneewolf', 'schneewolf', 'schneewolf'] }, { id: 'n2', at: [100, 46], lvl: 7, g: ['esel', 'eselspeer', 'eselschamane'] }],
     pass: [{ id: 'p1', at: [62, 60], lvl: 9, g: ['felsgolem'] }, { id: 'p2', at: [96, 38], lvl: 10, g: ['esel', 'esel', 'eselspeer'] }],
     moor: [{ id: 'm1', at: [46, 70], lvl: 12, g: ['schlange', 'schlange'] }, { id: 'm2', at: [92, 40], lvl: 13, g: ['irrlicht', 'moorgeist'] }],
@@ -8370,6 +8465,63 @@ const RPG = (() => {
   };
   const icon = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}">${ICO[k] || ICO.phys}</svg>`;
 
+  // ---------- Kampfszene (Hintergrund je Gebiet) ----------
+  function sceneSVG(sc = {}) {
+    const k = sc.kind || 'wiese';
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const P = {
+      wiese: { sky: ['#7EC8F5', '#D7F0FF'], g: ['#8ACB6A', '#4F8F3E'], far: '#8BB8A0', near: '#6FA36A' },
+      schnee: { sky: ['#9CC6E8', '#EAF4FF'], g: ['#F1F6FB', '#BFD3E6'], far: '#B8CCE0', near: '#DDE8F3' },
+      hoehle: { sky: ['#1E1A26', '#3A3240'], g: ['#5A4E48', '#2C2622'], far: '#2A2430', near: '#3A3038' },
+      innen: { sky: ['#C9BEDD', '#E9E3F5'], g: ['#D9D0E8', '#A99CC4'], far: '#BFB4D6', near: '#E4DDF0' },
+      dunkel: { sky: ['#241B3A', '#4B3C6E'], g: ['#3E4A3A', '#1F261E'], far: '#2E2846', near: '#2A3328' },
+      strand: { sky: ['#78C2F0', '#E3F6FF'], g: ['#F1DCA4', '#D2B678'], far: '#3D9BD1', near: '#5DB6E0' },
+      moor: { sky: ['#8EA39A', '#C9D6CF'], g: ['#6B6E45', '#3F4229'], far: '#77887E', near: '#5E6B4E' },
+    }[k] || {};
+    const sky = sc.sky || P.sky, g = sc.ground || P.g;
+    let s = `<svg viewBox="0 0 400 560" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>
+      <linearGradient id="ksky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+      <linearGradient id="kgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>
+      <radialGradient id="kpl"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".7" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="kvig" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>
+      <rect width="400" height="215" fill="url(#ksky)"/>`;
+    // Ferne
+    if (k === 'wiese' || k === 'moor') {
+      s += `<path d="M0 190 Q60 140 120 170 T240 160 T400 175 V215 H0Z" fill="${P.far}"/><path d="M0 205 Q80 175 160 198 T320 190 T400 200 V215 H0Z" fill="${P.near}"/>`;
+      for (let i = 0; i < 9; i++) { const x = rnd() * 400, h = 18 + rnd() * 16; s += k === 'moor' ? `<path d="M${x} 212 l0 -${h} M${x} ${212 - h * 0.6} l-7 -8 M${x} ${212 - h * 0.4} l6 -7" stroke="#4A5236" stroke-width="2.5"/>` : `<ellipse cx="${x}" cy="${206 - h * 0.6}" rx="${8 + rnd() * 6}" ry="${h * 0.6}" fill="#4E8A4A"/><rect x="${x - 1.5}" y="${200}" width="3" height="12" fill="#6B4320"/>`; }
+      if (k === 'wiese') s += `<circle cx="330" cy="50" r="22" fill="#FFF3BF" opacity=".9"/>`;
+    } else if (k === 'schnee') {
+      s += `<path d="M0 200 L60 110 L100 160 L160 80 L230 170 L290 100 L350 160 L400 120 V215 H0Z" fill="${P.far}"/><path d="M160 80 L140 110 L152 106 L162 116 L176 102 Z M60 110 L48 128 L62 124 L72 132 Z M290 100 L276 122 L290 116 L302 124 Z" fill="#fff"/>`;
+    } else if (k === 'hoehle') {
+      s += `<rect width="400" height="215" fill="#2A2430"/>`;
+      for (let i = 0; i < 14; i++) { const x = i * 30 + rnd() * 14, h = 20 + rnd() * 50; s += `<path d="M${x - 10} 0 L${x} ${h} L${x + 10} 0Z" fill="#3A3240"/>`; }
+      for (let i = 0; i < 5; i++) { const x = 30 + rnd() * 340, y = 80 + rnd() * 100; s += `<path d="M${x} ${y} l6 -16 l6 16 z" fill="rgba(165,216,255,.7)"/><circle cx="${x + 6}" cy="${y - 6}" r="14" fill="rgba(165,216,255,.12)"/>`; }
+      s += `<path d="M0 215 Q100 185 200 205 T400 200 V215 H0Z" fill="#3A3038"/>`;
+    } else if (k === 'innen') {
+      s += `<rect width="400" height="215" fill="${P.far}"/>`;
+      for (let y = 0; y < 215; y += 22) for (let x = (y / 22) % 2 ? -20 : 0; x < 400; x += 40) s += `<rect x="${x}" y="${y}" width="40" height="22" fill="none" stroke="rgba(0,0,0,.07)"/>`;
+      for (const x of [40, 140, 260, 360]) s += `<rect x="${x - 14}" y="0" width="28" height="215" fill="#E9E3F5"/><rect x="${x - 18}" y="196" width="36" height="19" fill="#D9D0E8"/>`;
+      for (const x of [90, 310]) s += `<path d="M${x - 16} 30 h32 v80 l-16 12 l-16 -12z" fill="${sc.banner || '#7048E8'}"/><circle cx="${x}" cy="66" r="7" fill="#FCC419"/>`;
+      s += `<rect x="186" y="40" width="28" height="70" rx="14" fill="#A5D8FF"/>`;
+    } else if (k === 'dunkel') {
+      s += `<circle cx="300" cy="60" r="26" fill="#E5DBFF" opacity=".55"/><path d="M0 200 Q70 160 140 190 T280 178 T400 192 V215 H0Z" fill="${P.far}"/>`;
+      for (let i = 0; i < 7; i++) { const x = rnd() * 400, h = 50 + rnd() * 40; s += `<path d="M${x} 214 L${x} ${214 - h} M${x} ${214 - h * 0.6} L${x - 16} ${214 - h * 0.85} M${x} ${214 - h * 0.45} L${x + 14} ${214 - h * 0.7}" stroke="#1A1424" stroke-width="4" stroke-linecap="round"/>`; }
+      s += `<rect y="180" width="400" height="40" fill="rgba(150,110,220,.18)"/>`;
+    } else if (k === 'strand') {
+      s += `<rect y="165" width="400" height="50" fill="${P.far}"/><path d="M0 172 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><circle cx="80" cy="50" r="20" fill="#FFF3BF"/>`;
+    }
+    // Boden mit zwei Kampfplätzen
+    s += `<rect y="212" width="400" height="348" fill="url(#kgr)"/>`;
+    for (let i = 0; i < 46; i++) { const x = rnd() * 400, y = 225 + rnd() * 330, sz = 0.6 + (y - 215) / 330; s += k === 'wiese' || k === 'moor' ? `<path d="M${x} ${y} l${-3 * sz} ${-7 * sz} M${x} ${y} l0 ${-9 * sz} M${x} ${y} l${3 * sz} ${-7 * sz}" stroke="rgba(30,80,30,.35)" stroke-width="${1.4 * sz}"/>` : `<ellipse cx="${x}" cy="${y}" rx="${4 * sz}" ry="${2 * sz}" fill="rgba(0,0,0,.12)"/>`; }
+    s += `<ellipse cx="200" cy="268" rx="200" ry="44" fill="url(#kpl)"/><ellipse cx="200" cy="470" rx="230" ry="66" fill="url(#kpl)"/>`;
+    s += `<rect width="400" height="560" fill="url(#kvig)"/></svg>`;
+    return s;
+  }
+  // Stellplätze (Prozent von Breite/Höhe; Füße)
+  const POS_E = { 1: [[50, 41]], 2: [[33, 39], [67, 42]], 3: [[20, 39], [50, 43], [80, 39]], 4: [[14, 38], [38, 43], [62, 38], [86, 43]], 5: [[11, 37], [30, 43], [50, 37], [70, 43], [89, 37]] };
+  const POS_P = { 1: [[50, 80]], 2: [[33, 78], [67, 81]], 3: [[19, 78], [50, 81], [81, 78]], 4: [[13, 77], [37, 81], [63, 77], [87, 81]] };
+  const POS_S = [[28, 61], [72, 61]];
+
   // ---------- Kampf ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const BAD = ['burn', 'poison', 'bleed', 'slow', 'freeze', 'stun', 'weak'];
@@ -8383,9 +8535,9 @@ const RPG = (() => {
       const R = st(), host = opt.host;
       const party = opt.party, foes = opt.enemies.map((e, i) => e.side ? e : makeEnemy(e.key, e.lvl, i));
       let round = 1, sel = null, pick = null, busy = false, over = false, sumN = 0;
-      const el = document.createElement('div'); el.className = 'kf'; el.style.background = opt.bg || 'linear-gradient(180deg,#2E2456,#4B3C8A 55%,#6B8E4E 56%,#4E6B3A)';
+      const el = document.createElement('div'); el.className = 'kf';
       el.innerHTML = `<div class="kf-top"><div><b class="kf-title">${opt.title || 'Kampf'}</b><small class="kf-round"></small></div><span class="kf-btns"><button class="kf-auto">Auto</button><button class="kf-end">Runde beenden</button></span></div>
-        <div class="kf-field"><div class="kf-side kf-e"></div><div class="kf-msg"></div><div class="kf-side kf-p"></div></div><div class="kf-bar"></div>`;
+        <div class="kf-field"><div class="kf-scene">${sceneSVG(opt.scene)}</div><div class="kf-units"></div><div class="kf-turn"></div><div class="kf-msg"></div></div><div class="kf-bar"></div>`;
       host.appendChild(el);
       const $ = q => el.querySelector(q), msgEl = $('.kf-msg'), barEl = $('.kf-bar');
       const allUnits = () => party.concat(foes);
@@ -8394,23 +8546,29 @@ const RPG = (() => {
       const friendsOf = u => u.side === 'p' ? party : foes;
       const card = u => el.querySelector(`[data-u="${u.id}"]`);
       const say = (t, ms = 1400) => { msgEl.textContent = t; msgEl.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => msgEl.classList.remove('show'), ms); };
+      const field = $('.kf-field'), unitsEl = $('.kf-units');
       function build() {
-        for (const [box, list] of [[$('.kf-e'), foes], [$('.kf-p'), party]]) {
-          box.innerHTML = list.map(u => `<div class="ku ${u.side === 'e' ? 'foe' : ''} ${u.summon ? 'sum' : ''} ${u.boss ? 'boss' : ''}" data-u="${u.id}"><div class="ku-img"><img src="${unitImg(u)}" draggable="false"></div>
-            <div class="ku-n">${u.name}<small> ${u.lvl}</small></div><div class="ku-hp"><i></i></div>${u.mpMax || u.spMax ? '<div class="ku-rs"><i></i></div>' : ''}<div class="ku-st"></div></div>`).join('');
-        }
+        const alive = foes.filter(u => !u.dead), fe = alive.concat(foes.filter(u => u.dead).reverse()).slice(0, Math.max(alive.length, Math.min(5, foes.length))), pm = party.filter(u => !u.summon), ps = party.filter(u => u.summon && !u.dead).slice(-2);
+        const place = (list, P) => list.map((u, i) => [u, (P[Math.min(5, list.length)] || P[4])[i] || [50 + i * 5, 50]]);
+        const items = place(fe.slice(0, 5), POS_E).concat(place(pm.slice(0, 4), POS_P)).concat(ps.map((u, i) => [u, POS_S[i]]));
+        unitsEl.innerHTML = items.map(([u, [x, y]]) => `<div class="ku ${u.side === 'e' ? 'foe' : 'own'} ${u.summon ? 'sum' : ''} ${u.boss ? 'boss' : ''}" data-u="${u.id}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}">
+            <div class="ku-ring"></div><div class="ku-sh"></div><div class="ku-img"><img src="${unitImg(u)}" draggable="false"></div><div class="ku-mark"></div>
+            <div class="ku-plate"><div class="ku-n">${u.name}<b>${u.lvl}</b></div><div class="ku-hp"><i></i><span></span></div>${u.mpMax || u.spMax ? '<div class="ku-rs"><i></i></div>' : ''}<div class="ku-st"></div></div></div>`).join('');
         refresh();
       }
       function refresh() {
         for (const u of allUnits()) {
           const c = card(u); if (!c) continue;
-          c.querySelector('.ku-hp i').style.width = Math.max(0, u.hp / u.hpMax * 100) + '%';
+          const f = Math.max(0, u.hp / u.hpMax), hi = c.querySelector('.ku-hp i');
+          hi.style.width = f * 100 + '%'; hi.style.background = f > 0.5 ? 'linear-gradient(180deg,#69DB7C,#2F9E44)' : f > 0.25 ? 'linear-gradient(180deg,#FFD43B,#F59F00)' : 'linear-gradient(180deg,#FF8787,#E03131)';
+          c.querySelector('.ku-hp span').textContent = `${Math.max(0, Math.round(u.hp))} / ${u.hpMax}`;
           const rs = c.querySelector('.ku-rs i'); if (rs) { const mx = u.mpMax || u.spMax, cur = u.mpMax ? u.mp : u.sp; rs.style.width = (cur / mx * 100) + '%'; rs.style.background = u.mpMax ? '#4C6EF5' : '#40C057'; }
           c.classList.toggle('dead', u.dead); c.classList.toggle('acted', u.side === 'p' && u.acted && !u.dead);
           c.classList.toggle('sel', u === sel); c.classList.toggle('pickable', !!pick && pick.ok(u));
           c.querySelector('.ku-st').innerHTML = u.st.map(s => `<span title="${s.k}">${icon(ST_ICO[s.k] || 'buff', 12)}${s.t < 9 ? s.t : ''}</span>`).join('');
         }
         $('.kf-round').textContent = ` · Runde ${round}`;
+        const tu = $('.kf-turn'); tu.textContent = over ? '' : busy && !sel ? 'Die Gegner sind dran' : 'Deine Runde'; tu.className = 'kf-turn ' + (busy && !sel ? 'foe' : 'own');
         renderBar();
       }
       function renderBar() {
@@ -8422,20 +8580,45 @@ const RPG = (() => {
           const a = A[r.id], c = costOf(u, a), cd = u.cd[r.id] || 0;
           const can = !cd && (!c || u.god || u[c[0]] >= c[1]);
           const cost = cd ? `noch ${cd} Runde${cd > 1 ? 'n' : ''}` : c ? `${c[1]} ${c[0] === 'mp' ? 'Mana' : 'Ausdauer'}` : 'frei';
-          return `<button class="kb ${can ? '' : 'off'} ${a.ult ? 'ult' : ''}" data-ab="${i}">${icon(a.sch, 22)}<b>${a.n}</b><small>${cost}${r.rank > 1 ? ' · Rang ' + r.rank : ''}</small></button>`;
+          return `<button class="kb ${can ? '' : 'off'} ${a.ult ? 'ult' : ''} ${pick && pick.r.id === r.id ? 'picking' : ''}" data-ab="${i}">${icon(a.sch, 22)}<span class="kbt"><b>${a.n}</b><small>${cost}${r.rank > 1 ? ' · Rang ' + r.rank : ''}</small></span></button>`;
         }).join('');
-        const pots = u.summon ? '' : [['trankheil', 'heil'], ['trankmana', 'mana'], ['trankaus', 'aus']].map(([id, k]) => `<button class="kb pot ${R.potions[k] > 0 || R.god ? '' : 'off'}" data-pot="${id}">${icon('potion', 18)}<b>${A[id].n}</b><small>${R.god ? '∞' : R.potions[k] + '×'}</small></button>`).join('');
+        const pots = u.summon ? '' : [['trankheil', 'heil'], ['trankmana', 'mana'], ['trankaus', 'aus']].map(([id, k]) => `<button class="kb pot ${R.potions[k] > 0 || R.god ? '' : 'off'} ${pick && pick.r.id === id ? 'picking' : ''}" data-pot="${id}">${icon('potion', 18)}<span class="kbt"><b>${A[id].n}</b><small>${R.god ? 'unbegrenzt' : R.potions[k] + ' übrig'}</small></span></button>`).join('');
         barEl.innerHTML = `<div class="kf-who"><b>${u.name}</b> · ${cls.n || ''} · Stufe ${u.lvl}<small>${res}</small></div><div class="kf-abs">${abs}${pots}</div>${pick ? '<div class="kf-hint">Wähle ein Ziel – oder tippe die Fähigkeit nochmal zum Abbrechen.</div>' : ''}`;
       }
       // Zahlen und Effekte
-      function pop(u, txt, cls) { const c = card(u); if (!c) return; const s = document.createElement('span'); s.className = 'kf-num ' + cls; s.textContent = txt; c.appendChild(s); setTimeout(() => s.remove(), 1100); }
-      function flash(u, sch) { const c = card(u); if (!c) return; c.classList.remove('fx'); void c.offsetWidth; c.dataset.fx = sch; c.classList.add('fx'); setTimeout(() => c.classList.remove('fx'), 520); }
+      let popN = 0;
+      function pop(u, txt, cls) { const c = card(u); if (!c) return; const s = document.createElement('span'); s.className = 'kf-num ' + cls; s.textContent = txt; s.style.marginLeft = ((popN++ % 3) - 1) * 14 + 'px'; c.appendChild(s); setTimeout(() => s.remove(), 1200); }
+      // Mittelpunkt einer Figur im Kampffeld
+      function ctr(u) { const c = card(u); if (!c) return [0, 0]; const im = c.querySelector('.ku-img').getBoundingClientRect(), f = field.getBoundingClientRect(); return [im.left - f.left + im.width / 2, im.top - f.top + im.height * 0.55]; }
+      function fxAt(u, kind, ms = 650) { const [x, y] = ctr(u); const d = document.createElement('div'); d.className = 'kx kx-' + kind; d.style.left = x + 'px'; d.style.top = y + 'px'; field.appendChild(d); setTimeout(() => d.remove(), ms); }
+      function flash(u, sch) {
+        const c = card(u); if (!c) return; c.classList.remove('fx'); void c.offsetWidth; c.dataset.fx = sch; c.classList.add('fx'); setTimeout(() => c.classList.remove('fx'), 420);
+        fxAt(u, { fire: 'fire', ice: 'ice', storm: 'storm', dark: 'dark', arcane: 'dark', nature: 'nature', arrow: 'hit', phys: 'slash', heal: 'heal', shield: 'shield', buff: 'buff', summon: 'dark', potion: 'heal' }[sch] || 'hit');
+      }
       function lunge(u) { const c = card(u); if (!c) return; c.classList.add('act'); setTimeout(() => c.classList.remove('act'), 320); }
+      // Geschosse (Platzhalter für spätere Animationen)
+      function shoot(u, t, sch, delay = 0) {
+        return new Promise(res => setTimeout(() => {
+          const [x0, y0] = ctr(u), [x1, y1] = ctr(t);
+          if (sch === 'phys') {   // Nahkampf: hinlaufen und zurück
+            const c = card(u); if (!c) return res();
+            const dx = (x1 - x0) * 0.62, dy = (y1 - y0) * 0.62;
+            c.animate([{ translate: '0 0' }, { translate: `${dx}px ${dy}px`, offset: 0.55 }, { translate: '0 0' }], { duration: 520, easing: 'ease-in-out' });
+            return setTimeout(res, 300);
+          }
+          if (sch === 'storm') { const d = document.createElement('div'); d.className = 'kx kx-bolt'; d.style.left = x1 + 'px'; d.style.top = y1 + 'px'; field.appendChild(d); setTimeout(() => d.remove(), 420); return setTimeout(res, 140); }
+          const d = document.createElement('div'); d.className = 'kp kp-' + (sch === 'arcane' ? 'dark' : sch); field.appendChild(d);
+          const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, dur = sch === 'arrow' ? 300 : 420;
+          const an = d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg) scale(.6)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scale(1)` }], { duration: dur, easing: sch === 'arrow' ? 'linear' : 'ease-in' });
+          an.onfinish = () => { d.remove(); res(); };
+        }, delay));
+      }
       const SND = { fire: 'fire', ice: 'ice', storm: 'zap', heal: 'heal', arrow: 'arrow', phys: 'slash', dark: 'zap', arcane: 'zap', nature: 'slash', summon: 'heal', shield: 'heal', buff: 'heal', potion: 'heal' };
       function hurt(t, dmg, crit, from) {
         if (t.dead) return 0;
         let d = Math.max(1, Math.round(dmg));
-        const sh = has(t, 'shield'); if (sh) { const a2 = Math.min(sh.v, d); sh.v -= a2; d -= a2; if (sh.v <= 0) t.st = t.st.filter(s => s !== sh); if (a2) pop(t, 'Schild', 'sh'); }
+        const sh = has(t, 'shield'); if (sh) { const a2 = Math.min(sh.v, d); sh.v -= a2; d -= a2; if (sh.v <= 0) t.st = t.st.filter(s => s !== sh); if (a2) { pop(t, 'Schild', 'sh'); fxAt(t, 'shield'); } }
+        if (crit) { field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake'); }
         t.hp -= d;
         if (t.side === 'p' && (t.god || (opt.script && opt.script.noDeath)) && t.hp < 1) t.hp = 1;
         pop(t, (crit ? 'Kritisch! ' : '') + '-' + d, crit ? 'crit' : 'dmg');
@@ -8443,22 +8626,24 @@ const RPG = (() => {
         if (t.hp <= 0) { t.hp = 0; t.dead = true; t.st = []; if (from && from.side === 'p' && t.side === 'e' && from.P.zombie && Math.random() * 100 < from.P.zombie) summon(from, { n: 'Zombie', art: 'zombie', hp: 0.35, atk: 0.45, turns: 3 }); }
         return d;
       }
-      function heal(t, n) { if (t.dead) return; const h = Math.max(0, Math.min(t.hpMax - t.hp, Math.round(n))); t.hp += h; pop(t, '+' + h, 'heal'); }
+      function heal(t, n) { if (t.dead) return; const h = Math.max(0, Math.min(t.hpMax - t.hp, Math.round(n))); t.hp += h; pop(t, '+' + h, 'heal'); fxAt(t, 'heal', 900); }
       function summon(owner, s) {
         const mine = owner.side === 'p' ? party : foes, sums = mine.filter(u => u.summon && !u.dead);
         if (sums.length >= 2) { sums[0].dead = true; }
         const u = { id: 's' + (++sumN), name: s.n, side: owner.side, art: s.art, v: s.v || 0, lvl: owner.lvl, summon: true, ttl: s.turns, hpMax: Math.round(owner.hpMax * s.hp), atk: owner.atk * s.atk, arm: owner.arm, crit: 5, healp: 1, P: {}, mpMax: 0, spMax: 0, mp: 0, sp: 0, ab: [{ id: 'biss', rank: 1 }], st: [], cd: {}, dead: false, acted: true };
         u.hp = u.hpMax; if (s.taunt) addSt(u, 'taunt', s.turns);
-        mine.push(u); build(); pop(u, 'Gerufen!', 'heal');
+        mine.push(u); build(); pop(u, 'Gerufen!', 'heal'); fxAt(u, 'dark', 700);
       }
       async function perform(u, r, target) {
         const a = A[r.id], rank = r.rank || 1, pw = (a.p || 0) * (1 + 0.12 * (rank - 1)), fx = a.fx || {};
         const c = costOf(u, a); if (c && !u.god) u[c[0]] = Math.max(0, u[c[0]] - c[1]);
         if (a.cd) u.cd[r.id] = a.cd + 1;
         if (a.potion && !R.god) R.potions[a.potion] = Math.max(0, R.potions[a.potion] - 1);
-        lunge(u); Snd.play(SND[a.sch] || 'slash'); say(`${u.name}: ${a.n}`);
-        await sleep(260);
+        lunge(u); say(`${u.name}: ${a.n}`);
         let targets = a.t === 'e' || a.t === 'a' || a.t === 'dead' ? [target] : a.t === 'ae' ? living(enemiesOf(u)) : a.t === 'aa' ? (fx.revive ? friendsOf(u).filter(x => !x.summon) : living(friendsOf(u))) : [u];
+        await sleep(180);
+        Snd.play(SND[a.sch] || 'slash');
+        if (pw > 0) await Promise.all(targets.filter(Boolean).map((t, i) => shoot(u, t, a.sch, i * 70)));
         const strV = (has(u, 'str') || {}).v || 0, slowM = has(u, 'slow') ? 0.75 : 1;
         for (const t of targets) {
           if (!t) continue;
@@ -8492,8 +8677,8 @@ const RPG = (() => {
           if (fx.spPct && t.spMax) { t.sp = Math.min(t.spMax, t.sp + t.spMax * fx.spPct); pop(t, '+Ausdauer', 'heal'); }
           if (fx.cleanse) t.st = t.st.filter(s => !BAD.includes(s.k));
           if (fx.regen && !t.dead) addSt(t, 'regen', fx.regen[0], t.hpMax * fx.regen[1]);
-          if (fx.shield && !t.dead) { addSt(t, 'shield', fx.shield[1], t.hpMax * fx.shield[0]); pop(t, 'Schild', 'sh'); }
-          if (fx.str && !t.dead) { addSt(t, 'str', fx.str[0], fx.str[1]); pop(t, 'Stärker', 'st'); }
+          if (fx.shield && !t.dead) { addSt(t, 'shield', fx.shield[1], t.hpMax * fx.shield[0]); pop(t, 'Schild', 'sh'); fxAt(t, 'shield', 800); }
+          if (fx.str && !t.dead) { addSt(t, 'str', fx.str[0], fx.str[1]); pop(t, 'Stärker', 'st'); fxAt(t, 'buff', 800); }
           if (fx.lsbuff) addSt(t, 'ls', fx.lsbuff[0], fx.lsbuff[1]);
           if (fx.taunt) addSt(t, 'taunt', fx.taunt);
         }
@@ -8644,7 +8829,7 @@ const RPG = (() => {
       let i = 0;
       const show = () => {
         const l = lines[i];
-        el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(S.horse) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p><small>antippen</small></div></div>`;
+        el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(S.horse) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
         Snd.play('pop');
       };
       el.addEventListener('click', () => { i++; if (i >= lines.length) { el.remove(); res(); } else show(); });
@@ -8770,12 +8955,12 @@ const RPG = (() => {
     ]);
     const mk = (id, name, cls, look) => { const alloc = autoAlloc(cls, 15); return makeUnit({ id, name, cls, lvl: 15, look, pas: passives(cls, alloc), alloc, god: R.god }); };
     const party = [makeUnit({ id: 'held', name: S.horse.name || 'Held', cls: 'abenteurer', lvl: 15, look: S.horse, god: R.god }), mk('nachtwind', 'Nachtwind', 'magier', NW), mk('bruno', 'Bruno', 'krieger', BRUNO), mk('lotte', 'Lotte', 'druide', LOTTE)];
-    const bg = api.bg();
-    let r = await fight({ host, party, bg, rewards: false, title: 'Prolog · Die Brücke', intro: 'Tippe ein Pony an, dann eine Fähigkeit, dann ein Ziel.', enemies: [{ key: 'esel', lvl: 12 }, { key: 'eselspeer', lvl: 12 }, { key: 'esel', lvl: 12 }] });
+    const scene = api.scene();
+    let r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Die Brücke', intro: 'Tippe ein Pony an, dann eine Fähigkeit, dann ein Ziel.', enemies: [{ key: 'esel', lvl: 12 }, { key: 'eselspeer', lvl: 12 }, { key: 'esel', lvl: 12 }] });
     if (r.result === 'win') {
       for (const u of party) { u.dead = false; u.hp = Math.max(u.hp, Math.round(u.hpMax * 0.7)); u.st = []; u.cd = {}; u.mp = u.mpMax; u.sp = u.spMax; }
       await talk(host, [{ who: 'Bruno', look: BRUNO, t: 'Gut gemacht! Aber sieh – da hinten kommen noch mehr!' }, { who: 'Nachtwind', look: NW, t: 'Zum Dorfplatz, schnell!' }]);
-      r = await fight({ host, party, bg, rewards: false, title: 'Prolog · Der Dorfplatz', enemies: [{ key: 'esel', lvl: 13 }, { key: 'eselspeer', lvl: 13 }, { key: 'eselschamane', lvl: 13 }, { key: 'esel', lvl: 13 }] });
+      r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Der Dorfplatz', enemies: [{ key: 'esel', lvl: 13 }, { key: 'eselspeer', lvl: 13 }, { key: 'eselschamane', lvl: 13 }, { key: 'esel', lvl: 13 }] });
     }
     if (r.result === 'win') {
       for (const u of party) { u.dead = false; u.hp = Math.max(u.hp, Math.round(u.hpMax * 0.6)); u.st = []; u.cd = {}; }
@@ -8784,7 +8969,7 @@ const RPG = (() => {
         { who: 'Esel-Kommandant', look: { art: 'esel', v: 3 }, t: 'Ihr kleinen Ponys glaubt, ihr könnt uns aufhalten? Wir sind Tausende.' },
         { who: 'Nachtwind', look: NW, t: 'Das … das sind zu viele. Bleib dicht bei mir!' },
       ]);
-      await fight({ host, party, bg, rewards: false, silentLose: true, title: 'Prolog · Die Übermacht', intro: 'Das sind zu viele …',
+      await fight({ host, party, scene, rewards: false, silentLose: true, title: 'Prolog · Die Übermacht', intro: 'Das sind zu viele …',
         enemies: [{ key: 'eselkommandant', lvl: 30 }, { key: 'esel', lvl: 14 }, { key: 'eselspeer', lvl: 14 }, { key: 'eselschamane', lvl: 14 }, { key: 'esel', lvl: 14 }],
         script: { afterEnemy: async (round, ctx) => {
           const n = ctx.living(); if (n < 5) ctx.add([{ key: 'esel', lvl: 15 }, { key: 'eselspeer', lvl: 15 }, { key: 'esel', lvl: 15 }].slice(0, 5 - n));
@@ -8792,7 +8977,11 @@ const RPG = (() => {
         } } });
     }
     await narrate(host, ['Ein Schlag. Dann noch einer.', 'Alles wird schwarz …', '…', 'Stimmen. Jemand zieht dich an der Mähne.', '„Schnell! In die Scheune!“']);
-    R.lvl = 1; R.xp = 0; R.cls = null; R.alloc = {}; R.roots = {}; R.hp = {}; R.equip = {}; save();
+    await prologB(api);
+  }
+  async function prologB(api) {
+    const R = st(), host = api.host;
+    R.story = 'prolog'; R.lvl = 1; R.xp = 0; R.cls = null; R.alloc = {}; R.roots = {}; R.hp = {}; R.equip = {}; save(); api.busy(true);
     await api.place('scheune', 20, 12);
     await talk(host, [
       { who: 'Hafer', look: RESC.hafer, t: 'Du bist wach! Zum Glück. Wir haben dich aus dem Dorf hierher geschleppt.' },
@@ -8807,7 +8996,8 @@ const RPG = (() => {
       { who: 'Hafer', look: RESC.hafer, t: `${CLS[cls].n}! Dann kommen wir mit dir. Zu viert sind wir stärker.` },
       { who: 'Flitz', look: RESC.flitz, t: 'Draußen streifen noch Esel herum. Und der alte Spiegel dort drüben zeigt dir andere Wege, wenn du willst ;)' },
     ]);
-    await narrate(host, ['Ende des Prologs', 'Kapitel 1 – Die Spur der Esel']);
+    R.k1 = { step: 0, got: {} }; save();
+    await narrate(host, ['Ende des Prologs', 'Kapitel 1 – Die Spur der Esel', 'Lindenau liegt in Trümmern. Die Dorfälteste wartet auf dem Dorfplatz.']);
     api.busy(false);
   }
   // ---------- Kampf in der Welt ----------
@@ -8816,13 +9006,130 @@ const RPG = (() => {
     const party = [heroUnit()].concat(companionUnits());
     for (const u of party) if (u.hp <= 0) u.hp = Math.round(u.hpMax * 0.2);
     const isEsel = sp.g.some(k => E[k].esel);
-    const r = await fight({ host: api.host, party, bg: api.bg(), title: sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel ? sp.id : null });
+    const boss = sp.g.find(k => E[k].boss);
+    const r = await fight({ host: api.host, party, scene: api.scene(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel ? sp.id : null });
+    if (r.result === 'win') await questFoe(sp.id, api);
     if (r.result === 'lose') { R.hp = {}; save(); await narrate(api.host, ['Du wachst in der Rast-Scheune wieder auf.', isEsel ? 'Die Esel, die du schon besiegt hast, bleiben besiegt.' : 'Ruh dich aus und versuch es noch einmal.']); }
     return r.result;
   }
+  // ---------- Kapitel 1: Die Spur der Esel (Heimatdorf) ----------
+  const HILDE = LOOK('Hilde', 'pony', 'apfelschimmel', 'natur', 'keins');
+  const K1 = {
+    elder: [64.5, 35.6], store: [69.5, 35.2],
+    trees: [[44, 42.6], [48.5, 41], [53, 42.8], [45.5, 47.4], [50.5, 48.6], [55, 47]],
+    apples: [[43, 44.4], [46.4, 43.4], [49.6, 42.8], [52, 45], [44.6, 49.4], [48, 50.2], [51.8, 50.6], [56, 49]],
+    grain: [[41.5, 61.5], [45, 63], [48.6, 61.6], [42.4, 66.4], [46.4, 67.6], [49.4, 65.4]],
+    scouts: [{ id: 'k1a', at: [78, 22], lvl: 2, g: ['esel', 'eselspeer'] }, { id: 'k1b', at: [46, 25], lvl: 2, g: ['esel', 'esel'] }, { id: 'k1c', at: [76, 46], lvl: 3, g: ['eselspeer', 'eselschamane'] }],
+    bridge: [{ id: 'k1d', at: [78, 57], lvl: 3, g: ['esel', 'esel', 'eselspeer'] }, { id: 'k1e', at: [95, 57], lvl: 3, g: ['eselspeer', 'eselschamane', 'esel'] }, { id: 'k1f', at: [101, 52], lvl: 4, g: ['esel', 'esel', 'eselspeer', 'eselschamane'] }, { id: 'k1g', at: [101, 63], lvl: 4, g: ['eselhauptmann', 'esel', 'esel'] }],
+    boss: { id: 'k1boss', at: [86, 57], lvl: 5, g: ['esel', 'grauohr', 'eselspeer'] },
+  };
+  K1.scouts.forEach(o => o.when = 'k1:2'); K1.bridge.forEach(o => o.when = 'k1:3'); K1.boss.when = 'k1:4';
+  ITEMS_RPG = {
+    goldeneerdbeere: { name: 'Goldene Erdbeere', icon: '🍓', desc: 'Sie glänzt seltsam warm. Niemand weiß, wofür sie gut ist. Noch nicht.' },
+    warmedecke: { name: 'Warme Decke', icon: '🧣', desc: 'Ein Geschenk von Lindenau. Damit friert dein Pony im Kalten Norden nicht.' },
+  };
+  const k1 = () => { const R = st(); R.k1 = R.k1 || { step: 0, got: {} }; R.k1.got = R.k1.got || {}; return R.k1; };
+  const cnt = p => Object.keys(k1().got).filter(k => k[0] === p).length;
+  function when(c) {
+    const R = st();
+    if (c === 'prolog') return R.story === 'prolog';
+    if (c === 'frei') return R.story === 'frei';
+    const m = /^k1:(\d+)(?:-(\d+))?$/.exec(c);
+    if (m) { if (R.story !== 'frei') return false; const s0 = k1().step; return s0 >= +m[1] && s0 <= +(m[2] ?? m[1]); }
+    return true;
+  }
+  function questLine() {
+    const R = st(); if (R.story !== 'frei' || !R.k1) return null;
+    const s0 = k1().step, dn = ids => ids.filter(o => R.defeated[o.id]).length;
+    return [
+      ['Kapitel 1', 'Sprich mit der Dorfältesten auf dem Dorfplatz.'],
+      ['Vorräte', `Äpfel ${Math.min(8, cnt('a'))}/8 · Getreide ${Math.min(6, cnt('g'))}/6${cnt('a') >= 8 && cnt('g') >= 6 ? ' – bring alles zu Hilde' : ''}`],
+      ['Die Späher', `Esel-Späher vertreiben ${dn(K1.scouts)}/${K1.scouts.length}`],
+      ['Die Alte Brücke', `Esel-Lager an der Brücke besiegen ${dn(K1.bridge)}/${K1.bridge.length}`],
+      ['Der Anführer', 'Besiege Hauptmann Grauohr auf der Brücke.'],
+      ['Zurück nach Lindenau', 'Erzähl Hilde vom Sieg.'],
+      null,
+    ][s0];
+  }
+  // Ziele für die Übersichtskarte (Kacheln)
+  function questMarks() {
+    const R = st(), s0 = R.story === 'frei' && R.k1 ? k1().step : -1, out = [];
+    if (s0 === 0 || s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6)) out.push(K1.elder);
+    if (s0 === 1) { K1.apples.forEach((p, i) => { if (!k1().got['a' + i]) out.push(p); }); K1.grain.forEach((p, i) => { if (!k1().got['g' + i]) out.push(p); }); }
+    if (s0 === 2) K1.scouts.forEach(o => { if (!R.defeated[o.id]) out.push(o.at); });
+    if (s0 === 3) K1.bridge.forEach(o => { if (!R.defeated[o.id]) out.push(o.at); });
+    if (s0 === 4) out.push(K1.boss.at);
+    return out;
+  }
+  function pick(id) {
+    const g = k1().got; if (g[id]) return null; g[id] = 1; save();
+    const a = Math.min(8, cnt('a')), gr = Math.min(6, cnt('g'));
+    if (a >= 8 && gr >= 6) return 'Genug Vorräte! Bring alles zu Hilde auf den Dorfplatz.';
+    return id[0] === 'a' ? `Apfel gesammelt (${a}/8)` : `Getreidegarbe gesammelt (${gr}/6)`;
+  }
+  const give = id => { const R = st(); if (!R.items.some(i => i.id === id)) R.items.push({ id }); };
+  async function elder(api) {
+    const R = st(), K = k1(), host = api.host, H = (t) => ({ who: 'Hilde', look: HILDE, t });
+    if (K.step === 0) {
+      await talk(host, [H('Du lebst! Ich bin Hilde, die Älteste von Lindenau. Die Esel haben uns alles genommen.'), H('Unsere Speicher sind leer. Ohne Vorräte überstehen wir den Winter nicht.'), H('Bitte sammle Äpfel auf der Obstwiese und Getreide auf den Feldern am Heimathof. Acht Äpfel und sechs Garben – dann reicht es fürs Erste.'), { who: 'Flitz', look: RESC.flitz, t: 'Die Obstwiese liegt westlich vom Dorf, die Felder unten beim Hof. Los geht’s!' }]);
+      K.step = 1; save(); return;
+    }
+    if (K.step === 1) {
+      if (cnt('a') >= 8 && cnt('g') >= 6) {
+        await talk(host, [H('Sieh nur, der Speicher ist wieder voll! Danke, mein Kind.'), H('Doch die Esel sind nicht weit. Ihre Späher schleichen ums Dorf und warten auf die Nacht.'), H('Vertreibe die Späher – drei Trupps sind es. Erst dann können wir wieder ruhig schlafen.')]);
+        K.step = 2; save();
+      } else await talk(host, [H(`Wir brauchen noch ${Math.max(0, 8 - cnt('a'))} Äpfel und ${Math.max(0, 6 - cnt('g'))} Garben. Die Obstwiese liegt westlich vom Dorf, die Felder beim Heimathof.`)]);
+      return;
+    }
+    if (K.step === 2) return talk(host, [H('Die Späher sind noch da draußen. Auf der Karte siehst du, wo sie lauern.')]);
+    if (K.step === 3) return talk(host, [H('Die Alte Brücke … dort haben sie ihr Lager. Hol sie dir zurück!')]);
+    if (K.step === 4) return talk(host, [H('Ihr Anführer steht auf der Brücke. Sei vorsichtig!')]);
+    if (K.step === 5) {
+      await talk(host, [H('Ihr habt es geschafft! Die Brücke gehört wieder uns – ganz Lindenau feiert euch.'), H('Und was ist das? Eine goldene Erdbeere? So etwas habe ich noch nie gesehen. Behalte sie gut.'), H('Hör zu: Andere Gebiete brauchen deine Hilfe genauso. Im Norden lebt der Frost-Clan, und dort ist es bitterkalt.'), H('Damit du besser zurechtkommst – hier, meine warme Decke. Damit friert dein Pony nicht.'), { who: 'Hafer', look: RESC.hafer, t: 'Der Weg nach Norden ist jetzt frei. Auf geht’s!' }]);
+      give('warmedecke'); K.step = 6; R.lvl = Math.max(R.lvl, 1); save();
+      await narrate(host, ['Kapitel 1 abgeschlossen', 'Du hast die warme Decke bekommen.', 'Der Weg in den Kalten Norden ist offen.']);
+      return;
+    }
+    return talk(host, [H('Danke für alles. Lindenau wird dich nie vergessen :)')]);
+  }
+  // nach einem gewonnenen Kampf: Fortschritt im Kapitel
+  async function questFoe(id, api) {
+    const R = st(), K = k1(); if (R.story !== 'frei') return;
+    if (K.step === 2 && K1.scouts.every(o => R.defeated[o.id])) {
+      K.step = 3; save();
+      await talk(api.host, [{ who: 'Hafer', look: RESC.hafer, t: 'Das war der letzte Späher! Sie sind zur Alten Brücke geflohen.' }, { who: 'Mira', look: RESC.mira, t: 'Dort haben die Esel ihr Lager. Wenn wir die Brücke zurückholen, ist Lindenau wieder sicher.' }]);
+    } else if (K.step === 3 && K1.bridge.every(o => R.defeated[o.id])) {
+      K.step = 4; save();
+      await talk(api.host, [{ who: 'Flitz', look: RESC.flitz, t: 'Das Lager ist leer! Aber seht – da, mitten auf der Brücke!' }, { who: 'Hauptmann Grauohr', look: { art: 'esel', v: 3 }, t: 'Ihr schon wieder? Diese Brücke gehört dem Heer. Kommt nur her!' }]);
+    } else if (K.step === 4 && R.defeated[K1.boss.id]) {
+      K.step = 5; give('goldeneerdbeere'); R.berries = (R.berries || 0) + 1; save();
+      await talk(api.host, [{ who: 'Hauptmann Grauohr', look: { art: 'esel', v: 3 }, t: 'Das … das wird der Maskierte erfahren!' }, { who: '', t: 'Grauohr flieht über den Fluss. Dort, wo er stand, liegt etwas Glänzendes: eine goldene Erdbeere.' }, { who: 'Hafer', look: RESC.hafer, t: 'Komm, das müssen wir Hilde erzählen!' }]);
+    }
+  }
+  // Gott-Modus: Kapitel springen
+  const STAGES = [
+    ['prolog', 'Prolog von vorn'], ['wahl', 'Prolog: Klassenwahl'], ['k1s0', 'Kapitel 1: Start'], ['k1s1', 'K1: Vorräte'], ['k1s2', 'K1: Späher'], ['k1s3', 'K1: Brücke'], ['k1s4', 'K1: Anführer'], ['k1s6', 'Kapitel 1 fertig'],
+  ];
+  function setStage(stg) {
+    const R = st();
+    const clear = ids => ids.forEach(o => delete R.defeated[o.id]);
+    const allK1 = K1.scouts.concat(K1.bridge, [K1.boss]);
+    if (stg === 'prolog' || stg === 'wahl') { R.story = 'neu'; R.k1 = null; clear(allK1); return stg; }
+    const step = +stg.slice(3);
+    R.story = 'frei'; if (!R.cls) R.cls = 'magier'; R.companions = COMPANIONS.map(c => c.id);
+    if (!R.god) R.lvl = [1, 1, 2, 3, 5, 5, 6][step];
+    R.k1 = { step, got: {} }; clear(allK1); R.items = R.items.filter(i => i.id !== 'warmedecke' && i.id !== 'goldeneerdbeere');
+    if (step >= 2) { K1.apples.forEach((_, i) => R.k1.got['a' + i] = 1); K1.grain.forEach((_, i) => R.k1.got['g' + i] = 1); }
+    if (step >= 3) K1.scouts.forEach(o => R.defeated[o.id] = 1);
+    if (step >= 4) K1.bridge.forEach(o => R.defeated[o.id] = 1);
+    if (step >= 5) { R.defeated[K1.boss.id] = 1; give('goldeneerdbeere'); }
+    if (step >= 6) give('warmedecke');
+    R.hp = {}; save();
+    return 'k1';
+  }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -9182,7 +9489,7 @@ const WELT_PHASE = 'RPG 1';
     heimat: {
       name: 'Heimatdorf', icon: '🏠', short: 'Heimatdorf', w: 128, h: 96, ground: GRASS, fence: 'wood',
       exits: [
-        { to: 'nord', x0: 56, x1: 64, y0: 0, y1: 0, in: [60, 6.5] },
+        { to: 'nord', x0: 56, x1: 64, y0: 0, y1: 0, in: [60, 6.5], need: 'warmedecke', lockMsg: 'Brrr! Dein Pony ist total kalt. Ohne warme Decke kommst du nicht in den Norden.' },
         { to: 'feenwald', x0: 0, x1: 0, y0: 41, y1: 48, in: [6, 44.6] },
         { to: 'mine1', x0: 58, x1: 62, y0: 88, y1: 89, in: [60, 84] },
       ],
@@ -9726,6 +10033,21 @@ const WELT_PHASE = 'RPG 1';
       fencePath([[[72, 63], [80, 57.5]], [[61, 50], [63.4, 40]]], 1.15, [[61, 50, 3], [64, 38, 3]]);
       npc(63, 37, 'pony', 'schecke', 'Willkommen in Lindenau! Der Brunnen hat das frischeste Wasser im ganzen Königreich. :)', { mane: 'blond' });
       npc(58, 67.5, 'haflinger', 'haflinger', 'In der Scheune liegt frisches Stroh. Und im Süden geht es in die alte Mine – sei vorsichtig!');
+      // Prolog: Nachtwind und die Dorfponys stehen bereit
+      npc(61.4, 42.6, 'friese', 'rappe', '', { face: 1, when: 'prolog' }); npc(65.2, 43.4, 'kaltblut', 'brauner', '', { face: -1, when: 'prolog' }); npc(66.6, 41.4, 'pony', 'palomino', '', { face: -1, mane: 'blond', when: 'prolog' });
+      // Kapitel 1: Dorfälteste Hilde, Vorratsspeicher, Obstwiese, Felder, Esel-Lager an der Brücke
+      const K1 = RPG.K1;
+      npc(K1.elder[0], K1.elder[1], 'pony', 'apfelschimmel', '', { face: -1, quest: 'elder', when: 'frei', facemark: 'keins' });
+      addO('storehouse', K1.store[0], K1.store[1], { r: 16 });
+      for (const [tx, ty] of K1.trees) addO('tree', tx, ty, { v: 2, r: 8 });
+      K1.apples.forEach(([tx, ty], i) => objs.push({ k: 'pickup', kind: 'apple', id: 'a' + i, x: tx * TS, y: ty * TS, when: 'k1:1' }));
+      K1.grain.forEach(([tx, ty], i) => objs.push({ k: 'pickup', kind: 'grain', id: 'g' + i, x: tx * TS, y: ty * TS, when: 'k1:1' }));
+      for (const [tx, ty] of [[97, 54], [104, 56], [98, 61.5], [106, 61]]) { const sp = findSpot(tx, ty, [MEADOW, GRASS], 3); if (sp) addO('dtent', sp[0], sp[1], { r: 14, when: 'k1:0-4' }); }
+      for (const [tx, ty] of [[95, 59.6], [103, 58.6]]) { const sp = findSpot(tx, ty, [MEADOW, GRASS, PATH], 3); if (sp) { addO('campfire', sp[0], sp[1], { light: 100, r: 12, when: 'k1:0-4' }); objs.push({ k: 'smoke', x: sp[0] * TS, y: sp[1] * TS - 4, when: 'k1:0-4' }); } }
+      for (const [tx, ty] of [[90.5, 54.6], [90.5, 60]]) addO('dbanner', tx, ty, { r: 5, when: 'k1:0-4' });
+    },
+    scheune() {
+      npc(17.5, 13.4, 'haflinger', 'haflinger', '', { face: 1, when: 'prolog' }); npc(22.6, 13.8, 'pony', 'schimmel', '', { face: -1, mane: 'mint', when: 'prolog' }); npc(24.4, 11.6, 'shetty', 'falbe', '', { face: -1, when: 'prolog' });
     },
     nord() {
       for (let y = 0; y <= 10; y++) for (let x = 74; x <= 86; x++) put(x, y, ROCK);
@@ -9830,6 +10152,25 @@ const WELT_PHASE = 'RPG 1';
           if (im.complete) c.drawImage(im, x + ox - 60 * sc, y + oy - 96 * sc + (k ? 0 : bob), 120 * sc, 100 * sc);
         }
         c.fillStyle = '#E03131'; rr(c, x - 22, y - 74, 44, 15, 7); c.fill(); c.fillStyle = '#fff'; c.font = '900 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('Stufe ' + o.sp.lvl, x, y - 63);
+        return true;
+      }
+      case 'pickup': {
+        if (RPG.st().k1 && RPG.st().k1.got && RPG.st().k1.got[o.id]) return true;
+        const b2 = Math.sin(t * 3 + x * 0.1) * 2.5, gl = 0.35 + Math.sin(t * 4 + x) * 0.25;
+        c.fillStyle = `rgba(255,236,153,${gl})`; c.beginPath(); c.ellipse(x, y - 8, 18, 10, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 9, 3, 0, 0, 7); c.fill();
+        if (o.kind === 'apple') { c.fillStyle = '#E03131'; c.beginPath(); c.arc(x, y - 9 + b2, 7.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(x - 2.5, y - 12 + b2, 2.2, 0, 7); c.fill(); c.strokeStyle = '#6B4320'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 16 + b2); c.lineTo(x + 1, y - 20 + b2); c.stroke(); c.fillStyle = '#40C057'; c.beginPath(); c.ellipse(x + 4, y - 19 + b2, 4, 2, -0.5, 0, 7); c.fill(); }
+        else { c.strokeStyle = '#E0B44C'; c.lineWidth = 2.2; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(x + k * 1.2, y - 2 + b2); c.lineTo(x + k * 3.2, y - 26 + b2); c.stroke(); } c.fillStyle = '#C99A12'; c.fillRect(x - 6, y - 12 + b2, 12, 4); c.fillStyle = '#F2C94C'; for (let k = -3; k <= 3; k++) { c.beginPath(); c.ellipse(x + k * 3.2, y - 27 + b2, 2, 4, k * 0.15, 0, 7); c.fill(); } }
+        return true;
+      }
+      case 'storehouse': {
+        const R2 = RPG.st(), full = R2.story === 'frei' && R2.k1 && R2.k1.step >= 2;
+        sh(34, 10); c.fillStyle = '#6B4320'; for (const dx of [-24, -8, 8, 24]) c.fillRect(x + dx - 3, y - 18, 6, 18);
+        c.fillStyle = '#A0714B'; c.fillRect(x - 32, y - 58, 64, 42); c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 1.5; for (let k = 1; k < 5; k++) { c.beginPath(); c.moveTo(x - 32, y - 58 + k * 8.4); c.lineTo(x + 32, y - 58 + k * 8.4); c.stroke(); }
+        c.fillStyle = '#9C2B3A'; c.beginPath(); c.moveTo(x - 40, y - 56); c.lineTo(x, y - 84); c.lineTo(x + 40, y - 56); c.closePath(); c.fill();
+        c.fillStyle = '#3A2A1E'; c.fillRect(x - 10, y - 46, 20, 28);
+        if (full) { for (const [dx, col] of [[-26, '#E03131'], [-16, '#E0B44C'], [22, '#E0B44C'], [30, '#E03131']]) { c.fillStyle = '#C9A46A'; c.beginPath(); c.ellipse(x + dx, y - 4, 6, 7, 0, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x + dx, y - 11, 4, 0, 7); c.fill(); } }
+        else { c.fillStyle = 'rgba(0,0,0,.25)'; c.font = '900 10px system-ui'; c.textAlign = 'center'; c.fillText('leer', x, y - 30); }
         return true;
       }
       case 'mirror': { sh(16); c.fillStyle = '#6B4320'; c.fillRect(x - 3, y - 14, 6, 14); c.fillStyle = '#C99A12'; c.beginPath(); c.ellipse(x, y - 46, 17, 30, 0, 0, 7); c.fill(); const gm = c.createLinearGradient(x - 14, y - 74, x + 14, y - 20); gm.addColorStop(0, '#E7F5FF'); gm.addColorStop(0.5, `rgba(177,151,252,${0.7 + Math.sin(t * 2) * 0.2})`); gm.addColorStop(1, '#A5D8FF'); c.fillStyle = gm; c.beginPath(); c.ellipse(x, y - 46, 13, 26, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x - 5, y - 56, 3, 9, 0.3, 0, 7); c.fill(); return true; }
@@ -10134,9 +10475,9 @@ const WELT_PHASE = 'RPG 1';
       def.build();
       if (EXTRA[REGION.id]) EXTRA[REGION.id]();
       // Gegner (Abenteuer): sichtbar auf der Karte, Kampf bei Berührung
-      for (const sp of (RPG.SPAWNS[REGION.id] || [])) {
+      for (const sp of (RPG.SPAWNS[REGION.id] || []).concat(REGION.id === 'heimat' ? RPG.K1.scouts.concat(RPG.K1.bridge, [RPG.K1.boss]) : [])) {
         const at = findSpot(sp.at[0], sp.at[1], [GRASS, MEADOW, SNOW, SAND, MUD, FAIRY, DARK, MOUNT, CAVE, ICE, PATH, STONE, CASTLE, CARPET, FOREST, FARM, BRIDGE], 8);
-        if (at) objs.push({ k: 'foe', sp, x: at[0] * TS, y: at[1] * TS, foe: true });
+        if (at) objs.push({ k: 'foe', sp, x: at[0] * TS, y: at[1] * TS, foe: true, when: sp.when });
       }
       // Natur-Deko, die auf neu angelegten Wegen/Zäunen steht, wieder entfernen
       const NAT = new Set(['tree', 'pine', 'bush', 'rock', 'bigtree', 'mushroom', 'deadtree', 'reed', 'flowerglow', 'palm', 'shell', 'snowman', 'crystal', 'icicle', 'bones', 'ember']);
@@ -10145,7 +10486,7 @@ const WELT_PHASE = 'RPG 1';
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (!def.secret && !def.inside) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror') };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), elder: objs.filter(o => o.quest === 'elder') };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -10706,6 +11047,7 @@ const WELT_PHASE = 'RPG 1';
   ];
   const rpg = () => { if (!S.rpg || typeof S.rpg !== 'object') S.rpg = {}; S.rpg.items = S.rpg.items || []; S.rpg.equip = S.rpg.equip || {}; S.rpg.rast = S.rpg.rast || {}; return S.rpg; };
   const hasItem = id => rpg().items.some(i => i.id === id);
+  const itemDef = id => ITEMS[id] || RPG.ITEMS()[id];
   // ---------- Das Spiel (Herumreiten) ----------
   function Welt() {
     const st0 = S.welt || {};
@@ -10719,7 +11061,7 @@ const WELT_PHASE = 'RPG 1';
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
     const ctx = cv.getContext('2d');
-    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog">Prolog starten</button></div><div class="wl-tp"></div><div class="wl-inv"></div>
+    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
       <div class="wl-say"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
@@ -10737,13 +11079,13 @@ const WELT_PHASE = 'RPG 1';
     const bagItems = () => {
       const R = rpg(), eq = S.horse.equip || {}, list = [];
       for (const sd of S.saddles || []) if (sd.id !== eq.sattel) list.push({ kind: 'sattel', id: sd.id, slot: 'sattel', name: sd.name || 'Sattel', sd });
-      for (const it of R.items) { const d = ITEMS[it.id] || { name: it.id, icon: '❔' }; if (!Object.values(R.equip).includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
+      for (const it of R.items) { const d = itemDef(it.id) || { name: it.id, icon: '❔' }; if (!Object.values(R.equip).includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
       return list;
     };
     const slotItem = sl => {
       const eq = S.horse.equip || {}, R = rpg();
       if (sl === 'sattel') { const sd = (S.saddles || []).find(x => x.id === eq.sattel); return sd ? { kind: 'sattel', id: sd.id, name: sd.name || 'Sattel', sd } : null; }
-      const id = R.equip[sl]; if (!id) return null; const d = ITEMS[id] || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
+      const id = R.equip[sl]; if (!id) return null; const d = itemDef(id) || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
     };
     const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : `<span class="ii">${it.icon || '❔'}</span>`;
     function bar(lbl, v, max, col) { return `<div class="pc-bar"><div class="pc-bl"><span>${lbl}</span><b>${v}${max ? ' / ' + max : ''}</b></div><div class="pc-bt"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div></div>`; }
@@ -10777,6 +11119,7 @@ const WELT_PHASE = 'RPG 1';
         const comps = RPG.companionUnits();
         body = `<div class="pc-top"><div class="pc-portrait" data-god="1">${horseSVG(S.horse, { anim: false, mood: 'happy' })}</div><div class="pc-id"><div class="pc-name">${esc(S.horse.name || 'Pony')}</div><div class="pc-sub">${br.name} · ${co.name}</div>
           <div class="pc-badges"><span>Pferde-Level ${lv.level}</span><span>${cn} · Stufe ${G.lvl}</span>${G.god ? '<span class="god">Gott-Modus</span>' : ''}</div></div></div>
+          ${G.god ? `<div class="pc-h">Kapitel springen</div><div class="pc-stages">${RPG.STAGES.map(([id, n]) => `<button data-stage="${id}">${n}</button>`).join('')}</div>` : ''}
           ${G.god ? `<div class="pc-god">Stufe wählen <button data-lv="-5">−5</button><button data-lv="-1">−1</button><b>${G.lvl}</b><button data-lv="1">+1</button><button data-lv="5">+5</button><button data-lv="50">50</button></div>` : ''}
           ${bar('Leben', h.hp, h.hpMax, 'linear-gradient(90deg,#FA5252,#FF8787)')}${h.mpMax ? bar('Mana', h.mpMax, h.mpMax, 'linear-gradient(90deg,#4C6EF5,#91A7FF)') : ''}${h.spMax ? bar('Ausdauer', h.spMax, h.spMax, 'linear-gradient(90deg,#40C057,#8CE99A)') : ''}
           <div class="pc-two"><span>Angriff <b>${Math.round(h.atk)}</b></span><span>Rüstung <b>${Math.round(h.arm)}</b></span><span>Kritisch <b>${Math.round(h.crit)} %</b></span></div>
@@ -10826,6 +11169,14 @@ const WELT_PHASE = 'RPG 1';
       if (invTab === 'baum' && RPG.treeClick(e)) { renderInv(); return; }
       const gp = e.target.closest('[data-god]');
       if (gp) { const now = Date.now(); godTaps = godTaps.filter(t0 => now - t0 < 10000); godTaps.push(now); if (godTaps.length >= 20) { godTaps = []; const on = RPG.toggleGod(); Snd.play(on ? 'win' : 'click'); renderInv(); invEl.querySelector('.wl-invbody').insertAdjacentHTML('afterbegin', `<div class="pc-toast">${on ? 'Gott-Modus an: unsterblich, unendlich Mana, Ausdauer, Tränke und Fähigkeitspunkte.' : 'Gott-Modus aus.'}</div>`); } return; }
+      const stb = e.target.closest('[data-stage]');
+      if (stb) {
+        const stg = stb.dataset.stage, kind = RPG.setStage(stg); invEl.classList.remove('show'); Snd.play('sparkle');
+        if (kind === 'prolog') startProlog();
+        else if (kind === 'wahl') { advApi.busy(true); RPG.prologB(advApi).then(() => { prologBtn.style.display = 'none'; }); }
+        else { advApi.busy(true); const st0 = RPG.st().k1.step; const at = st0 >= 3 && st0 <= 4 ? [74, 57] : [RPG.K1.elder[0], RPG.K1.elder[1] + 4]; advApi.place('heimat', at[0], at[1]).then(() => advApi.busy(false)); }
+        return;
+      }
       const lvb = e.target.closest('[data-lv]'); if (lvb) { const G = RPG.st(), d = +lvb.dataset.lv; G.lvl = d === 50 ? 50 : Math.max(1, Math.min(50, G.lvl + d)); G.xp = 0; save(); Snd.play('click'); renderInv(); return; }
       const tn = e.target.closest('.tn'); if (tn) { invInfo = tn.dataset.info; invEl.querySelector('.tr-info').textContent = invInfo; Snd.play('click'); return; }
       const slot = e.target.closest('.eq-slot.full'); if (slot) { unequip(slot.dataset.slot); renderInv(); return; }
@@ -10933,6 +11284,7 @@ const WELT_PHASE = 'RPG 1';
       for (let j = by - 1; j <= by + 1; j++) for (let i = bx - 1; i <= bx + 1; i++) {
         const list = buckets.get(i + ',' + j); if (!list) continue;
         for (const o of list) {
+          if (o.when && !RPG.when(o.when)) continue;
           if (o.rect) { const r = o.rect; if (px + R > r.x0 && px - R < r.x1 && py + R * 0.5 > r.y0 && py - R * 0.5 < r.y1) return false; }
           else if (o.r && Math.hypot((px - o.x), (py - o.y) * 1.4) < o.r + R * 0.8) return false;
         }
@@ -10961,7 +11313,7 @@ const WELT_PHASE = 'RPG 1';
     const advApi = {
       host: a,
       busy: b => { busy = b; H.vx = H.vy = 0; joy = null; a.classList.toggle('wl-story', b); a.querySelector('.wl-say').classList.remove('show'); sayT = 0; },
-      bg: () => { const d = REGION.def, g1 = colOf(d.ground ?? (d.cave ? CAVE : d.inside ? CASTLE : GRASS)), sky = d.cave || d.dark > 0.5 ? '#1C1638' : d.inside ? '#3B2F6B' : '#6FA8DC'; return `linear-gradient(180deg, ${sky} 0%, ${shade(sky, 0.15)} 46%, ${g1} 47%, ${shade(g1, -0.25)} 100%)`; },
+      scene: () => { const d = REGION.def, id = REGION.id; const kind = d.cave ? 'hoehle' : d.inside ? (d.secret ? 'dunkel' : 'innen') : ['nord', 'eishoehle'].includes(id) ? 'schnee' : id === 'kueste' ? 'strand' : id === 'moor' ? 'moor' : (d.dark || 0) >= 0.45 || id === 'festungswald' ? 'dunkel' : 'wiese'; return { kind, banner: d.secret ? '#3B1F5C' : '#7048E8' }; },
       place: (id, tx, ty) => new Promise(res => {
         fadeEl.classList.add('on');
         setTimeout(() => {
@@ -11049,20 +11401,22 @@ const WELT_PHASE = 'RPG 1';
       // erkunden, Tore, Sprechblase
       const ti = cty0 * MW + ctx0; if (ti !== lastSeenTile) { lastSeenTile = ti; reveal(ctx0, cty0); }
       if (sayT > 0) { sayT -= dt; if (sayT <= 0) a.querySelector('.wl-say').classList.remove('show'); }
-      { const now = Date.now(); for (const o of REGCACHE[REGION.id].talk) if (Math.hypot(H.x - o.x, H.y - o.y) < 70 && !(o.said > now - 9000)) {
+      { const now = Date.now(); for (const o of REGCACHE[REGION.id].talk) if ((!o.when || RPG.when(o.when)) && Math.hypot(H.x - o.x, H.y - o.y) < 70 && !(o.said > now - 9000)) {
           o.said = now;
           if (o.give && !hasItem(o.give)) { rpg().items.push({ id: o.give }); save(); say(o.giveTalk); Snd.play('sparkle'); setTimeout(() => { if (!busy) say(`${ITEMS[o.give].name} – liegt jetzt in deinen Taschen.`); }, 5200); }
           else { say(o.give ? o.afterTalk : o.talk); Snd.play('pop'); }
         }
         for (const e of locked()) { const cx2 = ((e.x0 + e.x1) / 2 + 0.5) * TS, cy2 = (e.y1 + 1) * TS; if (Math.hypot(H.x - cx2, H.y - cy2) < 70 && !(e.said > now - 6000)) { e.said = now; say(e.lockMsg || 'Verschlossen.'); Snd.play('nope'); } }
         if (RPG.st().story === 'frei') for (const o of REGCACHE[REGION.id].foes) {
-          const G = RPG.st(); if (G.defeated[o.sp.id] || (o.deadUntil && o.deadUntil > Date.now())) continue;
+          const G = RPG.st(); if (G.defeated[o.sp.id] || (o.deadUntil && o.deadUntil > Date.now()) || (o.when && !RPG.when(o.when))) continue;
           const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 38 && !o.near) { o.near = true; startFight(o); break; } else if (d > 80) o.near = false;
         }
+        for (const o of REGCACHE[REGION.id].pickups) if (RPG.when(o.when) && Math.hypot(H.x - o.x, H.y - (o.y - 6)) < 30) { const m = RPG.pick(o.id); if (m) { say(m); Snd.play('coin'); } }
+        for (const o of REGCACHE[REGION.id].elder) { if (!RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 56 && !o.near) { o.near = true; advApi.busy(true); RPG.elder(advApi).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
         for (const o of REGCACHE[REGION.id].mirrors) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 40 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; RPG.mirror(a).then(v => { busy = false; if (v) say(v === 'reset' ? 'Deine Fähigkeitspunkte sind wieder frei. Verteile sie im Pony-Fenster unter „Baum“.' : 'Neue Klasse: ' + RPG.CLS[RPG.st().cls].n + '. Punkte sind wieder frei.'); }); } else if (d > 90) o.near = false; }
         for (const o of REGCACHE[REGION.id].rest) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 34 && !o.near) { o.near = true; rest(o); } else if (d > 90) o.near = false; }
       }
-      for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1) { travel(e); break; }
+      for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1 && !(e.need && !hasItem(e.need))) { travel(e); break; }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
       gaitEl.textContent = ['', 'Schritt', 'Trab', 'Galopp'][H.gait] + (H.wade ? ' · im Wasser' : '');
       coordEl.textContent = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`;
@@ -11101,7 +11455,7 @@ const WELT_PHASE = 'RPG 1';
       // Objekte + Pferd nach Tiefe sortiert
       const list = [];
       const bbx0 = Math.floor((cx - 80) / 128), bbx1 = Math.floor((cx + VW + 80) / 128), bby0 = Math.floor((cy - 40) / 128), bby1 = Math.floor((cy + VH + 140) / 128);
-      for (let j = bby0; j <= bby1; j++) for (let i = bbx0; i <= bbx1; i++) { const l = buckets.get(i + ',' + j); if (l) for (const o of l) list.push(o); }
+      for (let j = bby0; j <= bby1; j++) for (let i = bbx0; i <= bbx1; i++) { const l = buckets.get(i + ',' + j); if (l) for (const o of l) if (!o.when || RPG.when(o.when)) list.push(o); }
       list.push(H); list.sort((p, q) => p.y - q.y);
       for (const o of list) {
         if (o === H) { if (SPR && SPR.ready) drawHorseSprite(c, H, t); else drawHorse(c, H, L, t); continue; }
@@ -11143,13 +11497,15 @@ const WELT_PHASE = 'RPG 1';
       // Übersichtskarte
       mctx.clearRect(0, 0, MW, MH); mctx.drawImage(mini, 0, 0); mctx.drawImage(fog, 0, 0);
       mctx.strokeStyle = 'rgba(255,255,255,.9)'; mctx.lineWidth = 1; mctx.strokeRect(cx / TS, cy / TS, VW / TS, VH / TS);
+      if (REGION.id === 'heimat') { mctx.fillStyle = '#FFD43B'; mctx.strokeStyle = '#7A4B00'; mctx.lineWidth = 0.6; for (const [qx, qy] of RPG.questMarks()) { mctx.beginPath(); mctx.arc(qx, qy, big ? 1.6 : 2.2, 0, 7); mctx.fill(); mctx.stroke(); } }
       mctx.fillStyle = '#FF4D9D'; mctx.beginPath(); mctx.arc(H.x / TS, H.y / TS, big ? 2 : 2.6, 0, 7); mctx.fill();
     }
     draw();
     K.loop(step);
     const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(REGION.id, seen); } }, 5000);
     showTitle();
-    const prologBtn = a.querySelector('.wl-prolog');
+    const prologBtn = a.querySelector('.wl-prolog'), questEl = a.querySelector('.wl-quest');
+    const questIv = setInterval(() => { const q = RPG.questLine(); questEl.innerHTML = q ? `<b>${q[0]}</b><span>${q[1]}</span>` : ''; questEl.style.display = q ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
     if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
     Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
@@ -11157,7 +11513,7 @@ const WELT_PHASE = 'RPG 1';
       noConfirm: true,
       stop() {
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
-        clearInterval(saveIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
+        clearInterval(saveIv); clearInterval(questIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
       },
     };
   }
