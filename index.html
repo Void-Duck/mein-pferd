@@ -946,7 +946,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.19';
+const APP_VERSION = '1.19.20';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -12465,20 +12465,23 @@ const WELT_PHASE = 'RPG 1';
   }
 
   // ---------- Licht & Dunkelheit ----------
-  let lightCv = null;
+  let lightCv = null, holeCv = null;
   function drawDark(c, cx, cy, VW, VH, dpr, H, t, lights) {
     const d = REGION.def.dark || 0;
     if (!d) return;
     if (!lightCv) lightCv = document.createElement('canvas');
-    if (lightCv.width !== Math.ceil(VW * dpr) || lightCv.height !== Math.ceil(VH * dpr)) { lightCv.width = Math.ceil(VW * dpr); lightCv.height = Math.ceil(VH * dpr); }
+    const LS = Math.max(0.35, dpr * 0.35);   // Licht/Dunkel in halber Auflösung – ist ohnehin weich, spart viel Rechenzeit
+    if (lightCv.width !== Math.ceil(VW * LS) || lightCv.height !== Math.ceil(VH * LS)) { lightCv.width = Math.ceil(VW * LS); lightCv.height = Math.ceil(VH * LS); }
     const l = lightCv.getContext('2d');
-    l.setTransform(dpr, 0, 0, dpr, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, VW, VH);
+    l.setTransform(LS, 0, 0, LS, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, VW, VH);
     l.fillStyle = REGION.def.cave ? `rgba(6,4,10,${d})` : `rgba(10,8,30,${d})`; l.fillRect(0, 0, VW, VH);
     l.globalCompositeOperation = 'destination-out';
-    const hole = (x, y, r, k = 1) => { const g = l.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(0.55, `rgba(0,0,0,${k * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); l.fillStyle = g; l.beginPath(); l.arc(x, y, r, 0, 7); l.fill(); };
+    if (!holeCv) { holeCv = document.createElement('canvas'); holeCv.width = holeCv.height = 128; const hg = holeCv.getContext('2d'), g = hg.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); hg.fillStyle = g; hg.fillRect(0, 0, 128, 128); }
+    const hole = (x, y, r, k = 1) => { if (x + r < 0 || y + r < 0 || x - r > VW || y - r > VH) return; l.globalAlpha = k; l.drawImage(holeCv, x - r, y - r, r * 2, r * 2); };
     hole(H.x - cx, H.y - cy - 20, REGION.def.cave ? 150 : 190);   // Laterne/Umgebung um das Pony
     for (const o of lights) hole(o.x - cx, o.y - cy - 20, o.light * (0.92 + Math.sin(t * 7 + o.x) * 0.05), 0.95);
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(lightCv, 0, 0); c.restore();
+    l.globalAlpha = 1;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(lightCv, 0, 0, Math.ceil(VW * dpr), Math.ceil(VH * dpr)); c.restore();
   }
 
   // ---------- Boden zeichnen (in Blöcken zwischengespeichert) ----------
@@ -12704,7 +12707,7 @@ const WELT_PHASE = 'RPG 1';
   const SPRC = new Map();
   function spr(key, w, h, ax, ay, fn) {
     let s = SPRC.get(key);
-    if (!s) { const cv = document.createElement('canvas'), k = 2; cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d'); g.scale(k, k); g.translate(ax, ay); fn(g); s = { cv, w, h, ax, ay }; SPRC.set(key, s); }
+    if (!s) { const cv = document.createElement('canvas'), k = Math.max(1, CS); cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d'); g.scale(k, k); g.translate(ax, ay); fn(g); s = { cv, w, h, ax, ay }; SPRC.set(key, s); }
     return s;
   }
   const softShadow = (g, rx, ry) => { const gr = g.createRadialGradient(0, 0, 1, 0, 0, rx); gr.addColorStop(0, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.scale(1, ry / rx); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); };
@@ -13128,7 +13131,10 @@ const WELT_PHASE = 'RPG 1';
     a.style.background = '#3A86C8';
     const cv = document.createElement('canvas'); a.appendChild(cv);
     cv.style.touchAction = 'none';
-    const dpr = Math.min(2, window.devicePixelRatio || 1); CS = dpr;
+    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    // schwächere Geräte: etwas geringere Auflösung von Anfang an
+    if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3) dpr = Math.min(dpr, 1.5);
+    CS = dpr;
     let VW = a.clientWidth, VH = a.clientHeight;
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
@@ -13440,7 +13446,17 @@ const WELT_PHASE = 'RPG 1';
         say(first ? 'Neue Rast-Scheune entdeckt! Ausgeruht und gespeichert. Wenn ein Kampf verloren geht, wachst du hier wieder auf.' : 'Gut ausgeruht! Hier wachst du auf, wenn ein Kampf verloren geht.');
       }, 700);
     }
+    // Automatische Qualität: ruckelt es dauerhaft, wird die Auflösung stufenweise gesenkt
+    let perfN = 0, perfT = 0;
+    function perfCheck(dt) {
+      if (busy || first) { perfN = 0; perfT = 0; return; }
+      perfN++; perfT += dt;
+      if (perfN >= 120) { const avg = perfT / perfN; perfN = 0; perfT = 0;
+        if (avg > 0.027 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); CS = dpr; fit(); chunks.clear(); SPRC.clear(); SPR = buildSprites(dpr); } }
+    }
+    let lastGait = '', lastCoord = '';
     function step(dt) {
+      perfCheck(dt);
       t += dt; WT = t;
       if (titleT > 0) { titleT -= dt; if (titleT <= 0) titleEl.classList.remove('show'); }
       if (busy) { draw(); return; }
@@ -13554,8 +13570,8 @@ const WELT_PHASE = 'RPG 1';
       }
       for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1 && !isLocked(e)) { travel(e); break; }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
-      gaitEl.textContent = ['', 'Schritt', 'Trab', 'Galopp'][H.gait] + (H.wade ? ' · im Wasser' : '');
-      coordEl.textContent = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`;
+      { const gt = ['', 'Schritt', 'Trab', 'Galopp'][H.gait] + (H.wade ? ' · im Wasser' : ''); if (gt !== lastGait) { lastGait = gt; gaitEl.textContent = gt; } }
+      { const ct = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`; if (ct !== lastCoord) { lastCoord = ct; coordEl.textContent = ct; } }
       draw();
     }
     let first = true;
@@ -13569,7 +13585,7 @@ const WELT_PHASE = 'RPG 1';
       let made = 0;
       for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
         if (bx < 0 || by < 0 || bx * CH >= MW || by * CH >= MH) continue;
-        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < 2 || first);
+        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < 1 || first);
         if (!ch) { c.fillStyle = colOf(GRASS); c.fillRect(bx * S0, by * S0, S0, S0); continue; }
         if (!had) made++;
         c.drawImage(ch, bx * S0, by * S0, S0, S0);
@@ -13645,7 +13661,7 @@ const WELT_PHASE = 'RPG 1';
     const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(REGION.id, seen); } }, 5000);
     showTitle();
     const prologBtn = a.querySelector('.wl-prolog'), questEl = a.querySelector('.wl-quest');
-    const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); questEl.innerHTML = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); questEl.style.display = q || sl.length ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
+    let lastQ = null; const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); const qh = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); if (qh === lastQ) return; lastQ = qh; questEl.innerHTML = qh; questEl.style.display = q || sl.length ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
     if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
     Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), herbs: () => REGCACHE[REGION.id].herbs.map(o => o.kind).join(','), chests: () => REGCACHE[REGION.id].chests.map(o => [o.x / TS, o.y / TS, o.id]), npcs: () => objs.filter(o => o.k === 'npc').map(o => [o.x / TS, o.y / TS, o.quest || '']), ob: k => objs.filter(o => o.k === k).map(o => [o.x / TS, o.y / TS, o.i ?? o.id ?? '']), act: () => actEl.classList.contains('show') ? actEl.textContent : '', cold: () => cold, ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
