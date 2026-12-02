@@ -448,6 +448,13 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .wl-fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .wl-fade.on { opacity: 1; }
 #garea .wl-mini { height: auto; }
+/* Welt: Teleport (nur Baustelle) */
+.wl-tpbtn { pointer-events: auto; border: 0; background: rgba(33,37,41,.75); color: #fff; font-weight: 900; font-size: 12px; border-radius: 10px; padding: 4px 9px; }
+.wl-tp { position: absolute; inset: 0; z-index: 5; display: none; background: rgba(0,0,0,.45); align-items: center; justify-content: center; }
+.wl-tp.show { display: flex; }
+.wl-tpbox { background: #fff; border-radius: 18px; padding: 12px; width: min(86%, 340px); max-height: 80%; overflow: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.wl-tpbox b { grid-column: 1 / -1; text-align: center; font-size: 16px; }
+.wl-tpbox button { border: 0; background: #F1F3F5; border-radius: 10px; padding: 8px 6px; font-weight: 800; font-size: 12.5px; text-align: left; }
 
 </style>
 </head>
@@ -558,7 +565,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.5';
+const APP_VERSION = '1.19.6';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1787,7 +1794,7 @@ const Music = (() => {
   const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const n = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return m ? 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
   const bar = s => s.trim().split(/\s+/).map(x => x === '.' ? null : n(x));
-  const CH = { C: [60, 64, 67], G: [55, 59, 62], Am: [57, 60, 64], F: [53, 57, 60], Dm: [62, 65, 69], E: [52, 56, 59], Em: [52, 55, 59], Bb: [58, 62, 65], C7: [60, 64, 70] };
+  const CH = { C: [60, 64, 67], G: [55, 59, 62], Am: [57, 60, 64], F: [53, 57, 60], Dm: [62, 65, 69], E: [52, 56, 59], Em: [52, 55, 59], Bb: [58, 62, 65], C7: [60, 64, 70], Gm: [55, 58, 62], A: [57, 61, 64], Cm: [60, 63, 67], Ab: [56, 60, 63], Fm: [53, 56, 60], D: [62, 66, 69], Eb: [51, 55, 58] };
 
   // Hauptmelodie (C-Dur, 8 Takte, 16 Schritte pro Takt)
   const MAIN = [
@@ -1822,6 +1829,44 @@ const Music = (() => {
   ].map(bar);
   const LULL_CH = ['F', 'C', 'Bb', 'C', 'F', 'Dm', 'Bb', 'F'];
 
+  // ----- Welt-Musik (je Ort) -----
+  // Mine / Höhle: d-Moll, sparsam, tropfend
+  const CAVE = [
+    'D5 . . . . . F5 . . . E5 . . . . .', 'A4 . . . . . . . C5 . . . . . . .',
+    'D5 . . . . . F5 . . . G5 . . . A5 .', 'E5 . . . . . . . . . . . . . . .',
+    'F5 . . . . . E5 . . . D5 . . . . .', 'C5 . . . . . . . A4 . . . . . . .',
+    'Bb4 . . . . . D5 . . . E5 . . . . .', 'D5 . . . . . . . . . . . . . . .',
+  ].map(bar);
+  const CAVE_CH = ['Dm', 'A', 'Dm', 'A', 'Dm', 'F', 'Gm', 'Dm'];
+  // Das Böse (Nachtwind): c-Moll, langsam und bedrohlich
+  const EVIL = [
+    'C5 . . . Eb5 . . . D5 . . . B4 . . .', 'C5 . . . G4 . . . Ab4 . . . G4 . . .',
+    'C5 . . . Eb5 . . . F5 . . . G5 . . .', 'Ab5 . . . G5 . . . F5 . . . D5 . . .',
+  ].map(bar);
+  const EVIL_CH = ['Cm', 'Ab', 'Fm', 'G'];
+  // Belagerung / Kampf: d-Moll-Marsch
+  const BATTLE = [
+    'D5 . . D5 D5 . F5 . A5 . . . G5 . F5 .', 'E5 . . E5 E5 . G5 . A5 . . . . . . .',
+    'D5 . . D5 F5 . A5 . D6 . . . C6 . A5 .', 'Bb5 . A5 . G5 . E5 . D5 . . . . . . .',
+    'F5 . . F5 F5 . A5 . C6 . . . Bb5 . A5 .', 'G5 . . G5 G5 . Bb5 . A5 . . . . . . .',
+    'D6 . . C6 Bb5 . A5 . G5 . F5 . E5 . . .', 'D5 . . . A4 . . . D5 . . . . . . .',
+  ].map(bar);
+  const BATTLE_CH = ['Dm', 'A', 'Dm', 'Gm', 'F', 'C', 'Gm', 'Dm'];
+  // Feen & Elfen: zarter Dreiertakt
+  const FAIRY = [
+    'C6 . . A5 . . F5 . . A5 . .', 'B5 . . G5 . . E5 . . G5 . .',
+    'A5 . . F5 . . C5 . . F5 . .', 'G5 . . . . . E5 . . . . .',
+    'F5 . . A5 . . C6 . . F6 . .', 'E6 . . C6 . . G5 . . C6 . .',
+    'D6 . . Bb5 . . F5 . . D6 . .', 'C6 . . . . . . . . . . .',
+  ].map(bar);
+  const FAIRY_CH = ['F', 'C', 'F', 'C', 'F', 'C', 'Bb', 'F'];
+  // Küste: Seemannslied (G-Dur, 6/8)
+  const SEA = [
+    'D5 . . G5 . . G5 . A5 B5 . .', 'A5 . . F#5 . . D5 . . . . .',
+    'D5 . . G5 . . B5 . . D6 . .', 'C6 . B5 A5 . . G5 . . . . .',
+  ].map(bar);
+  const SEA_CH = ['G', 'D', 'G', 'C'];
+
   const SONGS = {
     main: { bpm: 112, steps: 16, mel: MAIN, ch: MAIN_CH, tr: 0, lead: 'bell', drums: 'pop', bass: 'pluck' },
     bouncy: { bpm: 128, steps: 16, mel: MAIN, ch: MAIN_CH, tr: 2, lead: 'marimba', drums: 'pop', bass: 'pluck' },
@@ -1830,6 +1875,21 @@ const Music = (() => {
     waltz: { bpm: 90, steps: 12, mel: WALTZ, ch: WALTZ_CH, tr: 0, lead: 'bell', drums: 'waltz', bass: 'waltz' },
     western: { bpm: 118, steps: 16, mel: WEST, ch: WEST_CH, tr: 0, lead: 'twang', drums: 'western', bass: 'western' },
     lullaby: { bpm: 60, steps: 16, mel: LULL, ch: LULL_CH, tr: 0, lead: 'box', drums: 'none', bass: 'pad', snore: true },
+    // Welt
+    wander: { bpm: 100, steps: 16, mel: MAIN, ch: MAIN_CH, tr: 0, lead: 'marimba', drums: 'soft', bass: 'pluck' },
+    snow: { bpm: 84, steps: 16, mel: MAIN, ch: MAIN_CH, tr: -5, lead: 'box', drums: 'none', bass: 'pad', sparse: true },
+    forge: { bpm: 104, steps: 16, mel: WEST, ch: WEST_CH, tr: -2, lead: 'twang', drums: 'anvil', bass: 'western' },
+    mine: { bpm: 72, steps: 16, mel: CAVE, ch: CAVE_CH, tr: 0, lead: 'marimba', drums: 'drip', bass: 'drone' },
+    deep: { bpm: 60, steps: 16, mel: CAVE, ch: CAVE_CH, tr: -5, lead: 'flute', drums: 'drip', bass: 'drone', sparse: true },
+    ice: { bpm: 66, steps: 16, mel: CAVE, ch: CAVE_CH, tr: 7, lead: 'box', drums: 'drip', bass: 'drone' },
+    moor: { bpm: 64, steps: 16, mel: CAVE, ch: CAVE_CH, tr: -2, lead: 'flute', drums: 'none', bass: 'drone', sparse: true },
+    temple: { bpm: 56, steps: 16, mel: CAVE, ch: CAVE_CH, tr: 0, lead: 'bell', drums: 'none', bass: 'drone' },
+    sea: { bpm: 96, steps: 12, mel: SEA, ch: SEA_CH, tr: 0, lead: 'marimba', drums: 'waltz', bass: 'waltz' },
+    fairy: { bpm: 84, steps: 12, mel: FAIRY, ch: FAIRY_CH, tr: 0, lead: 'box', drums: 'none', bass: 'waltz' },
+    magic: { bpm: 70, steps: 12, mel: FAIRY, ch: FAIRY_CH, tr: -5, lead: 'bell', drums: 'none', bass: 'drone' },
+    battle: { bpm: 118, steps: 16, mel: BATTLE, ch: BATTLE_CH, tr: 0, lead: 'brass', drums: 'march', bass: 'march' },
+    royal: { bpm: 96, steps: 12, mel: WALTZ, ch: WALTZ_CH, tr: 0, lead: 'brass', drums: 'waltz', bass: 'waltz' },
+    evil: { bpm: 62, steps: 16, mel: EVIL, ch: EVIL_CH, tr: -12, lead: 'brass', drums: 'boom', bass: 'drone' },
   };
   const GAME_SONG = { hill: 'gallop', springen: 'gallop', rennen: 'gallop', ausritt: 'gallop', ring: 'gallop', aepfel: 'bouncy', karotten: 'bouncy', fliegen: 'bouncy', misten: 'bouncy', dressur: 'waltz', lasso: 'western', werfen: 'western', memory: 'calm', quiz: 'calm', wasser: 'calm', flechten: 'calm', simon: null, kracher: 'bouncy', franz: 'calm', runner: 'gallop', schach: 'calm', hufe: 'western', sortieren: 'bouncy' };
 
@@ -1862,6 +1922,15 @@ const Music = (() => {
     const c = ctx(), f = mtof(m), g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(1600, t); fl.frequency.exponentialRampToValueAtTime(220, t + d);
     env(g, t, 0.005, v, d); fl.connect(g).connect(bus); osc('triangle', f, t, t + d + 0.05, fl);
   }
+  function flute(m, t, v) {
+    const c = ctx(), f = mtof(m), g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); g.connect(bus);
+    const o = osc('sine', f, t, t + 0.95, g), l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.value = f * 0.012; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + 0.95);
+  }
+  function brass(m, t, v) {
+    const c = ctx(), f = mtof(m), g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(500, t); fl.frequency.linearRampToValueAtTime(1800, t + 0.06); fl.frequency.exponentialRampToValueAtTime(700, t + 0.4);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); fl.connect(g).connect(bus);
+    [-5, 5].forEach(d => { const o = osc('sawtooth', f, t, t + 0.55, fl); o.detune.value = d; });
+  }
   function pad(notes, t, d, v) {
     const c = ctx(), g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 900;
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + d * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + d);
@@ -1884,6 +1953,8 @@ const Music = (() => {
       else if (S_.lead === 'marimba') marimba(mm, t, 0.2);
       else if (S_.lead === 'twang') twang(mm, t, 0.11);
       else if (S_.lead === 'box') box(mm, t, 0.1);
+      else if (S_.lead === 'flute') flute(mm, t, 0.11);
+      else if (S_.lead === 'brass') brass(mm, t, 0.075);
     }
     // Bass & Begleitung
     if (S_.bass === 'pluck') { if (s === 0 || s === 8) pluck(root - 12, t, 0.32); if (s === 6 || s === 14) pluck(root, t, 0.16); if (s === 4 || s === 12) chord.forEach(x => marimba(x + tr + 12, t, 0.05)); }
@@ -1891,6 +1962,8 @@ const Music = (() => {
     else if (S_.bass === 'soft') { if (s === 0) pluck(root - 12, t, 0.26, 0.6); if (s === 8) chord.forEach(x => marimba(x + tr, t, 0.05)); }
     else if (S_.bass === 'waltz') { if (s === 0) pluck(root - 12, t, 0.34, 0.5); if (s === 4 || s === 8) chord.forEach(x => marimba(x + tr, t, 0.06)); }
     else if (S_.bass === 'western') { if (s === 0 || s === 8) pluck(root - 12, t, 0.3, 0.3); if (s === 4 || s === 12) pluck(root - 5, t, 0.24, 0.3); }
+    else if (S_.bass === 'drone') { if (s === 0) { pad(chord.map(x => x + tr - 12), t, dur * steps * 1.02, 0.045); pluck(root - 12, t, 0.18, 1.2); } }
+    else if (S_.bass === 'march') { if (s % 4 === 0) pluck(root - 12 + (s === 8 ? 7 : 0), t, 0.3, 0.22); if (s === 2 || s === 10) chord.forEach(x => pluck(x + tr, t, 0.05, 0.15)); }
     else if (S_.bass === 'pad') { if (s === 0) { pad(chord.map(x => x + tr - 12), t, dur * steps * 1.05, 0.05); pluck(root - 12, t, 0.1, 1.5); } }
     // Schlagzeug
     const d = S_.drums;
@@ -1898,6 +1971,10 @@ const Music = (() => {
     else if (d === 'gallop') { if (s === 0 || s === 8) kick(t, 0.45); if ([0, 3, 6, 8, 11, 14].includes(s)) wood(t, 0.12, 1000); if (s === 4 || s === 12) noiseHit(t, 0.13, 1500, 'bandpass', 0.1, 0.8); }
     else if (d === 'soft') { if (s === 0) kick(t, 0.28); if (s % 4 === 2) noiseHit(t, 0.04, 6000, 'bandpass', 0.05, 1); }
     else if (d === 'waltz') { if (s === 0) kick(t, 0.3); if (s === 4 || s === 8) noiseHit(t, 0.05, 7000, 'highpass', 0.04); }
+    else if (d === 'march') { if (s === 0 || s === 8) kick(t, 0.5); if (s === 4 || s === 12) noiseHit(t, 0.22, 1800, 'bandpass', 0.14, 0.7); if (s === 14 || s === 15) noiseHit(t, 0.1, 2000, 'bandpass', 0.06, 0.7); if (s % 2 === 0) noiseHit(t, 0.03, 8000, 'highpass', 0.03); }
+    else if (d === 'boom') { if (s === 0) { kick(t, 0.6); noiseHit(t, 0.1, 160, 'lowpass', 0.8); } if (s === 10) kick(t, 0.3); }
+    else if (d === 'drip') { if (Math.random() < 0.07) wood(t, 0.05, 1500 + Math.random() * 1400); if (s === 0) kick(t, 0.12); }
+    else if (d === 'anvil') { if (s === 0 || s === 8) kick(t, 0.35); if (s === 4 || s === 12) { wood(t, 0.12, 2400); wood(t, 0.06, 3600); } if (s % 4 === 2) wood(t, 0.06, 900); }
     else if (d === 'western') { if (s % 4 === 0) wood(t, 0.15, 750); if (s % 4 === 2) wood(t, 0.1, 1050); if (s === 0) kick(t, 0.35); }
     // Leises Schnarchen im Schlaflied
     if (S_.snore && s === 0 && b % 2 === 1 && Snd.ok()) Snd.play('snore');
@@ -1905,7 +1982,9 @@ const Music = (() => {
   function tick() {
     const c = ctx(); if (!c || !cur) return;
     const S_ = SONGS[cur], dur = 60 / S_.bpm / (S_.steps === 12 ? 4 : 4);
-    while (nextT < c.currentTime + 0.15) { playStep(S_, step, nextT, dur); nextT += dur; step++; }
+    if (c.state !== 'running') return;
+    if (nextT < c.currentTime - 0.05) { const miss = Math.ceil((c.currentTime + 0.05 - nextT) / dur); step += miss; nextT += miss * dur; }   // Ruckler: überspringen statt alles auf einmal spielen
+    while (nextT < c.currentTime + 0.3) { playStep(S_, step, nextT, dur); nextT += dur; step++; }
   }
   function startSong(name) {
     const c = ctx(); if (!c) return;
@@ -7722,7 +7801,7 @@ const WELT_TEST = (() => {
     return sessionStorage.getItem('weltTest') === '1';
   } catch (e) { return false; }
 })();
-const WELT_PHASE = 'Charlie';
+const WELT_PHASE = 'Charlie+';
 
 (() => {
   const K = Games.kit;
@@ -7737,13 +7816,13 @@ const WELT_PHASE = 'Charlie';
   // ---------- Welt-Karte ----------
   const TS = 32, CH = 8; let MW = 128, MH = 96;   // Kachelgröße (px), Kartengröße (Kacheln), Kachelblock fürs Zwischenspeichern
   const DEEP = 0, SHALLOW = 1, SAND = 2, GRASS = 3, MEADOW = 4, FOREST = 5, FARM = 6, PATH = 7, STONE = 8, BRIDGE = 9, MOUNT = 10, SNOW = 11, RAMP = 12,
-    ICE = 13, MUD = 14, BOG = 15, CAVE = 16, ROCK = 17, DARK = 18, CASTLE = 19, WALL = 20, FAIRY = 21, RAIL = 22, CARPET = 23, FENCE = 24;
+    ICE = 13, MUD = 14, BOG = 15, CAVE = 16, ROCK = 17, DARK = 18, CASTLE = 19, WALL = 20, FAIRY = 21, RAIL = 22, CARPET = 23, FENCE = 24, HIWALL = 25;
   const COL = ['#3A86C8', '#6EC1E4', '#EED9A0', '#8CCB5E', '#9FD46C', '#5FA548', '#9C6B3F', '#D9B77E', '#C9C2B4', '#6EC1E4', '#9DB08A', '#F2F6FA', '#D2AE74',
-    '#CFE8F5', '#7A6A4F', '#5E7457', '#6B5D52', '#7D7468', '#3E5A3A', '#8E8A86', '#9AA0A8', '#2F6B48', '#6B5D52', '#9C2B3A', '#8B5A2B'];
-  const CLS = [0, 1, 2, 3, 3, 3, 3, 4, 4, 1, 5, 5, 4, 2, 3, 1, 3, 6, 3, 4, 6, 3, 4, 5, 3];
+    '#CFE8F5', '#7A6A4F', '#5E7457', '#6B5D52', '#7D7468', '#3E5A3A', '#8E8A86', '#9AA0A8', '#2F6B48', '#6B5D52', '#9C2B3A', '#8B5A2B', '#D9D1E6'];
+  const CLS = [0, 1, 2, 3, 3, 3, 3, 4, 4, 1, 5, 5, 4, 2, 3, 1, 3, 6, 3, 4, 6, 3, 4, 5, 3, 6];
   const NAMES_T = ['tiefes Wasser', 'flaches Wasser', 'Sand', 'Wiese', 'Blumenwiese', 'Wald', 'Feld', 'Weg', 'Pflaster', 'Brücke', 'Berg', 'Schnee', 'Rampe',
-    'Eis', 'Matsch', 'Moorwasser', 'Höhlenboden', 'Fels', 'Waldboden', 'Steinboden', 'Mauer', 'Moos', 'Schienen', 'Teppich', 'Zaun'];
-  const SOLID = t => t < 0 || t === DEEP || t === ROCK || t === WALL || t === FENCE;
+    'Eis', 'Matsch', 'Moorwasser', 'Höhlenboden', 'Fels', 'Waldboden', 'Steinboden', 'Mauer', 'Moos', 'Schienen', 'Teppich', 'Zaun', 'Burgmauer'];
+  const SOLID = t => t < 0 || t === DEEP || t === ROCK || t === WALL || t === FENCE || t === HIWALL;
   let WT = 0;
 
   function hash(x, y, s = 0) {
@@ -7919,7 +7998,7 @@ const WELT_PHASE = 'Charlie';
   const REGCACHE = {};
   let BLK;                      // Felder, auf denen nichts verstreut wird
   const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-  function newMap(w, h, base) { RAILS = null; MW = w; MH = h; tiles = new Uint8Array(w * h).fill(base); plat = new Uint8Array(w * h); objs = []; BLK = new Uint8Array(w * h); }
+  function newMap(w, h, base) { RAILS = null; HWS = new Set(); MW = w; MH = h; tiles = new Uint8Array(w * h).fill(base); plat = new Uint8Array(w * h); objs = []; BLK = new Uint8Array(w * h); }
   function put(x, y, t) { if (inb(x, y)) tiles[y * MW + x] = t; }
   function blk(x0, y0, x1, y1) { for (let y = Math.max(0, Math.floor(y0)); y < Math.min(MH, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(MW, Math.ceil(x1)); x++) BLK[y * MW + x] = 1; }
   function each(fn) { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) fn(x, y, y * MW + x); }
@@ -7951,12 +8030,67 @@ const WELT_PHASE = 'Charlie';
     blk(x0 - 1, y1 - d - 3, x1 + 1, y1 + 1);
   }
   function addO(k, tx, ty, extra = {}) { const o = Object.assign({ k, x: tx * TS, y: ty * TS, v: Math.floor(hash(tx * 7 | 0, ty * 7 | 0, 31) * 4) }, extra); objs.push(o); blk(tx - 1, ty - 1, tx + 1, ty + 1); return o; }
+  // ---------- 3D-Burgen: hohe Mauern (Wehrgang), Rundtürme, Tore ----------
+  const WSTY = {
+    light: { top: '#D9D1E6', face: '#F3EFF8', face2: '#CFC5DF', line: 'rgba(110,90,140,.22)', slit: '#5F5675', roof: '#7048E8', roof2: '#5233B8', win: '#FFE58F' },
+    dark: { top: '#4A4458', face: '#3B3548', face2: '#28233A', line: 'rgba(0,0,0,.35)', slit: 'rgba(190,120,255,.9)', roof: '#2B2340', roof2: '#17121F', win: 'rgba(190,120,255,.9)' },
+    temple: { top: '#5A5444', face: '#7A7260', face2: '#5A5444', line: 'rgba(0,0,0,.25)', slit: 'rgba(120,255,220,.8)', roof: '#5A5444', roof2: '#3E3A30', win: 'rgba(120,255,220,.8)' },
+  };
+  let HWS = new Set();
+  // hohe Mauer (gefülltes Rechteck, Kacheln einschließlich); jede Kachel wird ein eigenes, nach Tiefe sortiertes Bauteil
+  function hiwall(x0, y0, x1, y1, h, sty) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (!inb(x, y)) continue;
+      put(x, y, HIWALL); const key = y * MW + x;
+      if (!HWS.has(key)) { HWS.add(key); objs.push({ k: 'hw', tx: x, ty: y, x: (x + 0.5) * TS, y: (y + 1) * TS - 0.01, h, sty }); }
+    }
+    blk(x0 - 1, y0 - 1, x1 + 2, y1 + 2);
+  }
+  // Mauerring mit Dicke th; gaps = [[x0, y0, x1, y1], …] bleiben offen (Tore)
+  function ring(x0, y0, x1, y1, th, h, sty, gaps) {
+    const inGap = (x, y) => gaps.some(g => x >= g[0] && x <= g[2] && y >= g[1] && y <= g[3]);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (!(x < x0 + th || x > x1 - th || y < y0 + th || y > y1 - th)) continue;
+      if (inGap(x, y)) { put(x, y, PATH); continue; }
+      hiwall(x, y, x, y, h, sty);
+    }
+  }
+  function tower(tx, ty, rad, h, sty) { objs.push({ k: 'tower3d', x: tx * TS, y: ty * TS + 2, rad: rad * TS, h, sty, r: rad * TS * 0.9 }); blk(tx - rad - 1, ty - rad - 1, tx + rad + 1, ty + 1); }
+  // Torbogen über einer Mauerlücke: cx = Mitte (Kacheln), by = Unterkante der Mauer (Kachelzeile), w = Breite (Kacheln)
+  function gate(cx, by, w, h, th, sty, closed) {
+    objs.push({ k: 'gate3d', x: cx * TS, y: by * TS + 0.5, w: w * TS, h, th, sty, closed: !!closed });
+  }
+  // freie Stelle in der Nähe suchen (für Deko)
+  function findSpot(tx, ty, allowed, rad = 3) {
+    for (let r = 0; r <= rad; r++) for (let k = 0; k < Math.max(1, r * 8); k++) {
+      const a = k / Math.max(1, r * 8) * Math.PI * 2, x = Math.round(tx + Math.cos(a) * r), y = Math.round(ty + Math.sin(a) * r);
+      if (!inb(x, y) || BLK[y * MW + x] || !allowed.includes(tiles[y * MW + x])) continue;
+      let ok = true; for (let yy = y - 1; yy <= y + 1 && ok; yy++) for (let xx = x - 1; xx <= x + 1; xx++) if (!inb(xx, yy) || !allowed.includes(tiles[yy * MW + xx])) { ok = false; break; }
+      if (ok) return [x + 0.5, y + 0.6];
+    }
+    return null;
+  }
+  // Baumhaus-Siedlung: Häuser, Hängebrücken dazwischen
+  function treeVillage(spots, links, pre = []) {
+    const H2 = pre.map(([x, y]) => [x * TS, y * TS]);
+    for (const [tx, ty, v] of spots) { addB('treehouse', tx - 3, tx + 3, ty, 1.6, v || 0, { light: 90 }); H2.push([tx * TS, ty * TS]); }
+    for (const [a, b] of links) {
+      const [ax, ay] = H2[a], [bx, by] = H2[b], hor = Math.abs(bx - ax) > Math.abs(by - ay) * 1.2;
+      const L2 = hor ? (ax < bx ? [ax + 40, ay, bx - 40, by] : [ax - 40, ay, bx + 40, by]) : [ax, ay, bx, by];
+      objs.push({ k: 'ropebridge', x: (L2[0] + L2[2]) / 2, y: Math.max(ay, by) + 1, ax: L2[0], ay: L2[1], bx: L2[2], by: L2[3] });
+    }
+  }
+  function fairyTree(tx, ty, n, talk) {
+    const s = findSpot(tx, ty, [FAIRY, GRASS, FOREST, MEADOW], 5); if (!s) return;
+    addO('fairytree', s[0], s[1], { r: 26, light: 110 });
+    for (let k = 0; k < n; k++) objs.push({ k: 'fairy', x: s[0] * TS + (k - n / 2) * 26, y: s[1] * TS + 6 + k, v: k % 4, seed: k * 1.7 + s[0], light: 34, talk: k === 0 ? talk : undefined, said: 0 });
+  }
   // verstreut Objekte je Bodenart: rules[t] = [[art, wahrscheinlichkeit, extra], …]
   function scatter(rules, pd, seed = 3, minPath = 2.2) {
     each((x, y, i) => {
       if (BLK[i] || (pd && pd[i] < minPath)) return;
       const t = tiles[i], list = rules[t]; if (!list) return;
-      if (y + 1 < MH && (tiles[i + MW] === ROCK || tiles[i + MW] === WALL)) return;
+      if (y + 1 < MH && (tiles[i + MW] === ROCK || tiles[i + MW] === WALL || tiles[i + MW] === HIWALL)) return;
       let h = hash(x, y, seed);
       for (const [k, p, ex] of list) {
         if (h < p) {
@@ -8108,26 +8242,52 @@ const WELT_PHASE = 'Charlie';
       },
     },
     burg: {
-      name: '🏰 Burg Cockington', short: 'Burg Cockington', w: 128, h: 96,
-      exits: [{ to: 'feenwald', x0: 60, x1: 68, y0: 0, y1: 0, in: [64, 5] }],
+      name: '🏰 Burg Cockington', short: 'Burg Cockington', w: 160, h: 128, music: 'battle', col: { [HIWALL]: '#E4DDF0' },
+      exits: [{ to: 'feenwald', x0: 76, x1: 84, y0: 0, y1: 0, in: [80, 5] }],
       build() {
         newMap(this.w, this.h, GRASS);
-        each((x, y, i) => { const n = fbm(x, y, 71) - 0.5; if (n > 0.17) tiles[i] = FOREST; else if (n < -0.2) tiles[i] = MEADOW; });
-        // Burgmauer mit Tor im Süden
-        const X0 = 42, X1 = 86, Y0 = 16, Y1 = 50;
-        for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) put(x, y, (x < X0 + 2 || x > X1 - 2 || y < Y0 + 2 || y > Y1 - 2) ? WALL : STONE);
-        for (let x = 61; x <= 67; x++) for (let y = Y1 - 2; y <= Y1; y++) put(x, y, STONE);
-        const pd = carve([[[64, 0], [64, 10], [56, 13], [40, 14], [36, 34], [40, 56], [64, 58], [64, 50]], [[64, 58], [64, 96]], [[64, 58], [100, 62], [116, 80]], [[64, 58], [30, 72]]], 1.2, PATH, { keep: [WALL, STONE] });
-        addB('castle', 52, 76, 34, 4, 0, { light: 0 });
-        addB('house', 46, 50, 46, 1.5, 0); addB('house', 78, 82, 46, 1.5, 1); addB('house', 46, 50, 26, 1.5, 3); addB('house', 78, 82, 26, 1.5, 2);
-        addO('well', 64, 42, { r: 15 });
-        for (const [bx, by] of [[60, 48.4], [68, 48.4]]) addO('rbanner', bx, by, { r: 5 });
-        // Esel-Lager vor den Mauern (Belagerung)
-        const camp = [[30, 64], [36, 70], [26, 76], [96, 64], [104, 70], [98, 78], [80, 82], [48, 82], [62, 86]];
-        for (const [cx, cy] of camp) addO('dtent', cx, cy, { r: 14 });
-        for (const [cx, cy] of [[33, 72], [101, 72], [64, 82]]) addO('campfire', cx, cy, { light: 110, r: 12 });
-        for (const [cx, cy] of [[38, 62], [92, 62], [56, 76]]) addO('dbanner', cx, cy, { r: 5 });
-        scatter({ [GRASS]: [['tree', 0.02], ['bush', 0.02], ['rock', 0.005]], [MEADOW]: [['bush', 0.015]], [FOREST]: [['tree', 0.35], ['pine', 0.08]] }, pd, 72);
+        each((x, y, i) => { const n = fbm(x, y, 71) - 0.5; if (n > 0.12 && (y < 24 || x < 34 || x > 126)) tiles[i] = FOREST; else if (n < -0.2) tiles[i] = MEADOW; });
+        for (let y = 26; y <= 100; y++) for (let x = 36; x <= 125; x++) if (tiles[y * MW + x] === FOREST) put(x, y, GRASS);
+        // Burghof (innen) und Zwinger
+        for (let y = 40; y <= 82; y++) for (let x = 58; x <= 102; x++) put(x, y, STONE);
+        // Wege: vom Feenwald zur Nordpforte, Zwinger-Ring, Haupttor im Süden, Lagerstraßen
+        const pd = carve([[[80, 0], [80, 12], [78, 22], [80, 32]], [[80, 32], [80, 40]], [[49, 35], [112, 35], [112, 90], [49, 90], [49, 35]], [[80, 82], [80, 98]], [[80, 98], [80, 108], [62, 116], [40, 124]], [[80, 108], [100, 116], [126, 122]], [[49, 64], [20, 66], [4, 70]], [[112, 64], [140, 66], [156, 70]]], 1.2, PATH, { keep: [STONE] });
+        // Außenmauer (3 Felder hoch) und Innenmauer (4 Felder hoch) – mit Toren
+        ring(40, 30, 121, 97, 2, 96, 'light', [[78, 96, 82, 97], [79, 30, 81, 31]]);
+        ring(56, 38, 104, 84, 2, 128, 'light', [[78, 83, 82, 84], [79, 38, 81, 39]]);
+        gate(80.5, 98, 5, 96, 2, 'light'); gate(80.5, 32, 3, 96, 2, 'light');
+        gate(80.5, 85, 5, 128, 2, 'light'); gate(80.5, 40, 3, 128, 2, 'light');
+        for (const [tx, ty] of [[41, 32], [121, 32], [41, 98], [121, 98], [60, 32], [100, 32], [41, 64], [121, 64], [60, 98], [100, 98]]) tower(tx, ty, 1.5, 150, 'light');
+        for (const [tx, ty] of [[76, 98.2], [85, 98.2]]) tower(tx, ty, 1.7, 175, 'light');
+        for (const [tx, ty] of [[77.4, 32.2], [83.6, 32.2]]) tower(tx, ty, 1.2, 140, 'light');
+        for (const [tx, ty] of [[57, 40], [104, 40], [57, 85], [104, 85], [57, 62], [104, 62]]) tower(tx, ty, 1.8, 215, 'light');
+        for (const [tx, ty] of [[76, 85.2], [85, 85.2]]) tower(tx, ty, 1.8, 235, 'light');
+        // Palas (betretbar → Thronsaal)
+        addB('keep3d', 66, 95, 66, 13, 0, { sty: 'light', fh: 165, door: true });
+        // Hanging banners an der Innenmauer
+        for (const bx of [64, 72, 89, 97]) addO('hbanner', bx, 85.05, { h: 128, col: '#7048E8' });
+        for (const bx of [50, 66, 95, 111]) addO('hbanner', bx, 98.05, { h: 96, col: '#7048E8' });
+        // Burghof: Häuser, Stall, Brunnen, Übungsplatz
+        addB('house', 59, 64, 74, 1.5, 0); addB('house', 97, 102, 74, 1.5, 1); addB('barn', 59, 65, 81.5, 2, 0); addB('house', 96, 101, 81.5, 1.5, 3);
+        addO('well', 72, 76, { r: 15 }); addO('dummy', 88, 76, { r: 8 }); addO('dummy', 91, 78, { r: 8 }); addO('haybale', 67, 80, { r: 14 }); addO('target', 94, 70.5, { r: 10 });
+        for (const [bx, by] of [[75, 68.4], [86, 68.4]]) addO('rbanner', bx, by, { r: 5 });
+        for (const [bx, by] of [[74, 81], [87, 81], [62, 46], [99, 46]]) addO('brazier', bx, by, { light: 120, r: 8 });
+        // Belagerung: Esel-Heer vor dem Haupttor und an den Seiten
+        const tents = [];
+        for (let k = 0; k < 46; k++) {
+          const side = k < 26 ? 0 : k < 36 ? 1 : 2;
+          const tx = side === 0 ? 42 + hash(k, 1, 5) * 78 : side === 1 ? 8 + hash(k, 2, 5) * 24 : 130 + hash(k, 3, 5) * 24;
+          const ty = side === 0 ? 106 + hash(k, 4, 5) * 18 : 46 + hash(k, 5, 5) * 40;
+          const s = findSpot(tx, ty, [GRASS, MEADOW], 3); if (s) { addO('dtent', s[0], s[1], { r: 14 }); tents.push(s); }
+        }
+        for (const [cx, cy] of [[58, 104], [102, 104], [70, 120], [92, 121], [20, 60], [140, 60]]) { const s = findSpot(cx, cy, [GRASS, MEADOW], 4); if (s) addO('catapult', s[0], s[1], { r: 22 }); }
+        for (const [cx, cy] of [[66, 100.6], [95, 100.6], [44, 100.6]]) { const s = findSpot(cx, cy, [GRASS, MEADOW], 2); if (s) addO('siegetower', s[0], s[1], { r: 24 }); }
+        addO('ram', 87.5, 103, { r: 18 });
+        for (const lx of [48, 54, 70, 91, 106, 114]) objs.push({ k: 'wladder', x: lx * TS, y: 98 * TS + 3, h: 96 });
+        for (let x = 44; x <= 118; x++) if (Math.abs(x - 80) > 4 && hash(x, 3, 9) < 0.8 && T(x, 104) !== PATH) objs.push({ k: 'stake', x: (x + 0.5) * TS, y: 104.9 * TS, r: 13 });
+        for (const [cx, cy] of [[50, 112], [76, 114], [108, 110], [16, 72], [144, 72], [86, 124]]) { const s = findSpot(cx, cy, [GRASS, MEADOW], 3); if (s) { addO('campfire', s[0], s[1], { light: 110, r: 12 }); objs.push({ k: 'smoke', x: s[0] * TS, y: s[1] * TS - 4 }); } }
+        for (const [cx, cy] of [[46, 107], [114, 107], [30, 52], [132, 52], [64, 124]]) { const s = findSpot(cx, cy, [GRASS, MEADOW], 3); if (s) addO('dbanner', s[0], s[1], { r: 5 }); }
+        scatter({ [GRASS]: [['tree', 0.008], ['bush', 0.01], ['rock', 0.004]], [MEADOW]: [['bush', 0.01]], [FOREST]: [['tree', 0.35], ['pine', 0.08]] }, pd, 72);
       },
     },
     mine1: {
@@ -8151,46 +8311,69 @@ const WELT_PHASE = 'Charlie';
       exits: [
         { to: 'mine2', x0: 14, x1: 18, y0: 6, y1: 8, in: [16, 11] },
         { to: 'festungswald', x0: 108, x1: 111, y0: 70, y1: 74, in: [103, 72] },
+        { to: 'tiefe', x0: 101, x1: 103, y0: 58, y1: 59, in: [102, 55.4] },
       ],
       build() { caveMap(this, 3); },
     },
     festungswald: {
-      name: '🌑 Festungswald', short: 'Festungswald', w: 128, h: 96, dark: 0.5, fog: true, tint: 'rgba(60,20,90,.12)', col: { [GRASS]: '#3E4A3A', [FOREST]: '#2F3B30', [PATH]: '#7A6E62', [SHALLOW]: '#4F7F96', [DEEP]: '#2E5670' },
+      name: '🌑 Festungswald', short: 'Festungswald', w: 128, h: 128, dark: 0.5, fog: true, secret: true, music: 'evil', tint: 'rgba(60,20,90,.12)', col: { [GRASS]: '#3E4A3A', [FOREST]: '#2F3B30', [PATH]: '#7A6E62', [SHALLOW]: '#4F7F96', [DEEP]: '#2E5670', [STONE]: '#6E6878', [HIWALL]: '#4A4458' },
       exits: [
-        { to: 'mine3', x0: 61, x1: 67, y0: 95, y1: 95, in: [64, 90] },
-        { to: 'festung', x0: 62, x1: 66, y0: 33, y1: 34, in: [64, 38.5] },
+        { to: 'mine3', x0: 61, x1: 67, y0: 127, y1: 127, in: [64, 122] },
+        { to: 'festung', x0: 63, x1: 65, y0: 79, y1: 79, in: [64, 81.6] },
       ],
       build() {
         newMap(this.w, this.h, DARK);
         each((x, y, i) => { const n = fbm(x, y, 81) - 0.5; if (n > 0.08) tiles[i] = FOREST; });
-        // Insel mit Festung und Wassergraben
-        blob(64, 30, 26, 20, DEEP, 82, 0.15); blob(64, 30, 28, 22, SHALLOW, 83, 0.2, [DARK, FOREST]); blob(64, 30, 18, 14, DARK, 84, 0.15);
-        // Graben von Süden: hier kommt man aus dem Geheimgang
-        carve([[[64, 96], [64, 80], [60, 66], [64, 54]]], 2.2, SHALLOW, { wob: 0.3 });
-        carve([[[64, 96], [64, 80], [60, 66], [64, 54]]], 1, DEEP, { keep: [], wob: 0.2 });
-        for (let y = 80; y < 96; y++) for (let x = 60; x <= 68; x++) if (tiles[y * MW + x] === DEEP) tiles[y * MW + x] = SHALLOW;
-        const pd = carve([[[66, 84], [74, 74], [76, 60], [66, 54], [64, 52]], [[64, 52], [64, 36]]], 1.2, PATH, { bridge: true, keep: [] });
-        blob(64, 36, 6, 2.5, STONE, 85, 0.1);
-        addB('fortress', 50, 78, 33, 4, 0, { light: 120 });
-        for (const [bx, by] of [[59, 36], [69, 36]]) addO('brazier', bx, by, { light: 130, r: 8 });
+        // großer Wassergraben (See) und die Insel mit der Festung
+        blob(64, 62, 40, 34, DEEP, 82, 0.1); blob(64, 62, 42, 36, SHALLOW, 83, 0.12, [DARK, FOREST]);
+        for (let y = 43; y <= 84; y++) for (let x = 40; x <= 88; x++) put(x, y, DARK);
+        blob(64, 63, 28, 24, DARK, 84, 0.1);
+        // Ankunft aus dem Geheimgang: im Graben von Süden (watend)
+        carve([[[64, 127], [64, 112], [60, 98], [64, 86]]], 2.4, SHALLOW, { wob: 0.3, over: true });
+        carve([[[64, 127], [64, 112], [60, 98], [64, 90]]], 1, DEEP, { keep: [], wob: 0.2, over: true });
+        for (let y = 112; y < 128; y++) for (let x = 58; x <= 70; x++) if (tiles[y * MW + x] === DEEP) tiles[y * MW + x] = SHALLOW;
+        for (let y = 86; y < 96; y++) for (let x = 56; x <= 72; x++) if (tiles[y * MW + x] === DEEP) tiles[y * MW + x] = SHALLOW;
+        // Festung: hohe Außenmauer, innen Hof (unzugänglich) und der Bergfried
+        ring(46, 48, 82, 78, 2, 128, 'dark', []);
+        for (let y = 50; y <= 76; y++) for (let x = 48; x <= 80; x++) put(x, y, STONE);
+        addB('keep3d', 54, 75, 70, 12, 0, { sty: 'dark', fh: 150 });
+        for (const [tx, ty] of [[47, 50], [81, 50], [47, 79.2], [81, 79.2], [47, 64], [81, 64]]) tower(tx, ty, 1.9, 250, 'dark');
+        // Haupttor im Norden (hinten): riesiges Torhaus und die große Brücke
+        gate(64.5, 50, 7, 128, 2, 'dark', true);
+        for (const [tx, ty] of [[59.4, 50.2], [69.6, 50.2]]) tower(tx, ty, 2.4, 320, 'dark');
+        for (let y = 10; y <= 47; y++) for (let x = 59; x <= 69; x++) put(x, y, STONE);
+        for (let y = 11; y <= 42; y++) for (const bx of [59, 69]) objs.push({ k: 'bal', x: (bx + 0.5) * TS, y: (y + 1) * TS - 0.5, tx: bx, ty: y, r: 14, end: y === 42 });
+        for (let y = 14; y <= 38; y += 8) for (const bx of [59.5, 69.5]) addO('brazier', bx, y + 0.9, { light: 120 });
+        // Nordufer: Aufmarschplatz (Soldaten kommen später)
+        const pd = carve([[[64, 10], [64, 0]], [[64, 8], [40, 6], [20, 12]], [[64, 8], [90, 6], [110, 12]]], 1.4, PATH, { keep: [STONE] });
+        for (const [cx, cy] of [[48, 4], [56, 12], [74, 12], [82, 4], [30, 10], [100, 10]]) { const s = findSpot(cx, cy, [DARK, FOREST], 3); if (s) addO('dtent', s[0], s[1], { r: 14 }); }
+        for (const [cx, cy] of [[57, 9], [72, 9]]) addO('watchpost', cx, cy, { r: 16, light: 90 });
+        for (const [cx, cy] of [[52, 8], [77, 8]]) addO('dbanner', cx, cy, { r: 5 });
+        // Rückseite (vorne): kleine, unscheinbare Hintertür
+        objs.push({ k: 'backdoor', x: 64.5 * TS, y: 79 * TS + 0.3 });
+        carve([[[64, 90], [64, 80]]], 1, PATH, { keep: [HIWALL] });
         scatter({ [DARK]: [['deadtree', 0.05], ['pine', 0.04, { dark: true }], ['rock', 0.01]], [FOREST]: [['pine', 0.3, { dark: true }], ['deadtree', 0.12]] }, pd, 86, 2.6);
       },
     },
     festung: {
-      name: '🖤 Nachtwinds Festung', short: 'Festung', w: 64, h: 56, dark: 0.45, inside: true, col: { [WALL]: '#3B3548', [CASTLE]: '#5A5468' },
-      exits: [{ to: 'festungswald', x0: 30, x1: 33, y0: 54, y1: 55, in: [32, 50] }],
+      name: '🖤 Nachtwinds Festung', short: 'Festung', w: 72, h: 64, dark: 0.45, inside: true, secret: true, music: 'evil', col: { [WALL]: '#2B2638', [CASTLE]: '#5A5468', [HIWALL]: '#4A4458', [CARPET]: '#7A1F3A' },
+      exits: [{ to: 'festungswald', x0: 34, x1: 37, y0: 63, y1: 63, in: [35.5, 59] }],
       build() {
         newMap(this.w, this.h, WALL);
-        for (let y = 3; y < 54; y++) for (let x = 3; x < 61; x++) put(x, y, CASTLE);
-        for (let y = 54; y < 56; y++) for (let x = 30; x <= 33; x++) put(x, y, CASTLE);
-        // Seitenräume
-        for (let y = 20; y < 36; y++) { put(18, y, WALL); put(45, y, WALL); }
-        for (let y = 26; y < 30; y++) { put(18, y, CASTLE); put(45, y, CASTLE); }
-        for (let y = 8; y < 54; y++) for (let x = 29; x <= 34; x++) put(x, y, CARPET);
-        for (let y = 10; y < 50; y += 8) { addO('pillar', 24, y + 1, { r: 12 }); addO('pillar', 40, y + 1, { r: 12 }); }
-        addO('throne', 31.6, 8.6, { r: 18, light: 120 });
-        for (const [bx, by] of [[26, 9], [38, 9], [8, 28], [56, 28], [26, 50], [38, 50]]) addO('brazier', bx, by, { light: 140, r: 8 });
-        for (const bx of [14, 22, 42, 50]) addO('wbanner', bx, 3.6, {});
+        for (let y = 8; y <= 50; y++) for (let x = 6; x <= 65; x++) put(x, y, CASTLE);
+        for (let y = 51; y <= 63; y++) for (let x = 34; x <= 37; x++) put(x, y, CASTLE);       // Dienergang (Hintereingang)
+        hiwall(6, 5, 65, 7, 128, 'dark');
+        // Seitenkammern
+        for (let y = 18; y <= 40; y++) { put(18, y, WALL); put(53, y, WALL); }
+        for (let y = 27; y <= 31; y++) { put(18, y, CASTLE); put(53, y, CASTLE); }
+        // Teppich vom großen Tor (Norden) zum Thron (Süden)
+        for (let y = 9; y <= 44; y++) for (let x = 33; x <= 38; x++) put(x, y, CARPET);
+        addO('bigdoor', 35.5, 8, { light: 60 });
+        addO('throne', 35.6, 47.4, { r: 18, light: 120, back: true });
+        for (let y = 14; y < 46; y += 8) { addO('pillar', 26, y, { r: 12 }); addO('pillar', 45, y, { r: 12 }); }
+        for (const [bx, by] of [[29, 10], [42, 10], [10, 28], [61, 28], [29, 48], [42, 48]]) addO('brazier', bx, by, { light: 140, r: 8 });
+        for (const bx of [14, 22, 49, 57]) addO('hbanner', bx, 8.02, { h: 128, col: '#3B1F5C' });
+        for (const [sx, sy] of [[10, 20], [10, 38], [61, 20], [61, 38]]) addO('statue', sx, sy, { r: 12, light: 50 });
       },
     },
   };
@@ -8353,30 +8536,82 @@ const WELT_PHASE = 'Charlie';
         const pd = carve([[[56, 84], [56, 54]], [[56, 54], [30, 40], [26, 24]], [[56, 54], [84, 42], [90, 24]]], 1.1, PATH, { bridge: true });
         addO('mothertree', 56, 42, { r: 40, light: 160 });
         const ring = [[34, 30], [78, 30], [36, 50], [80, 52], [52, 22], [64, 64]];
-        for (const [tx, ty] of ring) addB('treehouse', tx - 3, tx + 3, ty, 1.6, 0, { light: 90 });
+        treeVillage(ring.map(([x, y], k) => [x, y, k % 4]), [[4, 1], [1, 3], [3, 5], [5, 2], [2, 0], [0, 4]]);
         npc(48, 56, 'araber', 'palomino', 'Ponys im Elfenhain? Hm. Benimm dich, dann reden wir vielleicht weiter. 🏹', { mane: 'gold', face: 1 });
         npc(66, 58, 'araber', 'cremello', 'Die Mutter aller Bäume wacht über uns. Sie leuchtet, solange wir zusammenhalten. 🌳', { mane: 'mint', face: -1 });
         scatter({ [FAIRY]: [['bigtree', 0.25], ['mushroom', 0.05, { light: 55 }]], [GRASS]: [['flowerglow', 0.06, { light: 40 }], ['mushroom', 0.02, { light: 55 }]] }, pd, 183, 2.4);
       },
     },
     thronsaal: {
-      name: '👑 Thronsaal', short: 'Thronsaal', w: 64, h: 48, inside: true, col: { [WALL]: '#BFB4D6', [CASTLE]: '#E4DDF0', [CARPET]: '#7048E8' },
-      exits: [{ to: 'burg', x0: 30, x1: 33, y0: 47, y1: 47, in: [31.5, 43] }],
+      name: '👑 Thronsaal', short: 'Thronsaal', w: 64, h: 52, inside: true, music: 'royal', col: { [WALL]: '#BFB4D6', [CASTLE]: '#E4DDF0', [CARPET]: '#7048E8', [HIWALL]: '#D9D0E8' },
+      exits: [{ to: 'burg', x0: 30, x1: 33, y0: 51, y1: 51, in: [31.5, 47] }],
       build() {
         newMap(this.w, this.h, WALL);
-        for (let y = 3; y < 47; y++) for (let x = 3; x < 61; x++) put(x, y, CASTLE);
-        for (let y = 47; y < 48; y++) for (let x = 30; x <= 33; x++) put(x, y, CASTLE);
-        for (let y = 7; y < 47; y++) for (let x = 29; x <= 34; x++) put(x, y, CARPET);
-        for (let y = 12; y < 44; y += 8) { addO('pillar', 23, y, { r: 12, light: 1, white: true }); addO('pillar', 41, y, { r: 12, white: true }); }
-        addO('throne', 31.6, 7.6, { r: 18, gold: true });
-        npc(31.6, 9.2, 'minishetty', 'falbe', 'Willkommen, Held! Ich bin König Patrick von Cockington. Klein, aber oho! 👑', { face: 1, equip: { kopf: 'krone', ruecken: 'schab_sterne', halfter: 'halfter_gold' }, king: true });
-        for (const [gx, gy] of [[26, 14], [37, 14]]) npc(gx, gy, 'warmblut', 'brauner', 'Ehre dem König! Seit die Esel vor den Mauern stehen, halten wir hier Wache. 🛡️', { face: gx < 30 ? 1 : -1, equip: { ruecken: 'schab_blau' } });
-        for (const bx of [12, 20, 44, 52]) addO('rbanner', bx, 4, { r: 5 });
-        for (const [bx, by] of [[8, 24], [56, 24], [26, 44], [37, 44]]) addO('brazier', bx, by, { light: 140, r: 8 });
+        for (let y = 8; y < 51; y++) for (let x = 3; x < 61; x++) put(x, y, CASTLE);
+        for (let y = 51; y < 52; y++) for (let x = 30; x <= 33; x++) put(x, y, CASTLE);
+        hiwall(3, 5, 60, 7, 128, 'light');
+        for (let y = 11; y < 51; y++) for (let x = 29; x <= 34; x++) put(x, y, CARPET);
+        for (let y = 16; y < 48; y += 8) { addO('pillar', 23, y, { r: 12, white: true }); addO('pillar', 41, y, { r: 12, white: true }); }
+        addO('throne', 31.6, 11.6, { r: 18, gold: true });
+        npc(31.6, 13.2, 'minishetty', 'falbe', 'Willkommen, Held! Ich bin König Patrick von Cockington. Klein, aber oho! 👑', { face: 1, equip: { kopf: 'krone', ruecken: 'schab_sterne', halfter: 'halfter_gold' }, king: true });
+        for (const [gx, gy] of [[26, 18], [37, 18]]) npc(gx, gy, 'warmblut', 'brauner', 'Ehre dem König! Seit die Esel vor den Mauern stehen, halten wir hier Wache. 🛡️', { face: gx < 30 ? 1 : -1, equip: { ruecken: 'schab_blau' } });
+        npc(12, 30, 'araber', 'schimmel', 'Ich bin die Hofmagierin. Die Esel haben Katapulte – aber unsere Mauern halten. Noch. ✨', { mane: 'lila', face: 1, equip: { ruecken: 'schab_sterne' } });
+        npc(52, 30, 'haflinger', 'haflinger', 'Der Koch, zu Diensten! Solange die Belagerung dauert, gibt es nur Hafersuppe. 🥣', { face: -1 });
+        for (const bx of [10, 18, 45, 53]) addO('hbanner', bx, 8.02, { h: 128, col: '#7048E8' });
+        for (const bx of [6, 26, 37, 57]) addO('window', bx, 8.03, { h: 128 });
+        for (const [bx, by] of [[8, 26], [56, 26], [26, 48], [37, 48]]) addO('brazier', bx, by, { light: 140, r: 8 });
+      },
+    },
+    tiefe: {
+      name: '🕳️ Die Tiefe', short: 'Tiefe', w: 112, h: 84, dark: 0.9, cave: true, abyss: true, secret: true, music: 'deep', col: { [ROCK]: '#2E2630', [CAVE]: '#4A4048', [DEEP]: '#07050A' },
+      exits: [
+        { to: 'mine3', x0: 98, x1: 102, y0: 4, y1: 5, in: [100, 10] },
+        { to: 'tempel', x0: 13, x1: 15, y0: 60, y1: 60, in: [14, 63.5] },
+      ],
+      build() {
+        caveGeneric(this, {
+          seed: 190, torchP: 0.012, oreP: 0.06, ore: [['amethyst', 0.5], ['diamant', 0.3], ['saphir', 0.2]],
+          main: [[[100, 4], [100, 14], [84, 22], [66, 18], [48, 28], [42, 42], [56, 56], [78, 60], [88, 72], [70, 78]]],
+          halls: [[66, 18, 8, 5], [44, 38, 9, 8], [56, 56, 10, 7], [88, 70, 7, 5]],
+          scatter: { [CAVE]: [['crystal', 0.02, { v: 1, light: 50 }], ['bones', 0.01], ['rock', 0.02, { cave: true }]] },
+          before() {
+            // Abgründe
+            for (const [cx, cy, rx, ry] of [[72, 40, 9, 6], [30, 30, 6, 5], [96, 44, 6, 8], [40, 72, 8, 4]]) blob(cx, cy, rx, ry, DEEP, 191, 0.3, [ROCK, CAVE]);
+            // geheimer, schmaler Felsspalt zum Tempel
+            carve([[[38, 44], [30, 50], [25, 56], [22, 62], [17, 62.5]]], 1.35, CAVE, { keep: [], wob: 0.15 });
+            blob(14, 62.5, 5, 3, CAVE, 192, 0.12);
+            for (const [rx, ry] of [[35.5, 44], [39.6, 47.2]]) addO('rock', rx, ry, { cave: true, r: 11 });
+          },
+        });
+        for (let x = 9; x <= 18; x++) put(x, 59, ROCK);
+        for (let y = 60; y <= 64; y++) for (let x = 12; x <= 16; x++) put(x, y, CAVE);
+        objs = objs.filter(o => Math.hypot(o.x / TS - 14.5, o.y / TS - 60) > 4.5 || o.k === 'rock');
+        addO('ladder', 100, 5.6, { up: true });
+        objs.push({ k: 'templedoor', x: 14.5 * TS, y: 60 * TS + 0.5, light: 90 });
+        blk(11, 56, 18, 61);
+      },
+    },
+    tempel: {
+      name: '🛕 Vergessener Tempel', short: 'Tempel', w: 56, h: 72, inside: true, dark: 0.4, secret: true, music: 'temple', col: { [WALL]: '#2E2A22', [CASTLE]: '#6B6450', [CARPET]: '#6E2A2A', [HIWALL]: '#5A5444', [STONE]: '#8A826A' },
+      exits: [{ to: 'tiefe', x0: 26, x1: 29, y0: 71, y1: 71, in: [27.5, 67] }],
+      build() {
+        newMap(this.w, this.h, WALL);
+        for (let y = 10; y <= 70; y++) for (let x = 6; x <= 49; x++) put(x, y, CASTLE);
+        for (let y = 70; y <= 71; y++) for (let x = 26; x <= 29; x++) put(x, y, CASTLE);
+        hiwall(6, 7, 49, 9, 128, 'temple');
+        for (let y = 10; y <= 17; y++) for (let x = 17; x <= 38; x++) put(x, y, STONE);   // Altar-Podest
+        for (let y = 18; y <= 69; y++) for (let x = 25; x <= 30; x++) put(x, y, CARPET);
+        addO('altar', 27.6, 13.6, { r: 18, light: 170, big: true });
+        for (let y = 22; y <= 64; y += 7) { addO('pillar', 16, y, { r: 12, temple: true }); addO('pillar', 39, y, { r: 12, temple: true }); }
+        for (const [sx, sy] of [[10, 26], [10, 46], [45, 26], [45, 46], [19, 14], [36, 14]]) addO('statue', sx, sy, { r: 12, light: 60 });
+        for (const [bx, by] of [[22, 18.5], [33, 18.5], [12, 36], [43, 36], [22, 66], [33, 66]]) addO('brazier', bx, by, { light: 130, r: 8, blue: true });
+        for (const rx of [10, 16, 22, 33, 39, 45]) addO('rune', rx, 10.02, { h: 128, light: 40 });
       },
     },
   };
   Object.assign(REG, SUB);
+  // Musik je Ort
+  for (const [id, m] of Object.entries({ heimat: 'wander', scheune: 'calm', nord: 'snow', eishoehle: 'ice', pass: 'forge', stollen: 'mine', moor: 'moor', ruinen: 'temple', kueste: 'sea', turm: 'magic', feenwald: 'fairy', elfenhain: 'fairy', mine1: 'mine', mine2: 'mine', mine3: 'deep' })) if (REG[id] && !REG[id].music) REG[id].music = m;
   // Eingänge zu den Unterorten in den Haupt-Gebieten
   REG.heimat.exits.push({ to: 'scheune', x0: 55, x1: 57, y0: 63, y1: 63, in: [56, 65.2] });
   REG.nord.exits.push({ to: 'eishoehle', x0: 79, x1: 81, y0: 11, y1: 11, in: [80, 14] });
@@ -8384,7 +8619,7 @@ const WELT_PHASE = 'Charlie';
   REG.moor.exits.push({ to: 'ruinen', x0: 57, x1: 59, y0: 58, y1: 58, in: [58, 55.5] });
   REG.kueste.exits.push({ to: 'turm', x0: 96, x1: 97, y0: 37, y1: 37, in: [96.5, 39.5] });
   REG.feenwald.exits.push({ to: 'elfenhain', x0: 99, x1: 101, y0: 20, y1: 20, in: [100, 23.5] });
-  REG.burg.exits.push({ to: 'thronsaal', x0: 63, x1: 65, y0: 34, y1: 34, in: [64, 36.5] });
+  REG.burg.exits.push({ to: 'thronsaal', x0: 79, x1: 82, y0: 66, y1: 66, in: [80.5, 68.6] });
   // Haupt-Gebiete ergänzen (nach dem eigentlichen Bauen)
   const EXTRA = {
     heimat() {
@@ -8422,15 +8657,221 @@ const WELT_PHASE = 'Charlie';
       carve([[[96, 46], [100, 30], [100, 22]]], 1.1, PATH, { bridge: true });
       for (let y = 18; y <= 21; y++) for (let x = 99; x <= 101; x++) put(x, y, PATH);
       objs.push({ k: 'archtree', x: 100.5 * TS, y: 20.4 * TS, light: 150 });
+      // Elfen-Dorf: Baumhäuser mit Hängebrücken (die drei alten Häuser stehen bei 59/44, 73/42, 75/56)
+      treeVillage([[84, 36, 3], [86, 58, 1], [50, 52, 2], [46, 36, 0]], [[0, 1], [1, 3], [2, 4], [5, 0], [6, 0], [1, 2]], [[59, 44], [73, 42], [75, 56]]);
       npc(66, 52, 'araber', 'cremello', 'Psst… Ponys sind bei den Elfen nicht gern gesehen. Der Weg zum Elfenhain liegt im Nordosten. 🧚', { mane: 'lila' });
+      npc(60, 46.5, 'araber', 'palomino', 'Wir Waldelfen wohnen oben in den Baumhäusern. Am Boden schleichen nachts die Schatten herum. 🏹', { mane: 'gold', face: 1 });
+      npc(85, 39, 'pony', 'schimmel', 'Über die Hängebrücken kommen wir von Haus zu Haus, ohne den Boden zu berühren. 🌉', { mane: 'mint', face: -1 });
+      for (const [tx, ty] of [[90, 46], [56, 40]]) { const s = findSpot(tx, ty, [FAIRY, GRASS], 3); if (s) addO('target', s[0], s[1], { r: 10 }); }
+      // Feen wohnen in hohlen Bäumen
+      fairyTree(36, 72, 3, 'Hihi! Wir Feen wohnen im hohlen Baum. Wenn du leise bist, zeigen wir dir den Weg im Dunkeln. ✨');
+      fairyTree(98, 70, 2, 'Siehst du unser Licht? So finden sich die Feen in der Nacht. 🌟');
+      fairyTree(20, 26, 3, 'Pssst – der Bach erzählt Geschichten, wenn man ihm zuhört. 💧');
+      fairyTree(110, 30, 2, 'Die Elfen schießen mit Pfeilen, wir zaubern mit Glitzer! ✨');
     },
     burg() {
-      npc(60, 52, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Der König ist im Thronsaal – die Esel lassen uns kaum noch Luft. 🛡️', { equip: { ruecken: 'schab_blau' } });
+      npc(78, 36, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Schnell durch die Nordpforte – vorne am Haupttor stehen die Esel. 🛡️', { equip: { ruecken: 'schab_blau' }, face: 1 });
+      npc(76.5, 80.5, 'warmblut', 'brauner', 'Der König ist im Palas, durch das große Tor. Wir halten die Mauern! ⚔️', { equip: { ruecken: 'schab_blau' }, face: 1 });
+      npc(84.5, 80.5, 'friese', 'rappe', 'Hörst du die Katapulte? Die Außenmauer hat schon Kratzer – aber die innere Mauer ist noch nie gefallen. 🏰', { equip: { ruecken: 'schab_blau' }, face: -1 });
+      npc(82, 92, 'kaltblut', 'dunkelfuchs', 'Bleib lieber hinter dem Tor. Draußen lagert das ganze Esel-Heer. 🫏', { equip: { ruecken: 'schab_blau' }, face: -1 });
+      npc(66, 77, 'haflinger', 'haflinger', 'Ich bin der Stallmeister. Selbst in der Belagerung bekommt jedes Pferd sein Heu. 🌾', { face: 1 });
+    },
+    elfenhain() {
+      for (const [tx, ty] of [[44, 28], [70, 26], [88, 40]]) { const s = findSpot(tx, ty, [FAIRY, GRASS], 3); if (s) addO('target', s[0], s[1], { r: 10 }); }
+      npc(36, 33, 'araber', 'schimmel', 'Dieses Baumhaus gehört mir. Von hier oben sehe ich jeden Schatten, der sich nähert. 🏹', { mane: 'mint', face: 1 });
+      npc(77, 55, 'pony', 'palomino', 'Wir Elfen schlafen in den Wipfeln und laufen über die Hängebrücken. Unten ist es nur für Besucher. 🌉', { mane: 'gold', face: -1 });
+      fairyTree(22, 44, 3, 'Willkommen im Hain! Die Feen hüten die Lichter, die Elfen hüten die Bäume. ✨');
+      fairyTree(92, 66, 2, 'Wir Feen tanzen jede Nacht um den Mutterbaum. 💫');
+      fairyTree(88, 16, 2, 'Pssst, hier oben wohnen wir! 🌟');
     },
   };
 
+  // ---------- 3D-Burgen und neue Gegenstände zeichnen ----------
+  function drawTower(c, x, y, R, h, st, t, roof, spiky) {
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + 8, y + 2, R + 8, R * 0.4, 0, 0, 7); c.fill();
+    const g = c.createLinearGradient(x - R, 0, x + R, 0); g.addColorStop(0, shade(st.face, 0.04)); g.addColorStop(0.45, st.face); g.addColorStop(1, st.face2);
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - R, y - h); c.lineTo(x - R, y); c.ellipse(x, y, R, R * 0.35, 0, Math.PI, 0, true); c.lineTo(x + R, y - h); c.closePath(); c.fill();
+    c.strokeStyle = st.line; c.lineWidth = 1.4;
+    for (let k = 1; k * 18 < h - 14; k++) { c.beginPath(); c.ellipse(x, y - k * 18, R, R * 0.35, 0, 0.12, Math.PI - 0.12); c.stroke(); }
+    for (let k = 0; k < Math.floor((h - 40) / 64); k++) { c.fillStyle = st.slit; rr(c, x - 4 - R * 0.2, y - h + 34 + k * 64, 8, 18, 4); c.fill(); }
+    // Zinnenkranz (etwas breiter, auskragend)
+    const Rt = R + 5, top = y - h;
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - Rt, top - 6); c.lineTo(x - Rt, top + 8); c.ellipse(x, top + 8, Rt, Rt * 0.35, 0, Math.PI, 0, true); c.lineTo(x + Rt, top - 6); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, top + 9, Rt, Rt * 0.35, 0, 0.1, Math.PI - 0.1); c.lineTo(x - R, top + 14); c.ellipse(x, top + 14, R, R * 0.35, 0, Math.PI, 0, true); c.fill();
+    c.fillStyle = st.top; c.beginPath(); c.ellipse(x, top - 6, Rt, Rt * 0.35, 0, 0, 7); c.fill();
+    const mer = (a0, a1) => { for (let k = 0; k < 7; k++) { const a = a0 + (a1 - a0) * (k + 0.5) / 7, mx = x + Math.cos(a) * (Rt - 3), my = top - 6 + Math.sin(a) * (Rt - 3) * 0.35; c.fillStyle = Math.cos(a) > 0.3 ? st.face2 : st.face; c.fillRect(mx - 4, my - 10, 8, 10); c.fillStyle = st.top; c.fillRect(mx - 4, my - 12, 8, 3); } };
+    if (!roof) { mer(Math.PI, Math.PI * 2); mer(0, Math.PI); return; }
+    mer(0, Math.PI);
+    // Dach
+    const Rr = Rt + 4, base = top - 8, apex = base - (spiky ? R * 3.4 : R * 2.3);
+    const g2 = c.createLinearGradient(x - Rr, 0, x + Rr, 0); g2.addColorStop(0, shade(st.roof, 0.15)); g2.addColorStop(0.5, st.roof); g2.addColorStop(1, st.roof2);
+    c.fillStyle = g2; c.beginPath(); c.moveTo(x - Rr, base); c.lineTo(x, apex); c.lineTo(x + Rr, base); c.ellipse(x, base, Rr, Rr * 0.35, 0, 0, Math.PI); c.closePath(); c.fill();
+    if (spiky) { c.fillStyle = st.roof2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * Rr * 0.7, base); c.lineTo(x + s * Rr * 0.95, base - R * 1.4); c.lineTo(x + s * Rr * 0.4, base); c.fill(); } c.fillStyle = `rgba(190,120,255,${0.6 + Math.sin(t * 2 + x) * 0.3})`; c.beginPath(); c.arc(x, apex - 6, 5, 0, 7); c.fill(); }
+    else { c.strokeStyle = '#5E3D20'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, apex); c.lineTo(x, apex - 22); c.stroke(); c.fillStyle = '#7048E8'; c.beginPath(); c.moveTo(x, apex - 22); c.quadraticCurveTo(x + 10, apex - 22 + Math.sin(t * 4 + x) * 3, x + 22, apex - 18 + Math.sin(t * 4 + x + 1) * 3); c.lineTo(x, apex - 12); c.closePath(); c.fill(); }
+  }
+  function drawObj4(c, o, t) {
+    const x = o.x, y = o.y, sh = (rx, ry = rx * 0.35) => { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+    switch (o.k) {
+      case 'hw': {
+        const st = WSTY[o.sty], X = o.tx * TS, Y = o.ty * TS, h = o.h, tx = o.tx, ty = o.ty, isW = (a, b) => T(a, b) === HIWALL;
+        const dn = isW(tx, ty + 1), up = isW(tx, ty - 1), lf = isW(tx - 1, ty), rt = isW(tx + 1, ty);
+        // Wehrgang oben
+        c.fillStyle = st.top; c.fillRect(X - 0.5, Y - h, TS + 1, TS);
+        c.fillStyle = 'rgba(0,0,0,.025)'; if ((tx + ty) % 2) c.fillRect(X, Y - h, TS, TS);
+        if (!up) { c.fillStyle = st.face2; c.fillRect(X + 3, Y - h - 9, 10, 9); c.fillRect(X + 19, Y - h - 9, 10, 9); c.fillStyle = st.top; c.fillRect(X + 3, Y - h - 11, 10, 3); c.fillRect(X + 19, Y - h - 11, 10, 3); }
+        if (!lf) { c.fillStyle = st.face2; c.fillRect(X, Y - h + 3, 5, 10); c.fillRect(X, Y - h + 19, 5, 10); }
+        if (!rt) { c.fillStyle = st.face2; c.fillRect(X + TS - 5, Y - h + 3, 5, 10); c.fillRect(X + TS - 5, Y - h + 19, 5, 10); }
+        if (!dn) {
+          const F = Y + TS - h;
+          c.fillStyle = st.face; c.fillRect(X - 0.5, F, TS + 1, h);
+          c.fillStyle = st.line; for (let k = 1; k * 16 < h; k++) { c.fillRect(X, F + k * 16, TS, 1.5); c.fillRect(X + ((k + tx) % 2 ? 8 : 24), F + (k - 1) * 16, 1.5, 16); }
+          const g = c.createLinearGradient(0, F, 0, F + h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.16)'); c.fillStyle = g; c.fillRect(X - 0.5, F, TS + 1, h);
+          if (!lf) { c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(X, F, 3, h); }
+          if (!rt) { c.fillStyle = 'rgba(0,0,0,.16)'; c.fillRect(X + TS - 3, F, 3, h); }
+          if ((tx * 7 + ty * 3) % 6 === 0 && h > 70 && lf && rt) { c.fillStyle = st.slit; rr(c, X + 13, F + 26, 6, 18, 3); c.fill(); }
+          c.fillStyle = st.face; c.fillRect(X + 3, F - 10, 10, 10); c.fillRect(X + 19, F - 10, 10, 10);
+          c.fillStyle = st.top; c.fillRect(X + 3, F - 12, 10, 3); c.fillRect(X + 19, F - 12, 10, 3);
+          c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(X - 0.5, Y + TS, TS + 1, 6);
+        }
+        return true;
+      }
+      case 'tower3d': drawTower(c, x, y, o.rad, o.h, WSTY[o.sty], t, true, o.sty === 'dark'); return true;
+      case 'gate3d': {
+        const st = WSTY[o.sty], h = o.h, w = o.w, X0 = x - w / 2, D = o.th * TS;
+        c.fillStyle = st.top; c.fillRect(X0 - 0.5, y - h - D, w + 1, D);
+        c.fillStyle = st.face2; for (let k = 0; k < w / 16; k++) { c.fillRect(X0 + 3 + k * 16, y - h - D - 9, 10, 9); }
+        const oh = Math.min(h - 24, o.closed ? 150 : 92), ar = Math.min(w / 2 - 8, oh * 0.6);
+        c.fillStyle = st.face; c.beginPath(); c.rect(X0, y - h, w, h); c.moveTo(x - ar, y); c.lineTo(x - ar, y - oh + ar); c.arc(x, y - oh + ar, ar, Math.PI, 0); c.lineTo(x + ar, y); c.closePath(); c.fill('evenodd');
+        c.fillStyle = st.line; for (let k = 1; k * 16 < h; k++) { c.fillRect(X0, y - h + k * 16, x - ar - X0, 1.5); c.fillRect(x + ar, y - h + k * 16, X0 + w - x - ar, 1.5); }
+        c.strokeStyle = st.face2; c.lineWidth = 7; c.beginPath(); c.moveTo(x - ar - 3, y); c.lineTo(x - ar - 3, y - oh + ar); c.arc(x, y - oh + ar, ar + 3, Math.PI, 0); c.lineTo(x + ar + 3, y); c.stroke();
+        if (o.closed) {
+          c.fillStyle = '#1A1424'; c.beginPath(); c.moveTo(x - ar, y); c.lineTo(x - ar, y - oh + ar); c.arc(x, y - oh + ar, ar, Math.PI, 0); c.lineTo(x + ar, y); c.closePath(); c.fill();
+          c.strokeStyle = '#3B3548'; c.lineWidth = 3; for (let k = 1; k < 6; k++) { c.beginPath(); c.moveTo(x - ar + k * ar / 3, y); c.lineTo(x - ar + k * ar / 3, y - oh + ar * 0.3); c.stroke(); }
+          c.strokeStyle = '#6E6878'; c.lineWidth = 5; for (const yy of [y - 30, y - oh * 0.55]) { c.beginPath(); c.moveTo(x - ar, yy); c.lineTo(x + ar, yy); c.stroke(); }
+          c.fillStyle = `rgba(190,120,255,${0.5 + Math.sin(t * 2) * 0.25})`; c.beginPath(); c.arc(x, y - oh + ar * 0.9, 9, 0, 7); c.fill();
+        } else {
+          c.save(); c.beginPath(); c.moveTo(x - ar, y - oh + ar); c.arc(x, y - oh + ar, ar, Math.PI, 0); c.lineTo(x + ar, y - oh + ar + 16); c.lineTo(x - ar, y - oh + ar + 16); c.closePath(); c.clip();
+          c.fillStyle = 'rgba(20,16,30,.55)'; c.fillRect(x - ar, y - oh, ar * 2, ar + 16);
+          c.strokeStyle = '#495057'; c.lineWidth = 3; for (let k = 1; k < 8; k++) { c.beginPath(); c.moveTo(x - ar + k * ar / 4, y - oh); c.lineTo(x - ar + k * ar / 4, y - oh + ar + 14); c.stroke(); }
+          c.beginPath(); c.moveTo(x - ar, y - oh + ar + 6); c.lineTo(x + ar, y - oh + ar + 6); c.stroke(); c.restore();
+          // Wappen
+          c.fillStyle = '#7048E8'; c.beginPath(); c.moveTo(x - 12, y - h + 14); c.lineTo(x + 12, y - h + 14); c.lineTo(x + 12, y - h + 30); c.quadraticCurveTo(x, y - h + 42, x - 12, y - h + 30); c.closePath(); c.fill();
+          c.fillStyle = '#FCC419'; c.beginPath(); c.moveTo(x - 7, y - h + 28); c.lineTo(x - 7, y - h + 19); c.lineTo(x - 3, y - h + 24); c.lineTo(x, y - h + 18); c.lineTo(x + 3, y - h + 24); c.lineTo(x + 7, y - h + 19); c.lineTo(x + 7, y - h + 28); c.closePath(); c.fill();
+        }
+        c.fillStyle = st.face; for (let k = 0; k < w / 16; k++) c.fillRect(X0 + 3 + k * 16, y - h - 10, 10, 10);
+        c.fillStyle = st.top; for (let k = 0; k < w / 16; k++) c.fillRect(X0 + 3 + k * 16, y - h - 12, 10, 3);
+        return true;
+      }
+      case 'keep3d': {
+        const st = WSTY[o.sty], r = o.rect, X = r.x0 - 4, w = r.x1 - r.x0 + 8, fh = o.fh, D = r.y1 - r.y0, top = y - fh, dark = o.sty === 'dark';
+        c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X + 10, y - 4, w, 14);
+        drawTower(c, X + 6, top - D + 40, 34, 90, st, t, true, dark); drawTower(c, X + w - 6, top - D + 40, 34, 90, st, t, true, dark);
+        // Dach (Walmdach)
+        const ins = Math.min(D * 0.45, w * 0.3), ridge = top - D * 0.5 - 70;
+        c.fillStyle = st.roof2; c.beginPath(); c.moveTo(X - 8, top - D); c.lineTo(X + w + 8, top - D); c.lineTo(X + w - ins, ridge); c.lineTo(X + ins, ridge); c.closePath(); c.fill();
+        c.fillStyle = shade(st.roof, -0.12); c.beginPath(); c.moveTo(X - 8, top); c.lineTo(X + ins, ridge); c.lineTo(X - 8, top - D); c.closePath(); c.fill();
+        c.fillStyle = st.roof2; c.beginPath(); c.moveTo(X + w + 8, top); c.lineTo(X + w - ins, ridge); c.lineTo(X + w + 8, top - D); c.closePath(); c.fill();
+        const gr = c.createLinearGradient(0, ridge, 0, top); gr.addColorStop(0, shade(st.roof, 0.12)); gr.addColorStop(1, st.roof);
+        c.fillStyle = gr; c.beginPath(); c.moveTo(X - 8, top); c.lineTo(X + w + 8, top); c.lineTo(X + w - ins, ridge); c.lineTo(X + ins, ridge); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 1.5; for (let k = 1; k < 6; k++) { const f = k / 6, yy = top + (ridge - top) * f; c.beginPath(); c.moveTo(X - 8 + (ins + 8) * f, yy); c.lineTo(X + w + 8 - (ins + 8) * f, yy); c.stroke(); }
+        // Gauben
+        for (let k = 0; k < 4; k++) { const gx = X + ins + (w - ins * 2) * (k + 0.5) / 4, gy = top + (ridge - top) * 0.45; c.fillStyle = st.face; c.fillRect(gx - 9, gy - 14, 18, 18); c.fillStyle = st.roof2; c.beginPath(); c.moveTo(gx - 12, gy - 14); c.lineTo(gx, gy - 26); c.lineTo(gx + 12, gy - 14); c.fill(); c.fillStyle = st.win; c.fillRect(gx - 4, gy - 9, 8, 10); }
+        // Bergfried in der Mitte
+        drawTower(c, X + w / 2, ridge + 50, 46, 190, st, t, true, dark);
+        // Vorderseite
+        c.fillStyle = st.face; c.fillRect(X, top, w, fh);
+        c.fillStyle = st.line; for (let k = 1; k * 18 < fh; k++) { c.fillRect(X, top + k * 18, w, 1.5); for (let j = 0; j < w / 32; j++) c.fillRect(X + j * 32 + (k % 2) * 16, top + (k - 1) * 18, 1.5, 18); }
+        const gf = c.createLinearGradient(0, top, 0, y); gf.addColorStop(0, 'rgba(0,0,0,0)'); gf.addColorStop(1, 'rgba(0,0,0,.16)'); c.fillStyle = gf; c.fillRect(X, top, w, fh);
+        for (let row = 0; row < 2; row++) for (let k = 0; k < Math.floor(w / 52); k++) {
+          const wx = X + 26 + k * 52 + (w - Math.floor(w / 52) * 52) / 2, wy = top + 26 + row * 56;
+          if (row === 1 && Math.abs(wx - (X + w / 2)) < 50) continue;
+          c.fillStyle = st.face2; rr(c, wx - 11, wy - 3, 22, 34, 11); c.fill();
+          c.fillStyle = dark ? `rgba(190,120,255,${0.55 + Math.sin(t * 1.5 + k) * 0.2})` : st.win; rr(c, wx - 8, wy, 16, 28, 8); c.fill();
+          c.fillStyle = st.face2; c.fillRect(wx - 1, wy, 2, 28);
+        }
+        // Tor
+        const dx = X + w / 2;
+        if (o.door) {
+        c.fillStyle = st.face2; rr(c, dx - 36, y - 92, 72, 92, 36); c.fill();
+        c.fillStyle = dark ? '#120E1C' : '#6B4320'; rr(c, dx - 30, y - 86, 60, 86, 30); c.fill();
+        if (!dark) { c.strokeStyle = '#3A2A1E'; c.lineWidth = 2; for (let k = 1; k < 4; k++) { c.beginPath(); c.moveTo(dx - 30 + k * 15, y - 80); c.lineTo(dx - 30 + k * 15, y); c.stroke(); } c.fillStyle = '#ADB5BD'; for (const yy of [y - 24, y - 56]) c.fillRect(dx - 30, yy, 60, 4); c.fillStyle = '#FCC419'; c.beginPath(); c.arc(dx + 10, y - 40, 3, 0, 7); c.arc(dx - 10, y - 40, 3, 0, 7); c.fill(); }
+        else { c.fillStyle = `rgba(160,90,240,${0.4 + Math.sin(t * 2) * 0.2})`; rr(c, dx - 24, y - 80, 48, 80, 24); c.fill(); }
+        }
+        for (const s of [-1, 1]) { c.fillStyle = dark ? '#3B1F5C' : '#7048E8'; c.fillRect(dx + s * 60 - 11, top + 10, 22, 62); c.beginPath(); c.moveTo(dx + s * 60 - 11, top + 72); c.lineTo(dx + s * 60, top + 82); c.lineTo(dx + s * 60 + 11, top + 72); c.fill(); c.fillStyle = '#FCC419'; c.beginPath(); c.arc(dx + s * 60, top + 36, 6, 0, 7); c.fill(); }
+        drawTower(c, X, y + 4, 30, fh + 40, st, t, true, dark); drawTower(c, X + w, y + 4, 30, fh + 40, st, t, true, dark);
+        return true;
+      }
+      case 'hbanner': { const bw = 24, top = y - o.h + 10; c.fillStyle = shade(o.col, -0.2); c.fillRect(x - bw / 2 - 2, top - 3, bw + 4, 4); c.fillStyle = o.col; c.beginPath(); c.moveTo(x - bw / 2, top); c.lineTo(x + bw / 2, top); c.lineTo(x + bw / 2, top + 60); c.lineTo(x, top + 70); c.lineTo(x - bw / 2, top + 60); c.closePath(); c.fill(); c.fillStyle = '#FCC419'; c.beginPath(); c.moveTo(x - 7, top + 32); c.lineTo(x - 7, top + 22); c.lineTo(x - 3, top + 27); c.lineTo(x, top + 20); c.lineTo(x + 3, top + 27); c.lineTo(x + 7, top + 22); c.lineTo(x + 7, top + 32); c.closePath(); c.fill(); return true; }
+      case 'window': { const top = y - o.h + 22; c.fillStyle = '#BFB4D6'; rr(c, x - 16, top - 4, 32, 70, 16); c.fill(); c.fillStyle = '#A5D8FF'; rr(c, x - 12, top, 24, 62, 12); c.fill(); c.fillStyle = '#BFB4D6'; c.fillRect(x - 1, top, 2, 62); c.fillRect(x - 12, top + 30, 24, 2); c.fillStyle = 'rgba(255,250,220,.18)'; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x + 12, y); c.lineTo(x + 60, y + 120); c.lineTo(x + 20, y + 120); c.closePath(); c.fill(); return true; }
+      case 'rune': { const top = y - o.h + 40, a = 0.45 + Math.sin(t * 1.4 + x) * 0.3; c.strokeStyle = `rgba(120,255,220,${a})`; c.lineWidth = 2.5; c.beginPath(); c.arc(x, top + 14, 12, 0, 7); c.moveTo(x, top); c.lineTo(x, top + 28); c.moveTo(x - 9, top + 8); c.lineTo(x + 9, top + 20); c.stroke(); return true; }
+      case 'bigdoor': { c.fillStyle = '#28233A'; rr(c, x - 70, y - 124, 140, 124, 60); c.fill(); c.fillStyle = '#1A1424'; rr(c, x - 60, y - 114, 120, 114, 54); c.fill(); c.strokeStyle = '#4A4458'; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y - 114); c.lineTo(x, y); for (const yy of [y - 30, y - 70]) { c.moveTo(x - 60, yy); c.lineTo(x + 60, yy); } c.stroke(); c.fillStyle = `rgba(190,120,255,${0.55 + Math.sin(t * 2) * 0.25})`; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 14, y - 50, 5, 0, 7); c.fill(); } return true; }
+      case 'statue': { sh(16); c.fillStyle = '#5A5444'; c.fillRect(x - 14, y - 16, 28, 16); c.fillStyle = '#6E6858'; c.fillRect(x - 14, y - 16, 28, 4); c.fillStyle = '#7A7260'; c.beginPath(); c.moveTo(x - 9, y - 16); c.lineTo(x - 5, y - 84); c.lineTo(x, y - 92); c.lineTo(x + 5, y - 84); c.lineTo(x + 9, y - 16); c.closePath(); c.fill(); c.fillStyle = '#5A5444'; c.beginPath(); c.moveTo(x + 2, y - 16); c.lineTo(x + 5, y - 84); c.lineTo(x, y - 92); c.lineTo(x + 9, y - 16); c.closePath(); c.fill(); c.strokeStyle = REGION.id === 'festung' ? `rgba(190,120,255,${0.5 + Math.sin(t * 2 + x) * 0.3})` : `rgba(120,255,220,${0.5 + Math.sin(t * 2 + x) * 0.3})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 52, 6, 0, 7); c.moveTo(x, y - 64); c.lineTo(x, y - 40); c.stroke(); return true; }
+      case 'templedoor': {
+        c.fillStyle = '#6E6650'; c.fillRect(x - 60, y - 110, 120, 110); c.fillStyle = '#5A5444'; c.beginPath(); c.moveTo(x - 70, y - 110); c.lineTo(x, y - 150); c.lineTo(x + 70, y - 110); c.closePath(); c.fill();
+        c.fillStyle = '#8A826A'; for (const s of [-1, 1]) c.fillRect(x + s * 46 - 8, y - 108, 16, 108);
+        c.fillStyle = '#0C0A08'; rr(c, x - 26, y - 78, 52, 78, 26); c.fill();
+        c.fillStyle = `rgba(120,255,220,${0.25 + Math.sin(t * 1.5) * 0.15})`; rr(c, x - 20, y - 72, 40, 72, 20); c.fill();
+        c.strokeStyle = `rgba(120,255,220,${0.6 + Math.sin(t * 1.5) * 0.3})`; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 126, 8, 0, 7); c.stroke(); for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(x - 30 + k * 15, y - 96); c.lineTo(x - 26 + k * 15, y - 88); c.stroke(); }
+        return true;
+      }
+      case 'backdoor': { c.fillStyle = '#28233A'; rr(c, x - 16, y - 44, 32, 44, 14); c.fill(); c.fillStyle = '#3A2A1E'; rr(c, x - 12, y - 40, 24, 40, 11); c.fill(); c.fillStyle = '#6E6878'; c.fillRect(x - 12, y - 26, 24, 2); c.beginPath(); c.arc(x + 6, y - 18, 2, 0, 7); c.fill(); return true; }
+      case 'catapult': {
+        sh(36, 10); c.fillStyle = '#6B4320'; c.fillRect(x - 34, y - 12, 68, 8); c.fillStyle = '#3A2A1E'; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 26, y - 5, 7, 0, 7); c.fill(); }
+        c.strokeStyle = '#8B5A2B'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 22, y - 10); c.lineTo(x, y - 72); c.lineTo(x + 22, y - 10); c.stroke();
+        const a = -0.55 + Math.sin(t * 0.5 + x) * 0.05; c.save(); c.translate(x, y - 72); c.rotate(a); c.strokeStyle = '#A0714B'; c.lineWidth = 5; c.beginPath(); c.moveTo(-58, 0); c.lineTo(30, 0); c.stroke(); c.fillStyle = '#495057'; c.fillRect(22, 2, 20, 22); c.strokeStyle = '#C9A46A'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-58, 0); c.lineTo(-54, 26); c.stroke(); c.fillStyle = '#868E96'; c.beginPath(); c.arc(-54, 28, 6, 0, 7); c.fill(); c.restore();
+        return true;
+      }
+      case 'siegetower': {
+        sh(32, 10); c.fillStyle = '#3A2A1E'; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 22, y - 6, 8, 0, 7); c.fill(); }
+        c.fillStyle = '#8B5A2B'; c.beginPath(); c.moveTo(x - 30, y - 8); c.lineTo(x + 30, y - 8); c.lineTo(x + 24, y - 160); c.lineTo(x - 24, y - 160); c.closePath(); c.fill();
+        c.fillStyle = '#6B4320'; c.beginPath(); c.moveTo(x + 6, y - 8); c.lineTo(x + 30, y - 8); c.lineTo(x + 24, y - 160); c.lineTo(x + 6, y - 160); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2; for (let k = 1; k < 9; k++) { c.beginPath(); c.moveTo(x - 30 + k * 0.7, y - 8 - k * 17); c.lineTo(x + 30 - k * 0.7, y - 8 - k * 17); c.stroke(); }
+        c.fillStyle = '#495057'; c.fillRect(x - 26, y - 150, 52, 40); c.fillStyle = '#343A40'; c.fillRect(x - 26, y - 150, 52, 6);
+        c.fillStyle = '#3B3548'; c.fillRect(x - 3, y - 196, 3, 40); c.beginPath(); c.moveTo(x, y - 196); c.lineTo(x + 22, y - 188); c.lineTo(x, y - 178); c.fill();
+        return true;
+      }
+      case 'ram': { sh(30, 9); c.fillStyle = '#3A2A1E'; for (const s of [-1, 1]) { c.beginPath(); c.arc(x + s * 20, y - 5, 7, 0, 7); c.fill(); } c.fillStyle = '#5E3D20'; c.beginPath(); c.moveTo(x - 30, y - 10); c.lineTo(x - 22, y - 46); c.lineTo(x + 22, y - 46); c.lineTo(x + 30, y - 10); c.closePath(); c.fill(); c.fillStyle = '#495057'; c.beginPath(); c.moveTo(x - 26, y - 46); c.lineTo(x, y - 62); c.lineTo(x + 26, y - 46); c.closePath(); c.fill(); c.fillStyle = '#7A5230'; rr(c, x - 6, y - 34, 12, 26, 4); c.fill(); c.fillStyle = '#868E96'; c.beginPath(); c.ellipse(x, y - 36, 8, 4, 0, 0, 7); c.fill(); return true; }
+      case 'stake': { c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 14, 4, 0, 0, 7); c.fill(); for (const [dx, a] of [[-8, -0.35], [2, 0.1], [10, 0.4]]) { c.save(); c.translate(x + dx, y); c.rotate(a); c.fillStyle = '#8B5A2B'; c.fillRect(-3, -30, 6, 30); c.fillStyle = '#C99A63'; c.beginPath(); c.moveTo(-3, -30); c.lineTo(0, -38); c.lineTo(3, -30); c.fill(); c.restore(); } return true; }
+      case 'wladder': { c.strokeStyle = '#8B5A2B'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x - 6, y - o.h - 6); c.moveTo(x + 2, y); c.lineTo(x + 8, y - o.h - 6); c.stroke(); c.lineWidth = 2.5; for (let k = 1; k * 14 < o.h; k++) { const f = k * 14 / (o.h + 6); c.beginPath(); c.moveTo(x - 14 + 8 * f, y - k * 14); c.lineTo(x + 2 + 6 * f, y - k * 14); c.stroke(); } return true; }
+      case 'smoke': for (let k = 0; k < 5; k++) { const p = (t * 0.25 + k / 5) % 1; c.fillStyle = `rgba(110,110,120,${0.28 * (1 - p)})`; c.beginPath(); c.arc(x + Math.sin(p * 6 + k + x) * 10, y - 30 - p * 140, 8 + p * 22, 0, 7); c.fill(); } return true;
+      case 'dummy': sh(12); c.fillStyle = '#6B4320'; c.fillRect(x - 3, y - 40, 6, 40); c.fillRect(x - 18, y - 34, 36, 5); c.fillStyle = '#E9C46A'; c.beginPath(); c.ellipse(x, y - 22, 10, 14, 0, 0, 7); c.fill(); c.beginPath(); c.arc(x, y - 46, 9, 0, 7); c.fill(); c.strokeStyle = '#C92A2A'; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 22, 5, 0, 7); c.stroke(); return true;
+      case 'target': sh(12); c.fillStyle = '#6B4320'; c.fillRect(x - 10, y - 30, 4, 30); c.fillRect(x + 6, y - 30, 4, 30); for (const [r2, col] of [[16, '#F8F9FA'], [12, '#E03131'], [8, '#F8F9FA'], [4, '#E03131']]) { c.fillStyle = col; c.beginPath(); c.arc(x, y - 36, r2, 0, 7); c.fill(); } c.strokeStyle = '#5E3D20'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 2, y - 37); c.lineTo(x + 14, y - 44); c.stroke(); return true;
+      case 'watchpost': { sh(24, 8); c.strokeStyle = '#5E3D20'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 18, y); c.lineTo(x - 14, y - 90); c.moveTo(x + 18, y); c.lineTo(x + 14, y - 90); c.moveTo(x - 16, y - 30); c.lineTo(x + 16, y - 60); c.stroke(); c.fillStyle = '#6B4320'; c.fillRect(x - 22, y - 98, 44, 10); c.fillStyle = '#3B3548'; c.beginPath(); c.moveTo(x - 26, y - 118); c.lineTo(x, y - 140); c.lineTo(x + 26, y - 118); c.closePath(); c.fill(); c.strokeStyle = '#5E3D20'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 18, y - 98); c.lineTo(x - 18, y - 118); c.moveTo(x + 18, y - 98); c.lineTo(x + 18, y - 118); c.stroke(); c.fillStyle = `rgba(180,110,255,${0.7 + Math.sin(t * 6) * 0.2})`; c.beginPath(); c.arc(x, y - 106, 5, 0, 7); c.fill(); return true; }
+      case 'bal': { const X = o.tx * TS, Y = o.ty * TS; c.fillStyle = '#4A4458'; c.fillRect(X + 9, Y + TS - 26, 14, 26); c.fillStyle = '#6E6878'; c.fillRect(X + 7, Y + TS - 30, 18, 6); if (o.end) { c.fillStyle = '#3B3548'; c.fillRect(X + 9, Y + TS, 14, 6); } return true; }
+      case 'fairytree': {
+        sh(44, 12); c.fillStyle = '#5B4030'; c.beginPath(); c.moveTo(x - 34, y); c.quadraticCurveTo(x - 24, y - 50, x - 22, y - 96); c.lineTo(x + 22, y - 96); c.quadraticCurveTo(x + 24, y - 50, x + 34, y); c.closePath(); c.fill();
+        c.fillStyle = '#7A5540'; c.beginPath(); c.moveTo(x - 34, y); c.quadraticCurveTo(x - 24, y - 50, x - 22, y - 96); c.lineTo(x - 10, y - 96); c.quadraticCurveTo(x - 12, y - 50, x - 16, y); c.closePath(); c.fill();
+        for (const [dx, dy, r2, col] of [[0, -140, 54, '#3B2F6B'], [-44, -112, 34, '#4C3F8A'], [44, -114, 34, '#4C3F8A'], [0, -170, 34, '#5B4AA8']]) { c.fillStyle = col; c.beginPath(); c.arc(x + dx, y + dy, r2, 0, 7); c.fill(); }
+        const gl = 0.75 + Math.sin(t * 2 + x) * 0.2;
+        c.fillStyle = '#2B1F18'; c.beginPath(); c.ellipse(x, y - 18, 12, 18, 0, 0, 7); c.fill(); c.fillStyle = `rgba(255,214,120,${gl})`; c.beginPath(); c.ellipse(x, y - 18, 9, 15, 0, 0, 7); c.fill();
+        for (const [wx, wy] of [[-12, -60], [12, -74]]) { c.fillStyle = `rgba(255,214,120,${gl})`; c.beginPath(); c.arc(x + wx, y + wy, 6, 0, 7); c.fill(); c.strokeStyle = '#3A2A1E'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + wx - 6, y + wy); c.lineTo(x + wx + 6, y + wy); c.stroke(); }
+        for (let k = 0; k < 6; k++) { c.fillStyle = `rgba(255,190,240,${0.5 + Math.sin(t * 3 + k) * 0.4})`; c.beginPath(); c.arc(x + Math.cos(k * 2.1) * 46, y - 140 + Math.sin(k * 1.6) * 34, 2.6, 0, 7); c.fill(); }
+        return true;
+      }
+      case 'fairy': {
+        const s = o.seed || 0, fx = x + Math.sin(t * 1.3 + s) * 22, fy = y - 54 + Math.cos(t * 2.1 + s) * 12, cols = ['#FFB3E6', '#B3F0FF', '#D0B3FF', '#FFF0A0'];
+        c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(fx, y, 6, 2, 0, 0, 7); c.fill();
+        c.fillStyle = `rgba(255,255,255,${0.15 + Math.sin(t * 3 + s) * 0.08})`; c.beginPath(); c.arc(fx, fy, 14, 0, 7); c.fill();
+        const fl = Math.abs(Math.sin(t * 22 + s)) * 0.8 + 0.2;
+        c.fillStyle = 'rgba(255,255,255,.7)'; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(fx + d * 6, fy - 4, 7 * fl, 4, d * 0.5, 0, 7); c.fill(); }
+        c.fillStyle = cols[o.v || 0]; c.beginPath(); c.ellipse(fx, fy + 2, 3.2, 5, 0, 0, 7); c.fill(); c.fillStyle = '#FFE8D6'; c.beginPath(); c.arc(fx, fy - 4, 3, 0, 7); c.fill();
+        o.lx = fx; o.ly = fy;
+        return true;
+      }
+      case 'ropebridge': {
+        const ax = o.ax, ay = o.ay - 80, bx = o.bx, by = o.by - 80, n = Math.max(4, Math.round(Math.hypot(bx - ax, by - ay) / 10));
+        const pt = f => [ax + (bx - ax) * f, ay + (by - ay) * f + Math.sin(f * Math.PI) * 14];
+        c.strokeStyle = '#8B5A2B'; c.lineWidth = 5; c.lineCap = 'butt';
+        for (let k = 0; k <= n; k++) { const [px, py] = pt(k / n); c.beginPath(); c.moveTo(px - 0.1, py - 5); c.lineTo(px + 0.1, py + 5); c.stroke(); }
+        c.strokeStyle = '#C9A46A'; c.lineWidth = 1.6; for (const off of [-16, -8, 4]) { c.beginPath(); for (let k = 0; k <= n; k++) { const [px, py] = pt(k / n); k ? c.lineTo(px, py + off) : c.moveTo(px, py + off); } c.stroke(); }
+        return true;
+      }
+    }
+    return false;
+  }
   // ---------- weitere Gegenstände ----------
   function drawObj3(c, o, t) {
+    if (drawObj4(c, o, t)) return true;
     const x = o.x, y = o.y, sh = (rx, ry = rx * 0.35) => { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
     switch (o.k) {
       case 'npc': {
@@ -8519,7 +8960,7 @@ const WELT_PHASE = 'Charlie';
     }
     let carts = 0;
     each((x, y, i) => { if (carts < 4 + lvl && tiles[i] === RAIL && !BLK[i] && hash(x, y, seed + 7) < 0.012) { addO('cart', x + 0.5, y + 0.6, { r: 12, v: lvl }); carts++; } });
-    if (lvl === 3) { addO('altar', 102, 57.4, { r: 14, light: 90 }); addO('crack', 110, 71.6, {}); }
+    if (lvl === 3) { addO('ladder', 102, 58.6, {}); addO('crack', 110, 71.6, {}); }
     scatter({ [CAVE]: [['rock', 0.025, { cave: true }], ['crystal', lvl === 3 ? 0.02 : lvl === 2 ? 0.006 : 0.002, { light: 50 }], ['bones', 0.004]] }, pd, seed + 8, 2.4);
   }
 
@@ -8532,8 +8973,10 @@ const WELT_PHASE = 'Charlie';
       if (EXTRA[REGION.id]) EXTRA[REGION.id]();
       // Natur-Deko, die auf neu angelegten Wegen/Zäunen steht, wieder entfernen
       const NAT = new Set(['tree', 'pine', 'bush', 'rock', 'bigtree', 'mushroom', 'deadtree', 'reed', 'flowerglow', 'palm', 'shell', 'snowman', 'crystal', 'icicle', 'bones', 'ember']);
+      const CLR = objs.filter(o => o.k === 'treehouse' || o.k === 'fairytree' || o.k === 'npc' || o.k === 'target').map(o => [o.x, o.y, o.k === 'treehouse' || o.k === 'fairytree' ? 3.4 * TS : 1.4 * TS]);
+      objs = objs.filter(o => !NAT.has(o.k) || !CLR.some(([cx, cy, cr]) => Math.abs(o.x - cx) < cr && o.y - cy < TS * 1.2 && cy - o.y < cr * 0.9));
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
-      if (REGION.id !== 'festung') for (const e of def.exits) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
+      if (!def.secret) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
       REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk) };
     }
@@ -8606,7 +9049,7 @@ const WELT_PHASE = 'Charlie';
       }
       case 'bigtree': { sh(22); c.fillStyle = '#4A3428'; rr(c, x - 6, y - 30, 12, 30, 4); c.fill(); const g = [['#245C3A', '#2F7A4A'], ['#3B2F6B', '#5B4AA8'], ['#24553F', '#3E8F5E'], ['#2D3F6B', '#4C64A8']][o.v]; c.fillStyle = g[0]; for (const [dx, dy, r] of [[0, -60, 26], [-18, -46, 18], [18, -48, 18], [0, -40, 18]]) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } c.fillStyle = g[1]; c.beginPath(); c.arc(x - 8, y - 66, 12, 0, 7); c.fill(); return true; }
       case 'mushroom': { c.fillStyle = '#F1E4C8'; c.fillRect(x - 2, y - 9, 4, 9); const cc = ['#B197FC', '#74C0FC', '#F783AC', '#63E6BE'][o.v]; c.fillStyle = cc; c.beginPath(); c.ellipse(x, y - 9, 8, 5, 0, Math.PI, 0); c.fill(); c.fillStyle = '#FFF'; c.beginPath(); c.arc(x - 3, y - 11, 1.2, 0, 7); c.arc(x + 2, y - 12, 1, 0, 7); c.fill(); return true; }
-      case 'treehouse': { const r = o.rect, X = (r.x0 + r.x1) / 2; c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(X, y, 50, 12, 0, 0, 7); c.fill(); c.fillStyle = '#4A3428'; rr(c, X - 14, y - 70, 28, 70, 6); c.fill(); c.fillStyle = '#2F7A4A'; for (const [dx, dy, rr2] of [[0, -110, 44], [-34, -88, 30], [34, -90, 30]]) { c.beginPath(); c.arc(X + dx, y + dy, rr2, 0, 7); c.fill(); } c.fillStyle = '#8B5A2B'; c.fillRect(X - 30, y - 82, 60, 30); c.fillStyle = '#B197FC'; c.beginPath(); c.moveTo(X - 36, y - 82); c.lineTo(X, y - 104); c.lineTo(X + 36, y - 82); c.closePath(); c.fill(); c.fillStyle = `rgba(255,236,153,${0.8 + Math.sin(t * 2 + X) * 0.2})`; c.fillRect(X - 20, y - 74, 10, 10); c.fillRect(X + 10, y - 74, 10, 10); c.strokeStyle = '#C99A63'; c.lineWidth = 2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(X + 16, y - 52 + k * 8); c.lineTo(X + 26, y - 52 + k * 8); c.stroke(); } return true; }
+      case 'treehouse': { const r = o.rect, X = (r.x0 + r.x1) / 2; c.save(); c.translate(X, y); c.scale(1.35, 1.35); c.translate(-X, -y); c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(X, y, 50, 12, 0, 0, 7); c.fill(); c.fillStyle = '#4A3428'; rr(c, X - 14, y - 70, 28, 70, 6); c.fill(); c.fillStyle = '#2F7A4A'; for (const [dx, dy, rr2] of [[0, -110, 44], [-34, -88, 30], [34, -90, 30]]) { c.beginPath(); c.arc(X + dx, y + dy, rr2, 0, 7); c.fill(); } c.fillStyle = '#8B5A2B'; c.fillRect(X - 30, y - 82, 60, 30); c.fillStyle = '#B197FC'; c.beginPath(); c.moveTo(X - 36, y - 82); c.lineTo(X, y - 104); c.lineTo(X + 36, y - 82); c.closePath(); c.fill(); c.fillStyle = `rgba(255,236,153,${0.8 + Math.sin(t * 2 + X) * 0.2})`; c.fillRect(X - 20, y - 74, 10, 10); c.fillRect(X + 10, y - 74, 10, 10); c.strokeStyle = '#C99A63'; c.lineWidth = 2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(X + 16, y - 52 + k * 8); c.lineTo(X + 26, y - 52 + k * 8); c.stroke(); } c.restore(); return true; }
       case 'castle': case 'fortress': {
         const r = o.rect, X = r.x0 - 4, w = r.x1 - r.x0 + 8, dark = o.k === 'fortress';
         const wall = dark ? '#3B3548' : '#F1ECF7', wall2 = dark ? '#2B2638' : '#DDD5EA', roof = dark ? '#1F1A2B' : '#7048E8';
@@ -8651,11 +9094,11 @@ const WELT_PHASE = 'Charlie';
       case 'pickrock': sh(16); c.fillStyle = '#7D7468'; c.beginPath(); c.ellipse(x, y - 10, 16, 12, 0, 0, 7); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 2, y - 16); c.lineTo(x + 16, y - 40); c.stroke(); c.strokeStyle = '#ADB5BD'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 8, y - 18); c.quadraticCurveTo(x + 2, y - 24, x + 12, y - 16); c.stroke(); c.fillStyle = `rgba(255,236,153,${0.4 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x + 16, y - 42, 4, 0, 7); c.fill(); return true;
       case 'barricade': c.strokeStyle = '#8B5A2B'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x - 10, y - 30); c.moveTo(x + 24, y - 4); c.lineTo(x + 6, y - 26); c.stroke(); c.fillStyle = '#FCC419'; c.fillRect(x - 34, y - 12, 18, 6); c.fillStyle = '#212529'; c.fillRect(x - 30, y - 12, 4, 6); c.fillRect(x - 22, y - 12, 4, 6); return true;
       case 'bones': c.strokeStyle = '#E9ECEF'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 2); c.lineTo(x + 8, y - 6); c.moveTo(x - 4, y - 8); c.lineTo(x + 4, y); c.stroke(); return true;
-      case 'altar': { sh(24); c.fillStyle = '#495057'; c.fillRect(x - 24, y - 20, 48, 20); c.fillStyle = '#6C757D'; c.fillRect(x - 28, y - 26, 56, 8); c.strokeStyle = '#9775FA'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 14 + k * 14, y - 10, 4, 0, 7); c.stroke(); } c.fillStyle = `rgba(151,117,250,${0.35 + Math.sin(t * 1.5) * 0.25})`; c.beginPath(); c.ellipse(x, y - 30, 10, 4, 0, 0, 7); c.fill(); return true; }
+      case 'altar': { if (o.big) { c.save(); c.translate(x, y); c.scale(1.6, 1.6); c.translate(-x, -y); } sh(24); c.fillStyle = '#495057'; c.fillRect(x - 24, y - 20, 48, 20); c.fillStyle = '#6C757D'; c.fillRect(x - 28, y - 26, 56, 8); c.strokeStyle = '#9775FA'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 14 + k * 14, y - 10, 4, 0, 7); c.stroke(); } c.fillStyle = `rgba(151,117,250,${0.35 + Math.sin(t * 1.5) * 0.25})`; c.beginPath(); c.ellipse(x, y - 30, 10, 4, 0, 0, 7); c.fill(); if (o.big) { c.fillStyle = `rgba(190,150,255,${0.18 + Math.sin(t * 1.2) * 0.1})`; c.beginPath(); c.moveTo(x - 10, y - 30); c.lineTo(x - 30, y - 140); c.lineTo(x + 30, y - 140); c.lineTo(x + 10, y - 30); c.closePath(); c.fill(); c.restore(); } return true; }
       case 'crack': c.fillStyle = '#120E0C'; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 2, y - 50); c.lineTo(x + 4, y - 20); c.lineTo(x + 8, y); c.closePath(); c.fill(); return true;
-      case 'pillar': { const P1 = o.white ? ['#F1ECF7', '#FFFFFF', '#D9D0E8'] : o.moss ? ['#7C8A6A', '#94A27F', '#5F6E50'] : ['#4A4458', '#5E5870', '#3B3548']; sh(16); c.fillStyle = P1[0]; c.fillRect(x - 12, y - 80, 24, 80); c.fillStyle = P1[1]; c.fillRect(x - 12, y - 80, 8, 80); c.fillStyle = P1[2]; c.fillRect(x - 16, y - 86, 32, 8); c.fillRect(x - 16, y - 8, 32, 8); if (o.moss) { c.fillStyle = '#4E7A3A'; c.beginPath(); c.ellipse(x - 4, y - 40, 9, 14, 0.3, 0, 7); c.fill(); } return true; }
-      case 'throne': { sh(30); if (o.gold) { c.fillStyle = '#E5B22B'; rr(c, x - 30, y - 96, 60, 76, 12); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 20, y - 86, 40, 56, 8); c.fill(); c.fillStyle = '#C99A12'; c.fillRect(x - 34, y - 30, 68, 30); return true; } c.fillStyle = '#2B2638'; rr(c, x - 26, y - 90, 52, 70, 10); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 18, y - 80, 36, 50, 8); c.fill(); c.fillStyle = '#3B3548'; c.fillRect(x - 30, y - 30, 60, 30); c.strokeStyle = '#B197FC'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y - 62, 9, 0, 5.2); c.stroke(); c.fillStyle = `rgba(190,140,255,${0.5 + Math.sin(t * 2) * 0.3})`; c.beginPath(); c.arc(x, y - 96, 5, 0, 7); c.fill(); return true; }
-      case 'brazier': sh(10); c.fillStyle = '#343A40'; c.fillRect(x - 3, y - 20, 6, 20); c.fillStyle = '#495057'; c.beginPath(); c.moveTo(x - 12, y - 26); c.lineTo(x + 12, y - 26); c.lineTo(x + 7, y - 18); c.lineTo(x - 7, y - 18); c.closePath(); c.fill(); c.fillStyle = REGION.id === 'festung' || REGION.id === 'festungswald' ? `rgba(180,110,255,.9)` : `rgba(255,150,40,.9)`; c.beginPath(); c.moveTo(x - 8, y - 26); c.quadraticCurveTo(x, y - 46 - Math.sin(t * 10 + x) * 4, x + 8, y - 26); c.fill(); return true;
+      case 'pillar': { const P1 = o.temple ? ['#8A826A', '#A39A80', '#6E6650'] : o.white ? ['#F1ECF7', '#FFFFFF', '#D9D0E8'] : o.moss ? ['#7C8A6A', '#94A27F', '#5F6E50'] : ['#4A4458', '#5E5870', '#3B3548']; sh(16); c.fillStyle = P1[0]; c.fillRect(x - 12, y - 80, 24, 80); c.fillStyle = P1[1]; c.fillRect(x - 12, y - 80, 8, 80); c.fillStyle = P1[2]; c.fillRect(x - 16, y - 86, 32, 8); c.fillRect(x - 16, y - 8, 32, 8); if (o.moss) { c.fillStyle = '#4E7A3A'; c.beginPath(); c.ellipse(x - 4, y - 40, 9, 14, 0.3, 0, 7); c.fill(); } return true; }
+      case 'throne': { sh(30); if (o.back) { c.fillStyle = '#1A1424'; rr(c, x - 30, y - 104, 60, 104, 8); c.fill(); c.fillStyle = '#2B2638'; rr(c, x - 24, y - 98, 48, 92, 6); c.fill(); c.fillStyle = '#1A1424'; for (const s of [-1, 0, 1]) { c.beginPath(); c.moveTo(x + s * 20 - 6, y - 104); c.lineTo(x + s * 20, y - 124 - (s ? 0 : 10)); c.lineTo(x + s * 20 + 6, y - 104); c.fill(); } c.fillStyle = `rgba(190,140,255,${0.5 + Math.sin(t * 2) * 0.3})`; c.beginPath(); c.arc(x, y - 138, 6, 0, 7); c.fill(); return true; } if (o.gold) { c.fillStyle = '#E5B22B'; rr(c, x - 30, y - 96, 60, 76, 12); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 20, y - 86, 40, 56, 8); c.fill(); c.fillStyle = '#C99A12'; c.fillRect(x - 34, y - 30, 68, 30); return true; } c.fillStyle = '#2B2638'; rr(c, x - 26, y - 90, 52, 70, 10); c.fill(); c.fillStyle = '#7048E8'; rr(c, x - 18, y - 80, 36, 50, 8); c.fill(); c.fillStyle = '#3B3548'; c.fillRect(x - 30, y - 30, 60, 30); c.strokeStyle = '#B197FC'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y - 62, 9, 0, 5.2); c.stroke(); c.fillStyle = `rgba(190,140,255,${0.5 + Math.sin(t * 2) * 0.3})`; c.beginPath(); c.arc(x, y - 96, 5, 0, 7); c.fill(); return true; }
+      case 'brazier': sh(10); c.fillStyle = '#343A40'; c.fillRect(x - 3, y - 20, 6, 20); c.fillStyle = '#495057'; c.beginPath(); c.moveTo(x - 12, y - 26); c.lineTo(x + 12, y - 26); c.lineTo(x + 7, y - 18); c.lineTo(x - 7, y - 18); c.closePath(); c.fill(); c.fillStyle = o.blue ? `rgba(110,230,255,.9)` : REGION.id === 'festung' || REGION.id === 'festungswald' ? `rgba(180,110,255,.9)` : `rgba(255,150,40,.9)`; c.beginPath(); c.moveTo(x - 8, y - 26); c.quadraticCurveTo(x, y - 46 - Math.sin(t * 10 + x) * 4, x + 8, y - 26); c.fill(); return true;
       case 'exitsign': { c.fillStyle = '#6B4320'; c.fillRect(x - 2, y - 30, 4, 30); c.font = '800 9px system-ui,sans-serif'; const w = c.measureText(o.txt).width + 18; c.fillStyle = '#C99A63'; c.beginPath(); c.moveTo(x - w / 2, y - 40); c.lineTo(x + w / 2 - 6, y - 40); c.lineTo(x + w / 2, y - 33); c.lineTo(x + w / 2 - 6, y - 26); c.lineTo(x - w / 2, y - 26); c.closePath(); c.fill(); c.fillStyle = '#3A2A1E'; c.textAlign = 'center'; c.fillText(o.txt, x - 3, y - 30); return true; }
     }
     return false;
@@ -9087,13 +9530,19 @@ const WELT_PHASE = 'Charlie';
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
     const ctx = cv.getContext('2d');
-    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">🚧 ${WELT_PHASE}</span><span class="wl-reg"></span></div>
+    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">🚧 ${WELT_PHASE}</span><span class="wl-reg"></span><button class="wl-tpbtn">🧭 Teleport</button></div><div class="wl-tp"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
       <div class="wl-say"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     const L = horseLook();
     SPR = buildSprites(dpr);
+    Music.set(REGION.def.music || 'wander');
+    // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
+    const tpEl = a.querySelector('.wl-tp');
+    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).map(id => `<button data-tp="${id}">${REG[id].name}</button>`).join('') + '</div>';
+    a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); tpEl.classList.toggle('show'); Snd.play('click'); });
+    tpEl.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('[data-tp]'); if (b) { tpEl.classList.remove('show'); travel({ to: b.dataset.tp, tp: true }); } else if (e.target === tpEl) tpEl.classList.remove('show'); });
     let seen, fog, fctx, seenDirty = 0, lastSeenTile = -1;
     const titleEl = a.querySelector('.wl-title'), fadeEl = a.querySelector('.wl-fade');
     function setupFog() {
@@ -9183,8 +9632,9 @@ const WELT_PHASE = 'Charlie';
         saveSeen(REGION.id, seen);
         const from = REGION.id;
         loadRegion(e.to);
-        const back = REGION.def.exits.find(x => x.to === from) || REGION.def.exits[0];
+        const back = (!e.tp && REGION.def.exits.find(x => x.to === from)) || REGION.def.exits[0];
         H.x = (back.in[0] + 0.5) * TS; H.y = (back.in[1] + 0.5) * TS;
+        Music.set(REGION.def.music || 'wander');
         camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
         setupFog(); region = ''; first = true;
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; save();
@@ -9268,7 +9718,7 @@ const WELT_PHASE = 'Charlie';
       let made = 0;
       for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
         if (bx < 0 || by < 0 || bx * CH >= MW || by * CH >= MH) continue;
-        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < 4 || first);
+        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < 2 || first);
         if (!ch) { c.fillStyle = colOf(GRASS); c.fillRect(bx * S0, by * S0, S0, S0); continue; }
         if (!had) made++;
         c.drawImage(ch, bx * S0, by * S0, S0, S0);
@@ -9277,7 +9727,7 @@ const WELT_PHASE = 'Charlie';
       const tx0 = Math.floor(cx / TS), ty0 = Math.floor(cy / TS), tx1 = Math.ceil((cx + VW) / TS), ty1 = Math.ceil((cy + VH) / TS);
       c.fillStyle = '#FFFFFF';
       for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) {
-        const tt = T(x, y); if (tt !== DEEP && tt !== SHALLOW && tt !== BOG) continue;
+        const tt = T(x, y); if (tt !== DEEP && tt !== SHALLOW && tt !== BOG) continue; if (REGION.def.abyss) continue;
         const h = hash(x, y, 70); if (h > 0.22) continue;
         const a = Math.max(0, Math.sin(t * 2.2 + h * 40));
         if (a < 0.2) continue;
@@ -9295,7 +9745,11 @@ const WELT_PHASE = 'Charlie';
       for (const o of list) {
         if (o === H) { if (SPR && SPR.ready) drawHorseSprite(c, H, t); else drawHorse(c, H, L, t); continue; }
         let fade = false;
-        if (o.y > H.y && o.y - H.y < (o.rect ? 110 : 70)) {
+        if (o.k === 'hw') fade = o.y > H.y && o.y - H.y < o.h + TS && Math.abs(H.x - o.x) < 50;
+        else if (o.k === 'tower3d') fade = o.y > H.y && o.y - H.y < o.h + o.rad && Math.abs(H.x - o.x) < o.rad + 16;
+        else if (o.k === 'gate3d') fade = o.y > H.y + 4 && o.y - H.y < o.h + o.th * TS && Math.abs(H.x - o.x) < o.w / 2 + 10 && !(Math.abs(H.x - o.x) < o.w / 2 && o.y - H.y < o.th * TS + 8);
+        else if (o.k === 'keep3d') fade = o.y > H.y && o.y - H.y < o.fh + (o.rect.y1 - o.rect.y0) + 60 && H.x > o.rect.x0 - 20 && H.x < o.rect.x1 + 20;
+        else if (o.y > H.y && o.y - H.y < (o.rect ? 110 : 70)) {
           if (o.k === 'barn' || o.k === 'house') fade = H.x > o.rect.x0 - 6 && H.x < o.rect.x1 + 6;
           else if (o.k === 'tree' || o.k === 'pine') fade = Math.abs(H.x - o.x) < 40;
         }
@@ -9339,7 +9793,7 @@ const WELT_PHASE = 'Charlie';
       noConfirm: true,
       stop() {
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
-        clearInterval(saveIv); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
+        clearInterval(saveIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
       },
     };
   }
