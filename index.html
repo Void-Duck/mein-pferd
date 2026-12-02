@@ -712,6 +712,90 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .kf-abs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kb { min-width: 0; overflow: hidden; } .kb .kbt { overflow: hidden; } .kb b, .kb small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kb > svg { width: 26px; height: 26px; padding: 4px; }
+/* ===== Effekte je Fähigkeit ===== */
+.kf-field.shake2 { animation: kshake2 .5s; }
+@keyframes kshake2 { 10% { transform: translate(0, 6px); } 25% { transform: translate(-6px, -4px); } 40% { transform: translate(6px, 4px); } 55% { transform: translate(-4px, -2px); } 70% { transform: translate(3px, 2px); } }
+.kp-big { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: radial-gradient(circle, #fff 0 18%, var(--c) 45%, transparent 72%); box-shadow: -26px 0 26px var(--c); filter: drop-shadow(0 0 10px var(--c)); }
+.kp-big.arrow { width: 70px; height: 8px; margin: -4px 0 0 -60px; border-radius: 4px; background: linear-gradient(90deg, transparent, #FFF3BF 40%, #FFD43B 85%, #fff); box-shadow: 0 0 16px #FFD43B; }
+.kp-big.rock { background: radial-gradient(circle at 40% 35%, #A39A8A, #6E6650 60%, #4A4438); box-shadow: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
+.kr { position: absolute; z-index: 140; pointer-events: none; }
+.kr-spark { width: 14px; height: 26px; margin: -13px 0 0 -7px; border-radius: 50%; background: radial-gradient(ellipse at 50% 80%, #FFF3BF, var(--c) 50%, transparent 72%); filter: drop-shadow(0 0 6px var(--c)); }
+.kr-arrow { width: 4px; height: 34px; margin: -17px 0 0 -2px; background: linear-gradient(180deg, #E9ECEF 0 12%, #8B5A2B 12% 82%, #CED4DA 82%); border-radius: 2px; }
+.kr-shard { width: 10px; height: 28px; margin: -14px 0 0 -5px; background: linear-gradient(180deg, transparent, #E7F5FF 60%, #74C0FC); clip-path: polygon(50% 100%, 0 30%, 50% 0, 100% 30%); }
+.kx-spot { width: 34px; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, var(--c), transparent 70%); animation: kburst .4s forwards; }
+.kx-ring { width: 110px; height: 110px; border-radius: 50%; border: 5px solid var(--c); box-shadow: 0 0 18px var(--c), inset 0 0 18px var(--c); animation: kburst .6s forwards; }
+.kw { position: absolute; z-index: 138; pointer-events: none; transform: translate(-50%, -100%); }
+.kw-fire { height: 90px; background: radial-gradient(ellipse at 15% 100%, #FFF3BF 0 8%, #FF922B 22%, transparent 50%), radial-gradient(ellipse at 40% 100%, #FFE066 0 8%, #FF6B00 25%, transparent 52%), radial-gradient(ellipse at 65% 100%, #FFF3BF 0 8%, #FF922B 22%, transparent 50%), radial-gradient(ellipse at 88% 100%, #FFE066 0 8%, #FF6B00 25%, transparent 52%); background-size: 100% 100%; filter: drop-shadow(0 0 12px #FF922B); transform-origin: 50% 100%; animation: kwall 1.1s forwards; }
+@keyframes kwall { 0% { transform: translate(-50%, -100%) scaleY(.1); opacity: 0; } 25% { transform: translate(-50%, -100%) scaleY(1.1); opacity: 1; } 45% { transform: translate(-50%, -100%) scaleY(.9); } 65% { transform: translate(-50%, -100%) scaleY(1.05); opacity: 1; } 100% { transform: translate(-50%, -100%) scaleY(.4); opacity: 0; } }
+.kw-tornado { width: 70px; height: 150px; background: repeating-linear-gradient(170deg, rgba(255,146,43,.85) 0 8px, rgba(255,212,59,.5) 8px 14px, rgba(255,80,0,.75) 14px 22px); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); filter: drop-shadow(0 0 14px #FF922B); animation: ktorn .25s linear infinite; }
+@keyframes ktorn { 50% { background-position: 0 10px; transform: translate(-50%, -100%) skewX(6deg); } }
+.kx-nova { width: 40px; height: 22px; border-radius: 50%; border: 6px solid var(--c); box-shadow: 0 0 20px var(--c), inset 0 0 14px var(--c); animation: knova .75s forwards; }
+@keyframes knova { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(-50%, -50%) scale(9, 6); opacity: 0; } }
+.kw-wave { width: 170px; background: radial-gradient(ellipse at 70% 100%, rgba(231,245,255,.95) 0 15%, rgba(77,171,247,.85) 35%, rgba(25,113,194,.7) 55%, transparent 70%); border-radius: 50% 50% 0 0; filter: drop-shadow(0 0 10px #74C0FC); }
+.kw-wave.wind { background: repeating-linear-gradient(170deg, rgba(255,255,255,.75) 0 4px, transparent 4px 16px); border-radius: 40%; filter: none; }
+.kchain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 139; pointer-events: none; filter: drop-shadow(0 0 6px #FFE066); }
+.kw-crack { height: 16px; background: linear-gradient(90deg, transparent, #3A2A1E 10%, #1A120C 50%, #3A2A1E 90%, transparent); clip-path: polygon(0 50%, 8% 20%, 16% 70%, 26% 30%, 36% 80%, 46% 20%, 56% 70%, 66% 25%, 76% 75%, 86% 30%, 100% 50%, 86% 60%, 76% 90%, 66% 45%, 56% 95%, 46% 50%, 36% 100%, 26% 55%, 16% 95%, 8% 60%); transform: translate(-50%, -50%); animation: kcrack 1s forwards; }
+@keyframes kcrack { from { opacity: 0; transform: translate(-50%, -50%) scaleX(.2); } 20% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); } 80% { opacity: 1; } to { opacity: 0; } }
+.kx-dust { width: 90px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(160,140,110,.8), transparent 70%); transform: translate(-50%, -80%); animation: kburst .7s forwards; }
+.kw-thorns { width: 80px; height: 60px; background: linear-gradient(135deg, transparent 45%, #2B8A3E 45% 55%, transparent 55%) 0 100%/20px 60px repeat-x, linear-gradient(225deg, transparent 45%, #40C057 45% 55%, transparent 55%) 10px 100%/20px 50px repeat-x; transform-origin: 50% 100%; animation: kthorn .9s forwards; filter: drop-shadow(0 0 4px #2B8A3E); }
+@keyframes kthorn { 0% { transform: translate(-50%, -100%) scaleY(0); } 30% { transform: translate(-50%, -100%) scaleY(1.1); } 75% { transform: translate(-50%, -100%) scaleY(1); opacity: 1; } 100% { transform: translate(-50%, -100%) scaleY(0); opacity: 0; } }
+.kw-hand { width: 60px; height: 80px; background: radial-gradient(circle at 50% 18%, #E9ECEF 0 14%, transparent 15%), linear-gradient(90deg, transparent 20%, #E9ECEF 20% 28%, transparent 28% 36%, #E9ECEF 36% 44%, transparent 44% 52%, #E9ECEF 52% 60%, transparent 60% 68%, #E9ECEF 68% 76%, transparent 76%) 0 10px/100% 40px no-repeat, linear-gradient(#E9ECEF, #CED4DA) 40% 45px/22% 40px no-repeat; filter: drop-shadow(0 0 10px #9775FA); transform-origin: 50% 100%; animation: kthorn 1s forwards; }
+.kx-whirl { width: 96px; height: 96px; border-radius: 50%; border: 5px solid transparent; border-top-color: #fff; border-bottom-color: #fff; box-shadow: 0 0 12px rgba(255,255,255,.7); animation: kwhirl .6s forwards; }
+@keyframes kwhirl { from { transform: translate(-50%, -50%) rotate(0) scale(.5); opacity: 1; } to { transform: translate(-50%, -50%) rotate(540deg) scale(1.15); opacity: 0; } }
+.kw-beam { height: 10px; transform-origin: 0 50%; margin-top: -5px; background: linear-gradient(90deg, #C92A2A, #FF8787, #9775FA); border-radius: 5px; box-shadow: 0 0 14px #FA5252; animation: kbeam .8s forwards; }
+@keyframes kbeam { 0% { opacity: 0; } 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.kw-heal { height: 120px; background: linear-gradient(0deg, rgba(140,233,154,.55), rgba(140,233,154,0)); border-radius: 50% 50% 0 0; animation: kheal 1.1s forwards; }
+.kw-heal.gold { background: linear-gradient(0deg, rgba(255,212,59,.6), rgba(255,212,59,0)); }
+@keyframes kheal { from { opacity: 0; transform: translate(-50%, -100%) scaleY(.2); } 30% { opacity: 1; transform: translate(-50%, -100%) scaleY(1); } to { opacity: 0; transform: translate(-50%, -110%) scaleY(1.1); } }
+.kx-dome { width: 104px; height: 104px; border-radius: 50%; border: 3px solid #74C0FC; background: radial-gradient(circle, rgba(116,192,252,.05) 50%, rgba(116,192,252,.4)); box-shadow: 0 0 16px #74C0FC; animation: kdome 1s forwards; }
+@keyframes kdome { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.kw-portal { width: 90px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, #F3F0FF 0 15%, #9775FA 40%, #5F3DC4 60%, transparent 72%); filter: drop-shadow(0 0 14px #9775FA); transform: translate(-50%, -50%); animation: kportal 1s forwards; }
+@keyframes kportal { 0% { transform: translate(-50%, -50%) scale(0); } 30% { transform: translate(-50%, -50%) scale(1.2); } 80% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
+/* Wirkungs-Schildchen */
+.ku-st span.s-burn { background: rgba(255,146,43,.85); } .ku-st span.s-poison { background: rgba(64,192,87,.85); } .ku-st span.s-bleed { background: rgba(201,42,42,.85); }
+.ku-st span.s-stun { background: rgba(250,176,5,.9); color: #3B2A00; } .ku-st span.s-freeze, .ku-st span.s-slow { background: rgba(77,171,247,.85); }
+.ku-st span.s-shield { background: rgba(77,171,247,.6); } .ku-st span.s-str { background: rgba(253,126,20,.8); } .ku-st span.s-weak { background: rgba(134,142,150,.9); } .ku-st span.s-regen { background: rgba(64,192,87,.6); }
+.kf-num.burn { color: #FFA94D; } .kf-num.poison { color: #8CE99A; } .kf-num.bleed { color: #FF8787; }
+.kw-fire { height: 110px; clip-path: polygon(0 100%, 0 55%, 5% 25%, 9% 60%, 14% 10%, 19% 55%, 24% 30%, 29% 62%, 34% 5%, 39% 58%, 44% 28%, 49% 60%, 54% 12%, 59% 58%, 64% 32%, 69% 62%, 74% 8%, 79% 56%, 84% 26%, 89% 60%, 94% 18%, 100% 55%, 100% 100%); background: linear-gradient(0deg, #FFF3BF 0%, #FFD43B 18%, #FF922B 45%, #F03E3E 80%, rgba(240,62,62,.2) 100%); }
+/* Beute, Laden, Abbau */
+.kf-loot { display: flex; align-items: center; gap: 10px; text-align: left; background: rgba(255,255,255,.08); border-radius: 12px; padding: 6px 10px; margin: 6px auto; max-width: 300px; }
+.kf-loot b { display: block; font-size: 14px; } .kf-loot small { color: #D0C8F0; font-size: 11.5px; font-weight: 700; }
+.kc-box.shop { padding: 0 0 12px; overflow: hidden auto; }
+.sh-top { position: relative; height: 128px; background: linear-gradient(#5C3D24, #7A5232 60%, #4A2F1B); overflow: hidden; border-bottom: 3px solid #E5B22B; }
+.sh-shelf { position: absolute; inset: 10px 14px auto; height: 70px; background:
+  repeating-linear-gradient(90deg, transparent 0 18px, rgba(0,0,0,.12) 18px 20px),
+  linear-gradient(transparent 30px, #3B2414 30px 34px, transparent 34px 64px, #3B2414 64px 68px, transparent 68px);
+}
+.sh-shelf::before, .sh-shelf::after { content: ''; position: absolute; left: 6%; right: 6%; height: 18px; background:
+  radial-gradient(circle at 8% 70%, #FA5252 0 6px, transparent 7px), radial-gradient(circle at 20% 70%, #4C6EF5 0 6px, transparent 7px), radial-gradient(circle at 32% 70%, #40C057 0 6px, transparent 7px),
+  linear-gradient(90deg, transparent 44%, #ADB5BD 44% 47%, transparent 47% 60%, #A0714B 60% 66%, transparent 66% 78%, #FCC419 78% 84%, transparent 84%); }
+.sh-shelf::before { top: 12px; } .sh-shelf::after { top: 46px; transform: scaleX(-1); }
+.sh-who { position: absolute; left: 50%; bottom: 14px; height: 104px; transform: translateX(-50%); }
+.sh-counter { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: linear-gradient(#A0714B, #6B4320); border-top: 3px solid #C9A27E; }
+.kc-box.shop h2 { margin-top: 10px; }
+.sh-msg { margin: 0 14px 6px; background: #fff; color: #343A40; border-radius: 14px; padding: 8px 12px; font-weight: 800; font-size: 13.5px; }
+.sh-coins { font-weight: 800; color: #FFE8A3; font-size: 14px; margin-bottom: 8px; }
+.sh-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+.sh-tabs button { border: 0; border-radius: 12px; padding: 8px 18px; font-weight: 900; background: rgba(255,255,255,.12); color: #D0C8F0; }
+.sh-tabs button.on { background: #E5B22B; color: #2E2456; }
+.sh-body { padding: 0 12px; text-align: left; }
+.sh-h { font-weight: 900; color: #FFE8A3; font-size: 13px; margin: 10px 2px 4px; text-transform: uppercase; letter-spacing: .04em; }
+.sh-row { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.07); border-radius: 12px; padding: 6px 8px; margin-bottom: 5px; }
+.sh-ic { flex: none; display: flex; } .sh-t { flex: 1; min-width: 0; } .sh-t b { display: block; font-size: 13.5px; } .sh-t small { display: block; color: #B9B0E0; font-size: 11px; font-weight: 700; }
+.sh-row button { flex: none; border: 0; border-radius: 10px; padding: 7px 9px; font-weight: 900; font-size: 12px; background: #40C057; color: #fff; }
+.sh-row button:disabled { background: #495057; color: #ADB5BD; }
+.kc-box.shop .kc-no { margin-top: 10px; }
+.wl-act { position: absolute; left: 50%; bottom: 92px; transform: translate(-50%, 10px); z-index: 6; border: 3px solid #E5B22B; border-radius: 18px; padding: 10px 20px; font-weight: 900; font-size: 15px; background: #2E2456; color: #FFE8A3; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.wl-act.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.ii-mat { position: relative; display: inline-flex; } .ii-mat b { position: absolute; right: -2px; bottom: -2px; background: #2E2456; color: #FFE8A3; border-radius: 8px; font-size: 11px; padding: 0 5px; }
+.km { position: absolute; inset: 0; z-index: 12; background: rgba(10,6,24,.75); display: flex; align-items: center; justify-content: center; }
+.km-box { width: min(92%, 360px); border-radius: 22px; padding: 14px; color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, #4B3C8A, #2E2456 55%, #1C1638); border: 3px solid #E5B22B; }
+.km-box h2 { margin: 0 0 4px; color: #FFE8A3; font-size: 22px; } .km-sub { font-size: 13px; font-weight: 700; color: #D0C8F0; margin: 0 0 8px; }
+.km-dial { width: 240px; height: 240px; display: block; margin: 0 auto; }
+.km-stat { display: flex; justify-content: center; gap: 18px; font-weight: 800; margin: 6px 0 10px; } .km-stat b { color: #FFE8A3; }
+.km-tap { border: 0; border-radius: 16px; padding: 14px 34px; font-size: 18px; font-weight: 900; background: linear-gradient(#FFD43B, #F59F00); color: #3B2414; box-shadow: 0 4px 0 #B8860B; }
+.km-tap:active { transform: translateY(3px); box-shadow: 0 1px 0 #B8860B; }
+.km-res { margin: 8px 0; }
 
 </style>
 </head>
@@ -822,7 +906,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.10';
+const APP_VERSION = '1.19.11';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -2058,7 +2142,7 @@ const Music = (() => {
   const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const n = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return m ? 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
   const bar = s => s.trim().split(/\s+/).map(x => x === '.' ? null : n(x));
-  const CH = { C: [60, 64, 67], G: [55, 59, 62], Am: [57, 60, 64], F: [53, 57, 60], Dm: [62, 65, 69], E: [52, 56, 59], Em: [52, 55, 59], Bb: [58, 62, 65], C7: [60, 64, 70], Gm: [55, 58, 62], A: [57, 61, 64], Cm: [60, 63, 67], Ab: [56, 60, 63], Fm: [53, 56, 60], D: [62, 66, 69], Eb: [51, 55, 58] };
+  const CH = { C: [60, 64, 67], G: [55, 59, 62], Am: [57, 60, 64], F: [53, 57, 60], Dm: [62, 65, 69], E: [52, 56, 59], Em: [52, 55, 59], Bb: [58, 62, 65], C7: [60, 64, 70], Gm: [55, 58, 62], A: [57, 61, 64], Cm: [60, 63, 67], Ab: [56, 60, 63], Fm: [53, 56, 60], D: [62, 66, 69], Eb: [51, 55, 58], B: [59, 63, 66] };
 
   // Hauptmelodie (C-Dur, 8 Takte, 16 Schritte pro Takt)
   const MAIN = [
@@ -2131,6 +2215,27 @@ const Music = (() => {
   ].map(bar);
   const SEA_CH = ['G', 'D', 'G', 'C'];
 
+  // ----- Kampfmusik -----
+  const BATTLE_B = [
+    'E5 . E5 . G5 . E5 . A5 . G5 . E5 . D5 .', 'E5 . E5 . G5 . B5 . A5 . . . . . . .',
+    'C6 . B5 . A5 . G5 . A5 . B5 . G5 . E5 .', 'D5 . E5 . F#5 . G5 . E5 . . . . . . .',
+    'E5 . G5 . B5 . E6 . D6 . B5 . G5 . A5 .', 'B5 . . . A5 . G5 . F#5 . . . . . . .',
+    'G5 . A5 . B5 . C6 . B5 . A5 . G5 . F#5 .', 'E5 . . . B4 . . . E5 . . . . . . .',
+  ].map(bar);
+  const BATTLE_B_CH = ['Em', 'Em', 'C', 'D', 'Em', 'B', 'C', 'Em'];
+  const BOSS = [
+    'C5 . . C5 Eb5 . . . G5 . . . F#5 . G5 .', 'Ab5 . . . G5 . . . F5 . Eb5 . D5 . . .',
+    'C5 . . C5 Eb5 . . . G5 . . . C6 . . .', 'B5 . . . Ab5 . . . G5 . . . . . . .',
+    'Eb6 . D6 . C6 . . . Ab5 . G5 . F5 . . .', 'G5 . F5 . Eb5 . . . D5 . . . B4 . . .',
+    'C5 . Eb5 . G5 . C6 . B5 . G5 . D6 . . .', 'C6 . . . G5 . . . C5 . . . . . . .',
+  ].map(bar);
+  const BOSS_CH = ['Cm', 'Ab', 'Cm', 'G', 'Ab', 'G', 'Cm', 'Cm'];
+  const BOSS_B = [
+    'D5 . . . Ab5 . . . G5 . F5 . E5 . . .', 'D5 . . . A4 . . . Bb4 . A4 . . . . .',
+    'D5 . F5 . A5 . . . Ab5 . G5 . F5 . . .', 'E5 . . . C#5 . . . D5 . . . . . . .',
+  ].map(bar);
+  const BOSS_B_CH = ['Dm', 'Gm', 'Dm', 'A'];
+
   const SONGS = {
     main: { bpm: 112, steps: 16, mel: MAIN, ch: MAIN_CH, tr: 0, lead: 'bell', drums: 'pop', bass: 'pluck' },
     bouncy: { bpm: 128, steps: 16, mel: MAIN, ch: MAIN_CH, tr: 2, lead: 'marimba', drums: 'pop', bass: 'pluck' },
@@ -2154,6 +2259,25 @@ const Music = (() => {
     battle: { bpm: 118, steps: 16, mel: BATTLE, ch: BATTLE_CH, tr: 0, lead: 'brass', drums: 'march', bass: 'march' },
     royal: { bpm: 96, steps: 12, mel: WALTZ, ch: WALTZ_CH, tr: 0, lead: 'brass', drums: 'waltz', bass: 'waltz' },
     evil: { bpm: 62, steps: 16, mel: EVIL, ch: EVIL_CH, tr: -12, lead: 'brass', drums: 'boom', bass: 'drone' },
+    // Kampf je Zone (k_…) und Boss je Zone (b_…)
+    k_heimat: { bpm: 132, steps: 16, mel: BATTLE_B, ch: BATTLE_B_CH, tr: 0, lead: 'marimba', drums: 'march', bass: 'march' },
+    b_heimat: { bpm: 116, steps: 16, mel: BOSS, ch: BOSS_CH, tr: 0, lead: 'brass', drums: 'march', bass: 'march' },
+    k_nord: { bpm: 126, steps: 16, mel: BATTLE_B, ch: BATTLE_B_CH, tr: -3, lead: 'box', drums: 'march', bass: 'march' },
+    b_nord: { bpm: 108, steps: 16, mel: BOSS, ch: BOSS_CH, tr: -3, lead: 'brass', drums: 'boom', bass: 'drone' },
+    k_pass: { bpm: 128, steps: 16, mel: BATTLE, ch: BATTLE_CH, tr: 2, lead: 'twang', drums: 'anvil', bass: 'march' },
+    b_pass: { bpm: 110, steps: 16, mel: BOSS_B, ch: BOSS_B_CH, tr: 2, lead: 'brass', drums: 'anvil', bass: 'march' },
+    k_moor: { bpm: 120, steps: 16, mel: BATTLE_B, ch: BATTLE_B_CH, tr: -5, lead: 'flute', drums: 'march', bass: 'drone' },
+    b_moor: { bpm: 100, steps: 16, mel: BOSS_B, ch: BOSS_B_CH, tr: -5, lead: 'flute', drums: 'boom', bass: 'drone' },
+    k_kueste: { bpm: 136, steps: 16, mel: BATTLE, ch: BATTLE_CH, tr: 5, lead: 'marimba', drums: 'march', bass: 'march' },
+    b_kueste: { bpm: 118, steps: 16, mel: BOSS, ch: BOSS_CH, tr: 5, lead: 'brass', drums: 'march', bass: 'march' },
+    k_feen: { bpm: 128, steps: 16, mel: BATTLE_B, ch: BATTLE_B_CH, tr: 7, lead: 'bell', drums: 'march', bass: 'pluck' },
+    b_feen: { bpm: 110, steps: 16, mel: BOSS, ch: BOSS_CH, tr: 7, lead: 'bell', drums: 'boom', bass: 'drone' },
+    k_burg: { bpm: 124, steps: 16, mel: BATTLE, ch: BATTLE_CH, tr: 0, lead: 'brass', drums: 'march', bass: 'march' },
+    b_burg: { bpm: 114, steps: 16, mel: BOSS, ch: BOSS_CH, tr: -2, lead: 'brass', drums: 'march', bass: 'march' },
+    k_mine: { bpm: 118, steps: 16, mel: BATTLE_B, ch: BATTLE_B_CH, tr: -7, lead: 'marimba', drums: 'boom', bass: 'drone' },
+    b_mine: { bpm: 98, steps: 16, mel: BOSS_B, ch: BOSS_B_CH, tr: -7, lead: 'brass', drums: 'boom', bass: 'drone' },
+    k_boese: { bpm: 112, steps: 16, mel: EVIL, ch: EVIL_CH, tr: -5, lead: 'brass', drums: 'march', bass: 'drone' },
+    b_boese: { bpm: 96, steps: 16, mel: BOSS_B, ch: BOSS_B_CH, tr: -12, lead: 'brass', drums: 'boom', bass: 'drone' },
   };
   const GAME_SONG = { hill: 'gallop', springen: 'gallop', rennen: 'gallop', ausritt: 'gallop', ring: 'gallop', aepfel: 'bouncy', karotten: 'bouncy', fliegen: 'bouncy', misten: 'bouncy', dressur: 'waltz', lasso: 'western', werfen: 'western', memory: 'calm', quiz: 'calm', wasser: 'calm', flechten: 'calm', simon: null, kracher: 'bouncy', franz: 'calm', runner: 'gallop', schach: 'calm', hufe: 'western', sortieren: 'bouncy' };
 
@@ -8081,13 +8205,13 @@ const RPG = (() => {
     wuchtschlag: { n: 'Wuchtschlag', t: 'e', p: 1.8, sch: 'phys', c: ['sp', 14] },
     schuss: { n: 'Bogenschuss', t: 'e', p: 0.9, sch: 'arrow' },
     praeziser: { n: 'Präziser Schuss', t: 'e', p: 1.5, sch: 'arrow', c: ['sp', 12], critp: 40 },
-    salve: { n: 'Pfeilsalve', t: 'ae', p: 0.7, sch: 'arrow', c: ['sp', 20] },
-    feuerball: { n: 'Feuerball', t: 'ae', p: 1.0, sch: 'fire', c: ['mp', 16], fx: { burn: [1, 0.2] } },
+    salve: { vfx: 'rain', n: 'Pfeilsalve', t: 'ae', p: 0.7, sch: 'arrow', c: ['sp', 20] },
+    feuerball: { vfx: 'proj', n: 'Feuerball', t: 'ae', p: 1.0, sch: 'fire', c: ['mp', 16], fx: { burn: [2, 0.22] } },
     // Grundangriffe der Klassen
     stab: { n: 'Zauberstab', t: 'e', p: 1.0, sch: 'arcane' },
-    funke: { n: 'Funkenregen', t: 'ae', p: 0.75, sch: 'fire', c: ['mp', 14] },
-    hieb: { n: 'Schwerthieb', t: 'e', p: 1.0, sch: 'phys' },
-    schildstoss: { n: 'Schildstoß', t: 'e', p: 0.9, sch: 'phys', c: ['sp', 10], fx: { stun: 0.25 } },
+    funke: { vfx: 'rain', n: 'Funkenregen', t: 'ae', p: 0.75, sch: 'fire', c: ['mp', 14], fx: { burn: [2, 0.15] } },
+    hieb: { n: 'Schwerthieb', t: 'e', p: 1.0, sch: 'phys', fx: { stagger: 0.12 } },
+    schildstoss: { n: 'Schildstoß', t: 'e', p: 0.9, sch: 'phys', c: ['sp', 12], cd: 2, fx: { stagger: 1 } },
     axthieb: { n: 'Axthieb', t: 'e', p: 1.0, sch: 'phys' },
     wutschrei: { n: 'Wutschrei', t: 's', sch: 'buff', c: ['sp', 10], fx: { str: [2, 0.3] } },
     pfeil: { n: 'Pfeil', t: 'e', p: 1.0, sch: 'arrow' },
@@ -8096,69 +8220,69 @@ const RPG = (() => {
     heilung: { n: 'Heilung', t: 'a', sch: 'heal', c: ['mp', 12], fx: { heal: 1.6 } },
     // ---- Magier ----
     flammenstoss: { n: 'Flammenstoß', t: 'e', p: 1.4, sch: 'fire', c: ['mp', 12], fx: { burn: [2, 0.15] } },
-    feuerwand: { n: 'Feuerwand', t: 'ae', p: 0.9, sch: 'fire', c: ['mp', 20], fx: { burn: [2, 0.1] } },
-    blaueflammen: { n: 'Blaue Flammen', t: 'e', p: 2.2, sch: 'fire', c: ['mp', 26], fx: { burn: [3, 0.25] } },
-    feuertornado: { n: 'Riesiger Feuertornado', t: 'ae', p: 3.0, sch: 'fire', c: ['mp', 45], cd: 5, ult: 1, fx: { burn: [3, 0.3] } },
+    feuerwand: { vfx: 'wall', n: 'Feuerwand', t: 'ae', p: 0.9, sch: 'fire', c: ['mp', 20], fx: { burn: [2, 0.1] } },
+    blaueflammen: { vfx: 'big', blue: 1, n: 'Blaue Flammen', t: 'e', p: 2.2, sch: 'fire', c: ['mp', 26], fx: { burn: [3, 0.25] } },
+    feuertornado: { vfx: 'tornado', n: 'Riesiger Feuertornado', t: 'ae', p: 3.0, sch: 'fire', c: ['mp', 45], cd: 5, ult: 1, fx: { burn: [3, 0.3] } },
     eisspeer: { n: 'Eisspeer', t: 'e', p: 1.3, sch: 'ice', c: ['mp', 12], fx: { slow: 2 } },
-    frostnova: { n: 'Frostnova', t: 'ae', p: 0.8, sch: 'ice', c: ['mp', 20], fx: { freeze: 0.35 } },
-    heilquell: { n: 'Heilquell', t: 'aa', sch: 'heal', c: ['mp', 24], fx: { heal: 0.8, regen: [2, 0.05] } },
-    tsunami: { n: 'Tsunami', t: 'ae', p: 2.6, sch: 'ice', c: ['mp', 45], cd: 5, ult: 1, fx: { slow: 2, freeze: 0.5 } },
-    lebensraub: { n: 'Lebensraub', t: 'e', p: 1.2, sch: 'dark', c: ['mp', 12], fx: { lifesteal: 0.5 } },
-    untoterufen: { n: 'Untote rufen', t: 's', sch: 'summon', c: ['mp', 22], cd: 3, fx: { summon: { n: 'Zombie', art: 'zombie', hp: 0.4, atk: 0.5, turns: 3 } } },
-    knochenhand: { n: 'Knochenhand', t: 'e', p: 1.8, sch: 'dark', c: ['mp', 24], fx: { weak: 2 } },
-    riesenskelett: { n: 'Riesiges Skelett', t: 's', sch: 'summon', c: ['mp', 45], cd: 6, ult: 1, fx: { summon: { n: 'Riesenskelett', art: 'skelett', hp: 1.5, atk: 1.3, turns: 4, taunt: 1 } } },
+    frostnova: { vfx: 'nova', n: 'Frostnova', t: 'ae', p: 0.8, sch: 'ice', c: ['mp', 20], fx: { freeze: 0.35 } },
+    heilquell: { vfx: 'healwave', n: 'Heilquell', t: 'aa', sch: 'heal', c: ['mp', 24], fx: { heal: 0.8, regen: [2, 0.05] } },
+    tsunami: { vfx: 'wave', n: 'Tsunami', t: 'ae', p: 2.6, sch: 'ice', c: ['mp', 45], cd: 5, ult: 1, fx: { slow: 2, freeze: 0.5 } },
+    lebensraub: { vfx: 'beam', n: 'Lebensraub', t: 'e', p: 1.2, sch: 'dark', c: ['mp', 12], fx: { lifesteal: 0.5 } },
+    untoterufen: { vfx: 'portal', n: 'Untote rufen', t: 's', sch: 'summon', c: ['mp', 22], cd: 3, fx: { summon: { n: 'Zombie', art: 'zombie', hp: 0.4, atk: 0.5, turns: 3 } } },
+    knochenhand: { vfx: 'hand', n: 'Knochenhand', t: 'e', p: 1.8, sch: 'dark', c: ['mp', 24], fx: { weak: 2 } },
+    riesenskelett: { vfx: 'portal', n: 'Riesiges Skelett', t: 's', sch: 'summon', c: ['mp', 45], cd: 6, ult: 1, fx: { summon: { n: 'Riesenskelett', art: 'skelett', hp: 1.5, atk: 1.3, turns: 4, taunt: 1 } } },
     // ---- Krieger ----
     doppelschlag: { n: 'Doppelschlag', t: 'e', p: 0.8, multi: 2, sch: 'phys', c: ['sp', 12] },
-    schildschlag: { n: 'Schildschlag', t: 'e', p: 1.2, sch: 'phys', c: ['sp', 14], fx: { stun: 0.3 } },
-    klingentanz: { n: 'Klingentanz', t: 'ae', p: 1.0, sch: 'phys', c: ['sp', 22] },
-    klingenwirbel: { n: 'Klingenwirbel', t: 'ae', p: 2.4, multi: 2, sch: 'phys', c: ['sp', 40], cd: 5, ult: 1 },
+    schildschlag: { n: 'Schildschlag', t: 'e', p: 1.2, sch: 'phys', c: ['sp', 14], fx: { stagger: 0.6 } },
+    klingentanz: { vfx: 'whirl', n: 'Klingentanz', t: 'ae', p: 1.0, sch: 'phys', c: ['sp', 22] },
+    klingenwirbel: { vfx: 'whirl', n: 'Klingenwirbel', t: 'ae', p: 2.4, multi: 2, sch: 'phys', c: ['sp', 40], cd: 5, ult: 1 },
     wuchthieb: { n: 'Wuchthieb', t: 'e', p: 1.8, sch: 'phys', c: ['sp', 14] },
     spalter: { n: 'Rüstungsspalter', t: 'e', p: 1.5, sch: 'phys', c: ['sp', 16], fx: { weak: 2 } },
-    erdenriss: { n: 'Erdenriss', t: 'ae', p: 1.3, sch: 'phys', c: ['sp', 24], fx: { stun: 0.2 } },
-    titanenhieb: { n: 'Titanenhieb', t: 'e', p: 4.5, sch: 'phys', c: ['sp', 40], cd: 5, ult: 1, fx: { stun: 1 } },
+    erdenriss: { vfx: 'quake', n: 'Erdenriss', t: 'ae', p: 1.3, sch: 'phys', c: ['sp', 24], fx: { stun: 0.2 } },
+    titanenhieb: { vfx: 'quake', n: 'Titanenhieb', t: 'e', p: 4.5, sch: 'phys', c: ['sp', 40], cd: 5, ult: 1, fx: { stun: 1 } },
     spott: { n: 'Spott', t: 's', sch: 'shield', c: ['sp', 10], fx: { taunt: 2, shield: [0.2, 2] } },
-    schildwall: { n: 'Schildwall', t: 'aa', sch: 'shield', c: ['sp', 22], fx: { shield: [0.25, 2] } },
+    schildwall: { vfx: 'shields', n: 'Schildwall', t: 'aa', sch: 'shield', c: ['sp', 22], fx: { shield: [0.25, 2] } },
     standhaft: { n: 'Standhaft', t: 's', sch: 'heal', c: ['sp', 16], fx: { regen: [3, 0.08] } },
-    mauer: { n: 'Unzerbrechliche Mauer', t: 'aa', sch: 'shield', c: ['sp', 40], cd: 6, ult: 1, fx: { shield: [0.6, 3], tauntSelf: 3 } },
+    mauer: { vfx: 'shields', n: 'Unzerbrechliche Mauer', t: 'aa', sch: 'shield', c: ['sp', 40], cd: 6, ult: 1, fx: { shield: [0.6, 3], tauntSelf: 3 } },
     // ---- Barbar ----
     wildschlag: { n: 'Wilder Schlag', t: 'e', p: 1.6, sch: 'phys', c: ['sp', 12], fx: { lifesteal: 0.2 } },
-    wirbelaxt: { n: 'Wirbelaxt', t: 'ae', p: 1.1, sch: 'phys', c: ['sp', 20] },
-    kopfnuss: { n: 'Kopfnuss', t: 'e', p: 1.4, sch: 'phys', c: ['sp', 16], fx: { stun: 0.4 } },
+    wirbelaxt: { vfx: 'whirl', n: 'Wirbelaxt', t: 'ae', p: 1.1, sch: 'phys', c: ['sp', 20] },
+    kopfnuss: { n: 'Kopfnuss', t: 'e', p: 1.4, sch: 'phys', c: ['sp', 16], fx: { stagger: 0.5 } },
     raserei: { n: 'Raserei', t: 's', sch: 'buff', c: ['sp', 35], cd: 6, ult: 1, fx: { str: [3, 0.8], regen: [3, 0.06] } },
-    stampfer: { n: 'Stampfer', t: 'ae', p: 0.8, sch: 'phys', c: ['sp', 14], fx: { slow: 2 } },
-    felsbrocken: { n: 'Felsbrocken', t: 'e', p: 1.9, sch: 'phys', c: ['sp', 18], fx: { stun: 0.25 } },
-    erdbeben: { n: 'Erdbeben', t: 'ae', p: 1.3, sch: 'phys', c: ['sp', 26], fx: { stun: 0.2 } },
-    grossesbeben: { n: 'Großes Beben', t: 'ae', p: 2.6, sch: 'phys', c: ['sp', 42], cd: 5, ult: 1, fx: { stun: 0.6 } },
+    stampfer: { vfx: 'quake', n: 'Stampfer', t: 'ae', p: 0.8, sch: 'phys', c: ['sp', 14], fx: { slow: 2 } },
+    felsbrocken: { vfx: 'big', rock: 1, n: 'Felsbrocken', t: 'e', p: 1.9, sch: 'phys', c: ['sp', 18], fx: { stun: 0.25 } },
+    erdbeben: { vfx: 'quake', n: 'Erdbeben', t: 'ae', p: 1.3, sch: 'phys', c: ['sp', 26], fx: { stun: 0.2 } },
+    grossesbeben: { vfx: 'quake', n: 'Großes Beben', t: 'ae', p: 2.6, sch: 'phys', c: ['sp', 42], cd: 5, ult: 1, fx: { stun: 0.6 } },
     aderlass: { n: 'Aderlass', t: 'e', p: 1.3, sch: 'phys', c: ['sp', 12], fx: { bleed: [3, 0.15] } },
     blutdurst: { n: 'Blutdurst', t: 's', sch: 'buff', c: ['sp', 16], fx: { str: [2, 0.25], lsbuff: [2, 0.3] } },
     schlachtruf: { n: 'Schlachtruf', t: 'aa', sch: 'buff', c: ['sp', 24], fx: { str: [2, 0.25] } },
     blutrausch: { n: 'Blutrausch', t: 'e', p: 0.9, multi: 4, sch: 'phys', c: ['sp', 40], cd: 5, ult: 1, fx: { lifesteal: 0.5 } },
     // ---- Bogenschütze ----
     schnellschuss: { n: 'Schnellschuss', t: 'e', p: 0.7, multi: 2, sch: 'arrow', c: ['sp', 10] },
-    pfeilregen: { n: 'Pfeilregen', t: 'ae', p: 0.8, sch: 'arrow', c: ['sp', 20] },
-    giftpfeil: { n: 'Giftpfeil', t: 'e', p: 1.0, sch: 'arrow', c: ['sp', 14], fx: { poison: [3, 0.18] } },
-    pfeilsturm: { n: 'Pfeilsturm', t: 'ae', p: 0.75, multi: 3, sch: 'arrow', c: ['sp', 40], cd: 5, ult: 1 },
+    pfeilregen: { vfx: 'rain', n: 'Pfeilregen', t: 'ae', p: 0.8, sch: 'arrow', c: ['sp', 20] },
+    giftpfeil: { green: 1, n: 'Giftpfeil', t: 'e', p: 1.0, sch: 'arrow', c: ['sp', 14], fx: { poison: [3, 0.18] } },
+    pfeilsturm: { vfx: 'rain', n: 'Pfeilsturm', t: 'ae', p: 0.75, multi: 3, sch: 'arrow', c: ['sp', 40], cd: 5, ult: 1 },
     zielen: { n: 'Ruhig zielen', t: 's', sch: 'buff', c: ['sp', 10], fx: { str: [2, 0.4] } },
-    durchschuss: { n: 'Durchschuss', t: 'e', p: 2.0, sch: 'arrow', c: ['sp', 16] },
-    adlerauge: { n: 'Adlerauge', t: 'e', p: 2.6, sch: 'arrow', c: ['sp', 24], critp: 50 },
-    meisterschuss: { n: 'Meisterschuss', t: 'e', p: 5.5, sch: 'arrow', c: ['sp', 40], cd: 5, ult: 1, critp: 30 },
+    durchschuss: { vfx: 'big', n: 'Durchschuss', t: 'e', p: 2.0, sch: 'arrow', c: ['sp', 16] },
+    adlerauge: { vfx: 'big', n: 'Adlerauge', t: 'e', p: 2.6, sch: 'arrow', c: ['sp', 24], critp: 50 },
+    meisterschuss: { vfx: 'big', n: 'Meisterschuss', t: 'e', p: 5.5, sch: 'arrow', c: ['sp', 40], cd: 5, ult: 1, critp: 30 },
     bolzen: { n: 'Schwerer Bolzen', t: 'e', p: 1.6, sch: 'arrow', c: ['sp', 12], fx: { weak: 2 } },
-    streubolzen: { n: 'Streubolzen', t: 'ae', p: 1.0, sch: 'arrow', c: ['sp', 20] },
+    streubolzen: { vfx: 'rain', n: 'Streubolzen', t: 'ae', p: 1.0, sch: 'arrow', c: ['sp', 20] },
     betaeubung: { n: 'Betäubungsbolzen', t: 'e', p: 1.2, sch: 'arrow', c: ['sp', 18], fx: { stun: 0.5 } },
-    bolzenhagel: { n: 'Bolzenhagel', t: 'ae', p: 1.3, multi: 2, sch: 'arrow', c: ['sp', 42], cd: 5, ult: 1, fx: { weak: 2 } },
+    bolzenhagel: { vfx: 'rain', n: 'Bolzenhagel', t: 'ae', p: 1.3, multi: 2, sch: 'arrow', c: ['sp', 42], cd: 5, ult: 1, fx: { weak: 2 } },
     // ---- Druide ----
-    heilwelle: { n: 'Heilwelle', t: 'aa', sch: 'heal', c: ['mp', 18], fx: { heal: 0.9 } },
+    heilwelle: { vfx: 'healwave', n: 'Heilwelle', t: 'aa', sch: 'heal', c: ['mp', 18], fx: { heal: 0.9 } },
     verjuengung: { n: 'Verjüngung', t: 'a', sch: 'heal', c: ['mp', 12], fx: { regen: [3, 0.12] } },
     wiederbeleben: { n: 'Wiederbeleben', t: 'dead', sch: 'heal', c: ['mp', 30], cd: 4, fx: { revive: 0.4 } },
-    absoluteheilung: { n: 'Absolute Heilung', t: 'aa', sch: 'heal', c: ['mp', 45], cd: 6, ult: 1, fx: { full: 1, cleanse: 1, revive: 0.5 } },
-    wolfsruf: { n: 'Wolfsruf', t: 's', sch: 'summon', c: ['mp', 20], cd: 3, fx: { summon: { n: 'Wolf', art: 'wolf', v: 2, hp: 0.5, atk: 0.7, turns: 3 } } },
-    dornen: { n: 'Dornenfeld', t: 'ae', p: 0.8, sch: 'nature', c: ['mp', 18], fx: { poison: [2, 0.12] } },
+    absoluteheilung: { vfx: 'healwave', gold: 1, n: 'Absolute Heilung', t: 'aa', sch: 'heal', c: ['mp', 45], cd: 6, ult: 1, fx: { full: 1, cleanse: 1, revive: 0.5 } },
+    wolfsruf: { vfx: 'portal', n: 'Wolfsruf', t: 's', sch: 'summon', c: ['mp', 20], cd: 3, fx: { summon: { n: 'Wolf', art: 'wolf', v: 2, hp: 0.5, atk: 0.7, turns: 3 } } },
+    dornen: { vfx: 'thorns', n: 'Dornenfeld', t: 'ae', p: 0.8, sch: 'nature', c: ['mp', 18], fx: { poison: [2, 0.12] } },
     baerengestalt: { n: 'Bärengestalt', t: 's', sch: 'buff', c: ['mp', 22], fx: { shield: [0.3, 3], str: [3, 0.3] } },
-    rufderherde: { n: 'Ruf der Herde', t: 's', sch: 'summon', c: ['mp', 45], cd: 6, ult: 1, fx: { summon: { n: 'Wilde Herde', art: 'herde', hp: 1.4, atk: 1.4, turns: 4 }, strAll: [3, 0.3] } },
+    rufderherde: { vfx: 'portal', n: 'Ruf der Herde', t: 's', sch: 'summon', c: ['mp', 45], cd: 6, ult: 1, fx: { summon: { n: 'Wilde Herde', art: 'herde', hp: 1.4, atk: 1.4, turns: 4 }, strAll: [3, 0.3] } },
     blitz: { n: 'Blitz', t: 'e', p: 1.5, sch: 'storm', c: ['mp', 12], fx: { stun: 0.15 } },
-    kettenblitz: { n: 'Kettenblitz', t: 'ae', p: 1.0, sch: 'storm', c: ['mp', 20] },
-    sturmboe: { n: 'Sturmböe', t: 'ae', p: 0.7, sch: 'storm', c: ['mp', 16], fx: { slow: 2 } },
-    gewitterzorn: { n: 'Gewitterzorn', t: 'ae', p: 2.8, sch: 'storm', c: ['mp', 45], cd: 5, ult: 1, fx: { stun: 0.4 } },
+    kettenblitz: { vfx: 'chain', n: 'Kettenblitz', t: 'ae', p: 1.0, sch: 'storm', c: ['mp', 20] },
+    sturmboe: { vfx: 'wave', wind: 1, n: 'Sturmböe', t: 'ae', p: 0.7, sch: 'storm', c: ['mp', 16], fx: { slow: 2 } },
+    gewitterzorn: { vfx: 'bolts', n: 'Gewitterzorn', t: 'ae', p: 2.8, sch: 'storm', c: ['mp', 45], cd: 5, ult: 1, fx: { stun: 0.4 } },
     // ---- Gegner ----
     biss: { n: 'Biss', t: 'e', p: 1.0, sch: 'phys' },
     tritt: { n: 'Huftritt', t: 'e', p: 1.1, sch: 'phys' },
@@ -8168,12 +8292,12 @@ const RPG = (() => {
     dunkelblitz: { n: 'Dunkler Blitz', t: 'e', p: 1.3, sch: 'dark' },
     eselheilen: { n: 'Dunkle Heilung', t: 'a', sch: 'heal', fx: { heal: 1.5 } },
     kriegsruf: { n: 'Kriegsruf', t: 'aa', sch: 'buff', fx: { str: [2, 0.25] } },
-    ansturm: { n: 'Vernichtender Ansturm', t: 'ae', p: 1.7, sch: 'phys' },
+    ansturm: { vfx: 'quake', n: 'Vernichtender Ansturm', t: 'ae', p: 1.7, sch: 'phys' },
     zwicken: { n: 'Zwicken', t: 'e', p: 1.2, sch: 'phys', fx: { weak: 2 } },
     gift: { n: 'Giftbiss', t: 'e', p: 0.6, sch: 'nature', fx: { poison: [3, 0.3] } },
-    stampfen: { n: 'Stampfen', t: 'ae', p: 0.8, sch: 'phys', fx: { stun: 0.15 } },
+    stampfen: { vfx: 'quake', n: 'Stampfen', t: 'ae', p: 0.8, sch: 'phys', fx: { stun: 0.15 } },
     feuerspucke: { n: 'Feuerspucke', t: 'e', p: 1.2, sch: 'fire', fx: { burn: [2, 0.2] } },
-    eishauch: { n: 'Eishauch', t: 'ae', p: 0.8, sch: 'ice', fx: { slow: 2 } },
+    eishauch: { vfx: 'nova', n: 'Eishauch', t: 'ae', p: 0.8, sch: 'ice', fx: { slow: 2 } },
     // ---- Tränke ----
     trankheil: { n: 'Heiltrank', t: 'a', sch: 'potion', potion: 'heil', fx: { healPct: 0.45 } },
     trankmana: { n: 'Manatrank', t: 'a', sch: 'potion', potion: 'mana', fx: { mpPct: 0.6 } },
@@ -8338,7 +8462,10 @@ const RPG = (() => {
   function heroUnit(opt = {}) {
     const R = st(), cls = opt.cls || R.cls || 'abenteurer', lvl = opt.lvl || R.lvl;
     const alloc = opt.alloc || R.alloc;
-    return makeUnit({ id: 'held', name: S.horse.name || 'Held', cls, lvl, look: S.horse, pas: passives(cls, alloc), roots: opt.roots || R.roots, alloc, god: R.god, hpFrac: opt.full ? 1 : R.hp.held });
+    const u = makeUnit({ id: 'held', name: S.horse.name || 'Held', cls, lvl, look: S.horse, pas: passives(cls, alloc), roots: opt.roots || R.roots, alloc, god: R.god, hpFrac: 1 });
+    for (const sl of ['waffe', 'ruestung', 'hufe', 'amulett']) { const g = gearOf((R.equip || {})[sl]); if (!g) continue; u.atk += g.atk || 0; u.arm += g.arm || 0; u.hpMax += g.hp || 0; u.crit += g.crit || 0; if (u.mpMax) u.mpMax += g.mp || 0; else if (u.spMax) u.spMax += g.mp || 0; if (g.heal) u.healp *= 1 + g.heal / 100; }
+    u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp.held ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
+    return u;
   }
   function companionUnits(opt = {}) {
     const R = st(); if (!R.companions) return [];
@@ -8526,10 +8653,13 @@ const RPG = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const BAD = ['burn', 'poison', 'bleed', 'slow', 'freeze', 'stun', 'weak'];
   const ST_ICO = { burn: 'fire', poison: 'nature', bleed: 'phys', regen: 'heal', shield: 'shield', str: 'buff', weak: 'dark', slow: 'ice', freeze: 'ice', stun: 'storm', taunt: 'shield', ls: 'dark' };
+  const ST_LBL = { burn: 'Brand', poison: 'Gift', bleed: 'Blut', regen: 'Heilt', shield: 'Schild', str: 'Stark', weak: 'Schwach', slow: 'Langsam', freeze: 'Eis', stun: 'Taumelt', taunt: 'Spott', ls: 'Raub' };
   const has = (u, k) => u.st.find(s => s.k === k);
   const addSt = (u, k, t, v = 0) => { const o = has(u, k); if (o) { o.t = Math.max(o.t, t); o.v = Math.max(o.v, v); } else u.st.push({ k, t, v }); };
   const costOf = (u, a) => { if (!a.c) return null; let [r, n] = a.c; if (u.cls === 'abenteurer' || !u.cls) return [r, n]; const res = (CLS[u.cls] || {}).res; if (res === 'mp' || res === 'sp') r = res; return [r, n]; };
 
+  const ZONE = { heimat: 'heimat', scheune: 'heimat', nord: 'nord', eishoehle: 'nord', pass: 'pass', stollen: 'pass', moor: 'moor', ruinen: 'moor', kueste: 'kueste', turm: 'kueste', feenwald: 'feen', elfenhain: 'feen', burg: 'burg', thronsaal: 'burg', mine1: 'mine', mine2: 'mine', mine3: 'mine', tiefe: 'boese', tempel: 'boese', festungswald: 'boese', festung: 'boese' };
+  const fightMusic = (region, boss) => (boss ? 'b_' : 'k_') + (ZONE[region] || 'heimat');
   function fight(opt) {
     return new Promise(resolve => {
       const R = st(), host = opt.host;
@@ -8539,6 +8669,7 @@ const RPG = (() => {
       el.innerHTML = `<div class="kf-top"><div><b class="kf-title">${opt.title || 'Kampf'}</b><small class="kf-round"></small></div><span class="kf-btns"><button class="kf-auto">Auto</button><button class="kf-end">Runde beenden</button></span></div>
         <div class="kf-field"><div class="kf-scene">${sceneSVG(opt.scene)}</div><div class="kf-units"></div><div class="kf-turn"></div><div class="kf-msg"></div></div><div class="kf-bar"></div>`;
       host.appendChild(el);
+      const prevMusic = Music.current(); if (opt.music) Music.set(opt.music);
       const $ = q => el.querySelector(q), msgEl = $('.kf-msg'), barEl = $('.kf-bar');
       const allUnits = () => party.concat(foes);
       const living = list => list.filter(u => !u.dead);
@@ -8565,7 +8696,7 @@ const RPG = (() => {
           const rs = c.querySelector('.ku-rs i'); if (rs) { const mx = u.mpMax || u.spMax, cur = u.mpMax ? u.mp : u.sp; rs.style.width = (cur / mx * 100) + '%'; rs.style.background = u.mpMax ? '#4C6EF5' : '#40C057'; }
           c.classList.toggle('dead', u.dead); c.classList.toggle('acted', u.side === 'p' && u.acted && !u.dead);
           c.classList.toggle('sel', u === sel); c.classList.toggle('pickable', !!pick && pick.ok(u));
-          c.querySelector('.ku-st').innerHTML = u.st.map(s => `<span title="${s.k}">${icon(ST_ICO[s.k] || 'buff', 12)}${s.t < 9 ? s.t : ''}</span>`).join('');
+          c.querySelector('.ku-st').innerHTML = u.st.map(s => `<span class="s-${s.k}">${icon(ST_ICO[s.k] || 'buff', 11)}${ST_LBL[s.k] || ''}${s.k === 'stun' || s.k === 'freeze' || s.t > 8 ? '' : ' ' + s.t}</span>`).join('');
         }
         $('.kf-round').textContent = ` · Runde ${round}`;
         const tu = $('.kf-turn'); tu.textContent = over ? '' : busy && !sel ? 'Die Gegner sind dran' : 'Deine Runde'; tu.className = 'kf-turn ' + (busy && !sel ? 'foe' : 'own');
@@ -8596,6 +8727,67 @@ const RPG = (() => {
         fxAt(u, { fire: 'fire', ice: 'ice', storm: 'storm', dark: 'dark', arcane: 'dark', nature: 'nature', arrow: 'hit', phys: 'slash', heal: 'heal', shield: 'shield', buff: 'buff', summon: 'dark', potion: 'heal' }[sch] || 'hit');
       }
       function lunge(u) { const c = card(u); if (!c) return; c.classList.add('act'); setTimeout(() => c.classList.remove('act'), 320); }
+      // Füße einer Figur im Feld
+      function foot(u) { const c = card(u); if (!c) return [0, 0]; const im = c.querySelector('.ku-img').getBoundingClientRect(), f = field.getBoundingClientRect(); return [im.left - f.left + im.width / 2, im.bottom - f.top]; }
+      function el2(cls, x, y, ms, style = '') { const d = document.createElement('div'); d.className = cls; d.style.cssText = `left:${x}px;top:${y}px;${style}`; field.appendChild(d); setTimeout(() => d.remove(), ms); return d; }
+      const COL = { fire: '#FF922B', ice: '#74C0FC', dark: '#9775FA', arcane: '#B197FC', nature: '#51CF66', storm: '#FFE066', arrow: '#E9ECEF', phys: '#fff' };
+      // Effekt je Fähigkeit (Platzhalter für spätere echte Animationen)
+      async function vfx(u, ts, a) {
+        const v = a.vfx, sch = a.sch, col = a.blue ? '#4DABF7' : a.green ? '#51CF66' : COL[sch] || '#fff';
+        if (!ts.length) return;
+        const row = ts.map(foot), minX = Math.min(...row.map(p => p[0])) - 50, maxX = Math.max(...row.map(p => p[0])) + 50, avgY = row.reduce((s0, p) => s0 + p[1], 0) / row.length;
+        if (!v || v === 'proj') { if (a.p) await Promise.all(ts.map((t, i) => shoot(u, t, a.green ? 'nature' : sch, i * 70))); return; }
+        if (v === 'big') {
+          const [x0, y0] = ctr(u), [x1, y1] = ctr(ts[0]), d = document.createElement('div');
+          d.className = 'kp kp-big' + (a.rock ? ' rock' : sch === 'arrow' ? ' arrow' : ''); d.style.setProperty('--c', col); field.appendChild(d);
+          const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+          await new Promise(r => { const an = d.animate([{ transform: `translate(${x0}px,${y0}px) rotate(${ang}deg) scale(.5)` }, { transform: `translate(${x1}px,${y1}px) rotate(${ang}deg) scale(1.2)` }], { duration: 520, easing: 'ease-in' }); an.onfinish = () => { d.remove(); r(); }; });
+          el2('kx kx-ring', x1, y1, 600, `--c:${col}`); return;
+        }
+        if (v === 'rain') {
+          const kind = sch === 'arrow' ? 'arrow' : sch === 'fire' ? 'spark' : sch === 'ice' ? 'shard' : 'spark';
+          const n = a.ult ? 6 : 4, jobs = [];
+          ts.forEach((t, i) => { const [x, y] = ctr(t); for (let k = 0; k < n; k++) jobs.push(new Promise(r => setTimeout(() => { const dx = (Math.random() - 0.5) * 50, d = el2('kr kr-' + kind, x + dx, y - 230, 700, `--c:${col}`); d.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(220px)', opacity: 1 }], { duration: 360, easing: 'ease-in' }).onfinish = () => { d.remove(); el2('kx kx-spot', x + dx, y - 6, 400, `--c:${col}`); r(); }; }, i * 60 + k * 70))); });
+          await Promise.all(jobs); return;
+        }
+        if (v === 'wall') { const d = el2('kw kw-fire', (minX + maxX) / 2, avgY, 1100, `width:${maxX - minX + 40}px`); await sleep(420); return; }
+        if (v === 'tornado') {
+          const d = el2('kw kw-tornado', minX - 30, avgY, 1300);
+          await new Promise(r => { d.animate([{ left: `${minX - 30}px` }, { left: `${maxX + 30}px` }], { duration: 950, easing: 'ease-in-out' }).onfinish = r; }); return;
+        }
+        if (v === 'nova') { el2('kx kx-nova', (minX + maxX) / 2, avgY - 30, 800, `--c:${col}`); await sleep(380); return; }
+        if (v === 'wave') {
+          const d = el2('kw kw-wave' + (a.wind ? ' wind' : ''), minX - 80, avgY, 1200, `height:${a.wind ? 110 : 150}px`);
+          await new Promise(r => { d.animate([{ left: `${minX - 120}px`, opacity: 0.2 }, { left: `${(minX + maxX) / 2}px`, opacity: 1, offset: 0.55 }, { left: `${maxX + 80}px`, opacity: 0 }], { duration: 900, easing: 'ease-in-out' }).onfinish = r; }); return;
+        }
+        if (v === 'chain' || v === 'bolts') {
+          const pts = [ctr(u)].concat(ts.map(ctr));
+          if (v === 'chain') {
+            const W = field.clientWidth, H2 = field.clientHeight, sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            sv.setAttribute('class', 'kchain'); sv.setAttribute('viewBox', `0 0 ${W} ${H2}`);
+            let dpath = ''; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; dpath += `M${ax} ${ay}`; for (let k = 1; k <= 6; k++) { const f = k / 6; dpath += ` L${ax + (bx - ax) * f + (k < 6 ? (Math.random() - 0.5) * 26 : 0)} ${ay + (by - ay) * f + (k < 6 ? (Math.random() - 0.5) * 26 : 0)}`; } }
+            sv.innerHTML = `<path d="${dpath}" stroke="#FFF9DB" stroke-width="3" fill="none"/><path d="${dpath}" stroke="#FFE066" stroke-width="8" fill="none" opacity=".35"/>`;
+            field.appendChild(sv); setTimeout(() => sv.remove(), 520); await sleep(260); return;
+          }
+          for (const [i, t] of ts.entries()) { const [x, y] = ctr(t); setTimeout(() => el2('kx kx-bolt', x, y, 460), i * 110); }
+          await sleep(160 + ts.length * 110); return;
+        }
+        if (v === 'quake') {
+          el2('kw kw-crack', (minX + maxX) / 2, avgY + 4, 1000, `width:${maxX - minX + 30}px`);
+          field.classList.remove('shake2'); void field.offsetWidth; field.classList.add('shake2'); ts.forEach(t => { const [x, y] = foot(t); el2('kx kx-dust', x, y, 700); });
+          await sleep(380); return;
+        }
+        if (v === 'thorns') { ts.forEach((t, i) => { const [x, y] = foot(t); setTimeout(() => el2('kw kw-thorns', x, y, 900), i * 80); }); await sleep(380 + ts.length * 60); return; }
+        if (v === 'hand') { const [x, y] = foot(ts[0]); el2('kw kw-hand', x, y, 1000); await sleep(420); return; }
+        if (v === 'whirl') { ts.forEach((t, i) => { const [x, y] = ctr(t); setTimeout(() => el2('kx kx-whirl', x, y, 650), i * 70); }); await sleep(300 + ts.length * 50); return; }
+        if (v === 'beam') {
+          const [x0, y0] = ctr(u), [x1, y1] = ctr(ts[0]), len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y0 - y1, x0 - x1) * 180 / Math.PI;
+          el2('kw kw-beam', x1, y1, 800, `width:${len}px;transform:rotate(${ang}deg)`); await sleep(420); return;
+        }
+        if (v === 'healwave') { const ys = ts.map(foot); const x0 = Math.min(...ys.map(p => p[0])) - 50, x1 = Math.max(...ys.map(p => p[0])) + 50; el2('kw kw-heal' + (a.gold ? ' gold' : ''), (x0 + x1) / 2, Math.max(...ys.map(p => p[1])), 1100, `width:${x1 - x0}px`); await sleep(380); return; }
+        if (v === 'shields') { ts.forEach(t => { const [x, y] = ctr(t); el2('kx kx-dome', x, y, 1000); }); await sleep(350); return; }
+        if (v === 'portal') { const [x, y] = foot(u); el2('kw kw-portal', x + (u.side === 'p' ? 40 : -40), y - 60, 1000); await sleep(420); return; }
+      }
       // Geschosse (Platzhalter für spätere Animationen)
       function shoot(u, t, sch, delay = 0) {
         return new Promise(res => setTimeout(() => {
@@ -8626,7 +8818,7 @@ const RPG = (() => {
         if (t.hp <= 0) { t.hp = 0; t.dead = true; t.st = []; if (from && from.side === 'p' && t.side === 'e' && from.P.zombie && Math.random() * 100 < from.P.zombie) summon(from, { n: 'Zombie', art: 'zombie', hp: 0.35, atk: 0.45, turns: 3 }); }
         return d;
       }
-      function heal(t, n) { if (t.dead) return; const h = Math.max(0, Math.min(t.hpMax - t.hp, Math.round(n))); t.hp += h; pop(t, '+' + h, 'heal'); fxAt(t, 'heal', 900); }
+      function heal(t, n) { if (t.dead) return; const h = Math.max(0, Math.min(t.hpMax - t.hp, Math.round(n))); if (h < 1) return; t.hp += h; pop(t, '+' + h, 'heal'); fxAt(t, 'heal', 900); }
       function summon(owner, s) {
         const mine = owner.side === 'p' ? party : foes, sums = mine.filter(u => u.summon && !u.dead);
         if (sums.length >= 2) { sums[0].dead = true; }
@@ -8643,7 +8835,7 @@ const RPG = (() => {
         let targets = a.t === 'e' || a.t === 'a' || a.t === 'dead' ? [target] : a.t === 'ae' ? living(enemiesOf(u)) : a.t === 'aa' ? (fx.revive ? friendsOf(u).filter(x => !x.summon) : living(friendsOf(u))) : [u];
         await sleep(180);
         Snd.play(SND[a.sch] || 'slash');
-        if (pw > 0) await Promise.all(targets.filter(Boolean).map((t, i) => shoot(u, t, a.sch, i * 70)));
+        await vfx(u, targets.filter(Boolean), a);
         const strV = (has(u, 'str') || {}).v || 0, slowM = has(u, 'slow') ? 0.75 : 1;
         for (const t of targets) {
           if (!t) continue;
@@ -8661,9 +8853,10 @@ const RPG = (() => {
               if (a.multi > 1) await sleep(160);
             }
             if (!t.dead) {
-              for (const k of ['burn', 'poison', 'bleed']) if (fx[k]) addSt(t, k, fx[k][0], u.atk * fx[k][1] * (1 + (u.P.burnPow || 0) / 100));
-              if (fx.slow) addSt(t, 'slow', fx.slow);
-              if (fx.weak) addSt(t, 'weak', fx.weak);
+              for (const k of ['burn', 'poison', 'bleed']) if (fx[k]) { addSt(t, k, fx[k][0], Math.max(2, u.atk * fx[k][1] * (1 + (u.P.burnPow || 0) / 100))); pop(t, { burn: 'Brennt', poison: 'Vergiftet', bleed: 'Blutet' }[k], 'st ' + k); }
+              if (fx.slow) { addSt(t, 'slow', fx.slow); pop(t, 'Langsam', 'st'); }
+              if (fx.weak) { addSt(t, 'weak', fx.weak); pop(t, 'Geschwächt', 'st'); }
+              if (fx.stagger && Math.random() < (fx.stagger + (u.P.stunCh || 0) / 100) * (t.boss ? 0.5 : 1)) { addSt(t, 'stun', 1); pop(t, 'Taumelt', 'st'); }
               const bossF = t.boss ? 0.4 : 1;
               if (fx.freeze && Math.random() < (fx.freeze + (u.P.freezeCh || 0) / 100) * bossF) { addSt(t, 'freeze', 1); pop(t, 'Eingefroren', 'st'); }
               if (fx.stun && Math.random() < (fx.stun + (u.P.stunCh || 0) / 100) * bossF) { addSt(t, 'stun', 1); pop(t, 'Betäubt', 'st'); }
@@ -8692,7 +8885,7 @@ const RPG = (() => {
       function tick(list) {
         for (const u of living(list)) {
           for (const s of u.st) {
-            if (s.k === 'burn' || s.k === 'poison' || s.k === 'bleed') { flash(u, s.k === 'burn' ? 'fire' : s.k === 'poison' ? 'nature' : 'phys'); hurt(u, s.v, false, null); }
+            if (s.k === 'burn' || s.k === 'poison' || s.k === 'bleed') { flash(u, s.k === 'burn' ? 'fire' : s.k === 'poison' ? 'nature' : 'phys'); pop(u, { burn: 'Brand', poison: 'Gift', bleed: 'Blutung' }[s.k], 'st ' + s.k); hurt(u, s.v, false, null); }
             if (s.k === 'regen') heal(u, s.v);
           }
           if (u.P.regen && !u.dead) heal(u, u.hpMax * u.P.regen / 100);
@@ -8710,7 +8903,7 @@ const RPG = (() => {
       function startOurs() {
         tick(party);
         for (const u of party) u.acted = !controllable(u);
-        for (const u of living(party)) { const s = has(u, 'stun') || has(u, 'freeze'); if (s && !u.summon) { u.acted = true; u.st = u.st.filter(x => x !== s); pop(u, s.k === 'stun' ? 'Betäubt' : 'Eingefroren', 'st'); } }
+        for (const u of living(party)) { const s = has(u, 'stun') || has(u, 'freeze'); if (s && !u.summon) { u.acted = true; u.st = u.st.filter(x => x !== s); pop(u, s.k === 'stun' ? 'Taumelt – setzt aus' : 'Eingefroren – setzt aus', 'st'); } }
         if (checkEnd()) return;
         sel = party.find(u => !u.acted) || null; pick = null; busy = false;
         refresh();
@@ -8744,7 +8937,7 @@ const RPG = (() => {
         for (const e of foes.slice()) {
           if (e.dead || over) continue;
           const s = has(e, 'stun') || has(e, 'freeze');
-          if (s) { e.st = e.st.filter(x => x !== s); pop(e, s.k === 'stun' ? 'Betäubt' : 'Eingefroren', 'st'); await sleep(300); continue; }
+          if (s) { e.st = e.st.filter(x => x !== s); pop(e, s.k === 'stun' ? 'Taumelt – setzt aus' : 'Eingefroren – setzt aus', 'st'); await sleep(300); continue; }
           const [r, t] = aiChoose(e); if (!t && A[r.id].t === 'e') continue;
           await perform(e, r, t);
           if (checkEnd()) return;
@@ -8772,7 +8965,8 @@ const RPG = (() => {
           if (opt.esel) R.defeated[opt.esel] = 1;
           save();
           const up = R.lvl - before, pts = pointsFor(R.lvl) - pointsFor(before);
-          html = `<h2>Sieg!</h2><p>+${xp} Erfahrung</p>${up ? `<p class="up">Stufe ${R.lvl}!${pts ? ` +${pts} Fähigkeitspunkt${pts > 1 ? 'e' : ''}` : ''}</p>` : ''}${drop ? `<p>Gefunden: ${A[{ heil: 'trankheil', mana: 'trankmana', aus: 'trankaus' }[drop]].n}</p>` : ''}`;
+          const lt = opt.lootRegion ? loot(foes, opt.lootRegion) : { gear: [], coins: 0 }; save();
+          html = `<h2>Sieg!</h2><p>+${xp} Erfahrung${lt.coins ? ` · +${lt.coins} Münzen` : ''}</p>${lt.gear.map(g => `<div class="kf-loot">${gearIcon(g, 44)}<div><b style="color:${RAR[g.r].c}">${g.name}</b><small>${RAR[g.r].n} · ${gearStats(g)}</small></div></div>`).join('')}${up ? `<p class="up">Stufe ${R.lvl}!${pts ? ` +${pts} Fähigkeitspunkt${pts > 1 ? 'e' : ''}` : ''}</p>` : ''}${drop ? `<p>Gefunden: ${A[{ heil: 'trankheil', mana: 'trankmana', aus: 'trankaus' }[drop]].n}</p>` : ''}`;
           Snd.play('win');
         } else if (result === 'win') { html = '<h2>Geschafft!</h2>'; Snd.play('win'); }
         else if (!opt.silentLose) { html = '<h2>Besiegt …</h2><p>Alles wird schwarz.</p>'; Snd.play('nope'); }
@@ -8780,7 +8974,7 @@ const RPG = (() => {
           const pnl = document.createElement('div'); pnl.className = 'kf-end-panel'; pnl.innerHTML = html + '<button class="kf-go">Weiter</button>'; el.appendChild(pnl);
           await new Promise(r => pnl.querySelector('.kf-go').addEventListener('click', r));
         }
-        el.classList.add('out'); await sleep(250); el.remove();
+        el.classList.add('out'); await sleep(250); el.remove(); if (opt.music && prevMusic) Music.set(prevMusic);
         resolve({ result, party, foes });
       }
       // Bedienung
@@ -8956,11 +9150,11 @@ const RPG = (() => {
     const mk = (id, name, cls, look) => { const alloc = autoAlloc(cls, 15); return makeUnit({ id, name, cls, lvl: 15, look, pas: passives(cls, alloc), alloc, god: R.god }); };
     const party = [makeUnit({ id: 'held', name: S.horse.name || 'Held', cls: 'abenteurer', lvl: 15, look: S.horse, god: R.god }), mk('nachtwind', 'Nachtwind', 'magier', NW), mk('bruno', 'Bruno', 'krieger', BRUNO), mk('lotte', 'Lotte', 'druide', LOTTE)];
     const scene = api.scene();
-    let r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Die Brücke', intro: 'Tippe ein Pony an, dann eine Fähigkeit, dann ein Ziel.', enemies: [{ key: 'esel', lvl: 12 }, { key: 'eselspeer', lvl: 12 }, { key: 'esel', lvl: 12 }] });
+    let r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Die Brücke', music: 'k_heimat', intro: 'Tippe ein Pony an, dann eine Fähigkeit, dann ein Ziel.', enemies: [{ key: 'esel', lvl: 12 }, { key: 'eselspeer', lvl: 12 }, { key: 'esel', lvl: 12 }] });
     if (r.result === 'win') {
       for (const u of party) { u.dead = false; u.hp = Math.max(u.hp, Math.round(u.hpMax * 0.7)); u.st = []; u.cd = {}; u.mp = u.mpMax; u.sp = u.spMax; }
       await talk(host, [{ who: 'Bruno', look: BRUNO, t: 'Gut gemacht! Aber sieh – da hinten kommen noch mehr!' }, { who: 'Nachtwind', look: NW, t: 'Zum Dorfplatz, schnell!' }]);
-      r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Der Dorfplatz', enemies: [{ key: 'esel', lvl: 13 }, { key: 'eselspeer', lvl: 13 }, { key: 'eselschamane', lvl: 13 }, { key: 'esel', lvl: 13 }] });
+      r = await fight({ host, party, scene, rewards: false, title: 'Prolog · Der Dorfplatz', music: 'k_heimat', enemies: [{ key: 'esel', lvl: 13 }, { key: 'eselspeer', lvl: 13 }, { key: 'eselschamane', lvl: 13 }, { key: 'esel', lvl: 13 }] });
     }
     if (r.result === 'win') {
       for (const u of party) { u.dead = false; u.hp = Math.max(u.hp, Math.round(u.hpMax * 0.6)); u.st = []; u.cd = {}; }
@@ -8969,7 +9163,7 @@ const RPG = (() => {
         { who: 'Esel-Kommandant', look: { art: 'esel', v: 3 }, t: 'Ihr kleinen Ponys glaubt, ihr könnt uns aufhalten? Wir sind Tausende.' },
         { who: 'Nachtwind', look: NW, t: 'Das … das sind zu viele. Bleib dicht bei mir!' },
       ]);
-      await fight({ host, party, scene, rewards: false, silentLose: true, title: 'Prolog · Die Übermacht', intro: 'Das sind zu viele …',
+      await fight({ host, party, scene, rewards: false, silentLose: true, title: 'Prolog · Die Übermacht', music: 'b_heimat', intro: 'Das sind zu viele …',
         enemies: [{ key: 'eselkommandant', lvl: 30 }, { key: 'esel', lvl: 14 }, { key: 'eselspeer', lvl: 14 }, { key: 'eselschamane', lvl: 14 }, { key: 'esel', lvl: 14 }],
         script: { afterEnemy: async (round, ctx) => {
           const n = ctx.living(); if (n < 5) ctx.add([{ key: 'esel', lvl: 15 }, { key: 'eselspeer', lvl: 15 }, { key: 'esel', lvl: 15 }].slice(0, 5 - n));
@@ -9007,11 +9201,210 @@ const RPG = (() => {
     for (const u of party) if (u.hp <= 0) u.hp = Math.round(u.hpMax * 0.2);
     const isEsel = sp.g.some(k => E[k].esel);
     const boss = sp.g.find(k => E[k].boss);
-    const r = await fight({ host: api.host, party, scene: api.scene(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel ? sp.id : null });
+    const r = await fight({ host: api.host, party, scene: api.scene(), music: fightMusic(api.region(), !!boss), lootRegion: api.region(), title: boss ? E[boss].n : sp.g.length > 1 ? `${E[sp.g[0]].n} und ${sp.g.length - 1} weitere` : E[sp.g[0]].n, enemies: sp.g.map(k => ({ key: k, lvl: sp.lvl })), esel: isEsel ? sp.id : null });
     if (r.result === 'win') await questFoe(sp.id, api);
     if (r.result === 'lose') { R.hp = {}; save(); await narrate(api.host, ['Du wachst in der Rast-Scheune wieder auf.', isEsel ? 'Die Esel, die du schon besiegt hast, bleiben besiegt.' : 'Ruh dich aus und versuch es noch einmal.']); }
     return r.result;
   }
+  // ---------- Ausrüstung & Beute ----------
+  const RAR = [
+    { n: 'Gewöhnlich', c: '#ADB5BD', m: 1 }, { n: 'Gut', c: '#51CF66', m: 1.25 }, { n: 'Selten', c: '#4DABF7', m: 1.55 },
+    { n: 'Episch', c: '#B197FC', m: 1.9 }, { n: 'Legendär', c: '#FFD43B', m: 2.4 },
+  ];
+  const BASES = {
+    schwert: { slot: 'waffe', n: 'Schwert', cls: ['krieger', 'abenteurer'], atk: 1 },
+    axt: { slot: 'waffe', n: 'Axt', cls: ['barbar', 'abenteurer'], atk: 1.12 },
+    bogen: { slot: 'waffe', n: 'Bogen', cls: ['bogen', 'abenteurer'], atk: 0.95, crit: 3 },
+    armbrust: { slot: 'waffe', n: 'Armbrust', cls: ['bogen'], atk: 1.1 },
+    stab: { slot: 'waffe', n: 'Zauberstab', cls: ['magier', 'abenteurer'], atk: 1, mp: 8 },
+    druidenstab: { slot: 'waffe', n: 'Druidenstab', cls: ['druide'], atk: 0.9, mp: 8, heal: 1 },
+    stoff: { slot: 'ruestung', n: 'Stoffdecke', arm: 0.6, mp: 6 },
+    leder: { slot: 'ruestung', n: 'Lederrüstung', arm: 1 },
+    kette: { slot: 'ruestung', n: 'Kettenrüstung', arm: 1.5, metal: 1 },
+    platte: { slot: 'ruestung', n: 'Plattenrüstung', arm: 2, metal: 1 },
+    hufeisen: { slot: 'hufe', n: 'Hufeisen', arm: 0.3, hp: 1 },
+    amulett: { slot: 'amulett', n: 'Amulett', crit: 2, hp: 0.6 },
+  };
+  const ZTAG = { heimat: 'aus Lindenau', nord: 'des Frost-Clans', pass: 'der Schmiede', moor: 'des Moores', kueste: 'der Küste', feen: 'der Elfen', burg: 'der Garde', mine: 'aus der Tiefe', boese: 'der Schatten' };
+  const MATS = {
+    kohle: { n: 'Kohle', val: 6, c: '#343A40' }, eisen: { n: 'Eisenerz', val: 14, c: '#C9A27E' }, gold: { n: 'Golderz', val: 40, c: '#FCC419' },
+    saphir: { n: 'Saphir', val: 70, c: '#4DABF7' }, rubin: { n: 'Rubin', val: 70, c: '#FA5252' }, amethyst: { n: 'Amethyst', val: 80, c: '#B197FC' },
+    diamant: { n: 'Diamant', val: 180, c: '#E7F5FF' }, sterneisen: { n: 'Sterneneisen', val: 110, c: '#91A7FF' }, eiskristall: { n: 'Eiskristall', val: 50, c: '#A5D8FF' },
+  };
+  let gearN = Date.now() % 100000;
+  function makeGear(base, L, r, zone) {
+    const B = BASES[base], m = RAR[r].m, it = { uid: 'g' + (++gearN) + Math.floor(Math.random() * 1000), b: base, L, r, name: `${B.n} ${ZTAG[zone] || ''}`.trim() };
+    if (B.atk) it.atk = Math.round((2 + 0.9 * L) * B.atk * m);
+    if (B.arm) it.arm = Math.round((1 + 0.5 * L) * B.arm * m);
+    if (B.hp) it.hp = Math.round((6 + 3 * L) * B.hp * m);
+    if (B.crit) it.crit = Math.round(B.crit * m);
+    if (B.mp) it.mp = Math.round((B.mp + L * 0.6) * m);
+    if (B.heal) it.heal = Math.round(5 * m);
+    it.val = Math.round((10 + 6 * L) * m * m);
+    return it;
+  }
+  const rollRar = (boss) => { const x = Math.random(); if (boss) return x < 0.1 ? 4 : x < 0.45 ? 3 : 2; return x < 0.5 ? 0 : x < 0.85 ? 1 : x < 0.98 ? 2 : 3; };
+  function rollBase(cls) {
+    const keys = Object.keys(BASES), own = keys.filter(k => BASES[k].slot !== 'waffe' || (BASES[k].cls || []).includes(cls));
+    const pool = Math.random() < 0.7 ? own : keys; return pool[Math.floor(Math.random() * pool.length)];
+  }
+  const gearOf = uid => (st().gear || []).find(g => g.uid === uid);
+  function canWear(it, cls) {
+    const B = BASES[it.b];
+    if (B.slot === 'waffe' && cls && B.cls && !B.cls.includes(cls)) return `Passt nicht zur Klasse ${CLS[cls].n}.`;
+    if (B.metal && (cls === 'magier')) return 'Magier tragen kein Metall.';
+    return '';
+  }
+  function gearStats(it) { return [it.atk && `Angriff +${it.atk}`, it.arm && `Rüstung +${it.arm}`, it.hp && `Leben +${it.hp}`, it.crit && `Kritisch +${it.crit} %`, it.mp && `Mana/Ausdauer +${it.mp}`, it.heal && `Heilung +${it.heal} %`].filter(Boolean).join(' · '); }
+  function gearIcon(it, s = 40) {
+    const c = RAR[it.r].c, b = it.b;
+    const P = {
+      schwert: '<path d="M30 6 L34 10 L16 28 L12 24 Z" fill="#DEE2E6"/><path d="M10 22 L18 30 M8 30 L12 26" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/>',
+      axt: '<path d="M10 32 L28 10" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><path d="M22 8 Q34 6 34 18 Q28 16 24 20 Z" fill="#CED4DA"/>',
+      bogen: '<path d="M12 6 Q34 20 12 34" stroke="#8B5A2B" stroke-width="3.5" fill="none"/><path d="M12 6 L12 34" stroke="#F1F3F5" stroke-width="1.2"/><path d="M8 20 L32 20 M28 16 L33 20 L28 24" stroke="#ADB5BD" stroke-width="2" fill="none"/>',
+      armbrust: '<path d="M8 20 L32 20" stroke="#6B4320" stroke-width="5" stroke-linecap="round"/><path d="M22 8 Q30 20 22 32" stroke="#495057" stroke-width="3" fill="none"/>',
+      stab: '<path d="M12 34 L26 12" stroke="#8B5A2B" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="9" r="6" fill="#B197FC"/><circle cx="26" cy="7" r="2" fill="#fff"/>',
+      druidenstab: '<path d="M12 34 L26 12" stroke="#6B4320" stroke-width="4" stroke-linecap="round"/><path d="M26 12 q6 -8 10 -4 q-4 2 -6 8z M24 10 q-6 -6 -2 -8 q2 4 4 6z" fill="#51CF66"/>',
+      stoff: '<path d="M8 12 H32 L30 30 Q20 34 10 30 Z" fill="#9775FA"/><path d="M8 12 H32" stroke="#FCC419" stroke-width="3"/>',
+      leder: '<path d="M8 12 H32 L30 30 Q20 34 10 30 Z" fill="#A0714B"/><path d="M12 18 H28 M12 24 H28" stroke="#6B4320" stroke-width="2"/>',
+      kette: '<path d="M8 12 H32 L30 30 Q20 34 10 30 Z" fill="#ADB5BD"/><path d="M10 16 h20 M11 21 h18 M12 26 h16" stroke="#868E96" stroke-width="2" stroke-dasharray="3 2"/>',
+      platte: '<path d="M8 12 H32 L30 30 Q20 34 10 30 Z" fill="#CED4DA"/><path d="M20 12 V32 M8 20 H32" stroke="#868E96" stroke-width="2"/><circle cx="20" cy="20" r="3" fill="#FCC419"/>',
+      hufeisen: '<path d="M10 10 V22 A10 10 0 0 0 30 22 V10" stroke="#868E96" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="12" cy="16" r="1.4" fill="#212529"/><circle cx="28" cy="16" r="1.4" fill="#212529"/>',
+      amulett: '<path d="M10 6 Q20 22 30 6" stroke="#FCC419" stroke-width="2" fill="none"/><path d="M20 20 L27 27 L20 34 L13 27 Z" fill="' + c + '" stroke="#FCC419" stroke-width="2"/>',
+    }[b] || '';
+    return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="2.5"/>${P}</svg>`;
+  }
+  function matIcon(k, s = 40) { const m = MATS[k]; return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M8 26 L14 12 L28 10 L34 22 L26 32 L12 32 Z" fill="#6E6650"/><path d="M14 18 L20 12 L26 16 L24 24 L16 26 Z" fill="${m.c}" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><circle cx="19" cy="16" r="2" fill="#fff" opacity=".7"/></svg>`; }
+  // Beute nach einem Sieg
+  function loot(foes, region) {
+    const R = st(), zone = ZONE[region] || 'heimat', out = [];
+    R.gear = R.gear || [];
+    const boss = foes.some(f => f.boss), lvl = Math.max(...foes.map(f => f.lvl));
+    const n = boss ? 1 + (Math.random() < 0.4 ? 1 : 0) : Math.random() < 0.3 ? 1 : 0;
+    for (let i = 0; i < n; i++) { const g = makeGear(rollBase(R.cls), lvl, i === 0 ? rollRar(boss) : rollRar(false), zone); R.gear.push(g); out.push(g); }
+    const coins = Math.round(foes.reduce((s0, f) => s0 + 2 + f.lvl * 0.8, 0) * (boss ? 3 : 1));
+    S.coins = (S.coins || 0) + coins;
+    return { gear: out, coins };
+  }
+  // ---------- Läden ----------
+  const SHOPS = {
+    heimat: { n: 'Kramladen Lindenau', who: 'Krämerin Rosa', look: LOOK('Rosa', 'haflinger', 'haflinger', 'blond'), L: 3 },
+    nord: { n: 'Fellhandel Frostwacht', who: 'Händlerin Frida', look: LOOK('Frida', 'kaltblut', 'apfelschimmel'), L: 7 },
+    pass: { n: 'Schmiedeladen', who: 'Schmiedin Erza', look: LOOK('Erza', 'kaltblut', 'dunkelfuchs'), L: 10 },
+    moor: { n: 'Kräuterhütte', who: 'Kräuterfrau Ilse', look: LOOK('Ilse', 'pony', 'cremello', 'mint'), L: 13 },
+    kueste: { n: 'Hafenmarkt', who: 'Kapitän Kuno', look: LOOK('Kuno', 'friese', 'rappe'), L: 16 },
+    feenwald: { n: 'Elfenstand', who: 'Elfe Liriel', look: LOOK('Liriel', 'araber', 'schimmel', 'lila'), L: 19 },
+    burg: { n: 'Burgmarkt', who: 'Hofhändler Bertram', look: LOOK('Bertram', 'warmblut', 'brauner'), L: 23 },
+  };
+  const POTP = { heil: 25, mana: 30, aus: 30 };
+  function shopStock(id) {
+    const sh = SHOPS[id], day = new Date().toISOString().slice(0, 10), R = st();
+    R.shop = R.shop || {};
+    if (!R.shop[id] || R.shop[id].day !== day) {
+      const z = ZONE[id] || 'heimat', items = [];
+      for (let i = 0; i < 5; i++) { const g = makeGear(rollBase(R.cls), sh.L + (i % 2), i < 3 ? 1 : 2, z); g.val = Math.round(g.val * 2.2); items.push(g); }
+      R.shop[id] = { day, items };
+    }
+    return R.shop[id].items;
+  }
+  function shop(host, id) {
+    return new Promise(res => {
+      const R = st(), sh = SHOPS[id]; R.gear = R.gear || []; R.mats = R.mats || {};
+      const el = document.createElement('div'); el.className = 'kc'; host.appendChild(el);
+      let tab = 'kaufen', msg = `${sh.who}: Willkommen! Schau dich ruhig um.`;
+      const potPrice = k => Math.round(POTP[k] * (1 + sh.L / 10));
+      const render = () => {
+        const stock = shopStock(id), eq = Object.values(R.equip || {});
+        let body = '';
+        if (tab === 'kaufen') {
+          body = `<div class="sh-h">Tränke</div>${[['heil', 'Heiltrank'], ['mana', 'Manatrank'], ['aus', 'Ausdauertrank']].map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${icon('potion', 30)}</span><div class="sh-t"><b>${n}</b><small>Du hast ${R.potions[k]}</small></div><button data-buyp="${k}">${potPrice(k)} Münzen</button></div>`).join('')}
+            <div class="sh-h">Ausrüstung</div>${stock.map((g, i) => `<div class="sh-row"><span class="sh-ic">${gearIcon(g, 40)}</span><div class="sh-t"><b style="color:${RAR[g.r].c}">${g.name}</b><small>${RAR[g.r].n} · Stufe ${g.L} · ${gearStats(g)}</small></div>${g.sold ? '<button disabled>verkauft</button>' : `<button data-buyg="${i}">${g.val} Münzen</button>`}</div>`).join('')}`;
+        } else {
+          const gear = R.gear.filter(g => !eq.includes(g.uid)), mats = Object.entries(R.mats).filter(([, n]) => n > 0);
+          body = (gear.length || mats.length ? '' : '<p class="kc-sub">Du hast nichts zum Verkaufen. Beute bekommst du von Gegnern, Erze in der Mine.</p>') +
+            (mats.length ? `<div class="sh-h">Erze & Edelsteine</div>${mats.map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${matIcon(k, 40)}</span><div class="sh-t"><b>${MATS[k].n} × ${n}</b><small>je ${MATS[k].val} Münzen</small></div><button data-sellm="${k}">1 verkaufen</button><button data-sellma="${k}">alle</button></div>`).join('')}` : '') +
+            (gear.length ? `<div class="sh-h">Ausrüstung</div>${gear.map(g => `<div class="sh-row"><span class="sh-ic">${gearIcon(g, 40)}</span><div class="sh-t"><b style="color:${RAR[g.r].c}">${g.name}</b><small>${RAR[g.r].n} · ${gearStats(g)}</small></div><button data-sellg="${g.uid}">${Math.round(g.val * 0.4)} Münzen</button></div>`).join('')}` : '');
+        }
+        el.innerHTML = `<div class="kc-box shop"><div class="sh-top"><div class="sh-shelf"></div><img class="sh-who" src="${ponyImg(sh.look)}"><div class="sh-counter"></div></div>
+          <h2>${sh.n}</h2><div class="sh-msg">${msg}</div><div class="sh-coins">Münzen: <b>${(S.coins || 0).toLocaleString('de-DE')}</b></div>
+          <div class="sh-tabs"><button class="${tab === 'kaufen' ? 'on' : ''}" data-tab="kaufen">Kaufen</button><button class="${tab === 'verkaufen' ? 'on' : ''}" data-tab="verkaufen">Verkaufen</button></div>
+          <div class="sh-body">${body}</div><button class="kc-no">Laden verlassen</button></div>`;
+      };
+      const pay = n => { if ((S.coins || 0) < n) { msg = `${sh.who}: Dafür reichen deine Münzen leider nicht.`; Snd.play('nope'); return false; } S.coins -= n; Snd.play('coin'); return true; };
+      el.addEventListener('click', e => {
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.classList.contains('kc-no')) { save(); el.remove(); return res(); }
+        if (t.dataset.tab) tab = t.dataset.tab;
+        else if (t.dataset.buyp) { const k = t.dataset.buyp; if (pay(potPrice(k))) { R.potions[k]++; msg = `${sh.who}: Gute Wahl! Gut gegen Kratzer.`; } }
+        else if (t.dataset.buyg) { const g = shopStock(id)[+t.dataset.buyg]; if (g && !g.sold && pay(g.val)) { g.sold = 1; const c = Object.assign({}, g); delete c.sold; c.uid = 'g' + (++gearN) + 'k'; c.val = Math.round(g.val / 2.2); R.gear.push(c); msg = `${sh.who}: ${c.name} – liegt jetzt in deinen Taschen.`; } }
+        else if (t.dataset.sellg) { const i = R.gear.findIndex(g => g.uid === t.dataset.sellg); if (i >= 0) { const g = R.gear[i]; S.coins += Math.round(g.val * 0.4); R.gear.splice(i, 1); Snd.play('coin'); msg = `${sh.who}: Danke! Das kann ich gut gebrauchen.`; } }
+        else if (t.dataset.sellm || t.dataset.sellma) { const k = t.dataset.sellm || t.dataset.sellma, n = t.dataset.sellma ? R.mats[k] : 1; R.mats[k] -= n; S.coins += n * MATS[k].val; Snd.play('coin'); msg = `${sh.who}: ${n}× ${MATS[k].n}, sehr schön!`; }
+        save(); render();
+      });
+      render();
+    });
+  }
+  // ---------- Mine: Abbau-Minispiel (Kreis) ----------
+  const HARD = { kohle: 1, eisen: 2, gold: 3, saphir: 3, rubin: 3, amethyst: 4, diamant: 5, sterneisen: 4, eiskristall: 3 };
+  const today = () => new Date().toISOString().slice(0, 10);
+  function oreState(id, kind, region) {
+    const R = st(); R.mined = R.mined || {}; R.items = R.items || [];
+    if (!R.items.some(i => i.id === 'spitzhacke')) return 'Du brauchst eine Spitzhacke. In der oberen Mine steckt eine im Gestein …';
+    if (R.mined[id] === today()) return 'Hier ist für heute nichts mehr zu holen. Morgen wächst das Gestein nach.';
+    if (!R.god && region === 'mine2' && R.lvl < 25) return 'Das Golderz ist zu hart. Dafür brauchst du Klassen-Stufe 25.';
+    if (!R.god && region === 'mine3' && R.lvl < 40) return 'Diese Adern sind zu hart. Dafür brauchst du Klassen-Stufe 40.';
+    if (kind === 'eisen') { const n = Object.entries(R.mined).filter(([k, d]) => d === today() && k.endsWith(':eisen')).length; if (n >= 3 && !R.god) return 'Für heute hast du genug Eisen abgebaut (3 Vorkommen am Tag).'; }
+    return '';
+  }
+  function mine(host, kind) {
+    return new Promise(res => {
+      const hard = HARD[kind] || 2, el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
+      let ang = 0, hits = 0, tries = 5, perfect = 0, zone = 0, done = false, last = performance.now();
+      const width = 70 - hard * 9, speed = 150 + hard * 32;
+      const newZone = () => { zone = 40 + Math.random() * 280; };
+      newZone();
+      const m = MATS[kind];
+      el.innerHTML = `<div class="km-box"><h2>${m.n} abbauen</h2><p class="km-sub">Tippe, wenn der Zeiger im grünen Feld ist. 3 Treffer brechen das Gestein.</p>
+        <svg viewBox="-110 -110 220 220" class="km-dial"><circle r="96" fill="#2B2340" stroke="#4B3C8A" stroke-width="6"/><path class="km-zone" fill="none" stroke="#51CF66" stroke-width="22"/><path class="km-best" fill="none" stroke="#FFD43B" stroke-width="22"/>
+        <g class="km-rock"><path d="M-46 22 L-34 -26 L6 -40 L42 -18 L46 20 L14 40 L-28 40 Z" fill="#6E6650"/><path d="M-20 -6 L-4 -24 L18 -14 L14 10 L-10 14 Z" fill="${m.c}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path class="km-crack" d="" stroke="#1A120C" stroke-width="3" fill="none"/></g>
+        <line class="km-needle" x1="0" y1="0" x2="0" y2="-92" stroke="#FFE8A3" stroke-width="5" stroke-linecap="round"/><circle r="8" fill="#FFE8A3"/></svg>
+        <div class="km-stat"><span>Treffer <b class="km-h">0</b>/3</span><span>Versuche <b class="km-t">5</b></span></div><button class="km-tap">Schlagen!</button></div>`;
+      const $ = q => el.querySelector(q);
+      const arc = (a0, a1, r = 96) => { const p = a => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+      const drawZone = () => { $('.km-zone').setAttribute('d', arc(zone - width / 2, zone + width / 2)); $('.km-best').setAttribute('d', arc(zone - width / 7, zone + width / 7)); };
+      drawZone();
+      const loop = now => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; ang = (ang + speed * (1 + hits * 0.25) * dt) % 360; $('.km-needle').setAttribute('transform', `rotate(${ang})`); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      const cracks = ['M-4 -24 L2 -4 L-8 12', 'M-4 -24 L2 -4 L-8 12 M2 -4 L20 2 L30 -10', 'M-4 -24 L2 -4 L-8 12 M2 -4 L20 2 L30 -10 M-8 12 L-26 20 L-36 6'];
+      const finish = ok => {
+        done = true;
+        let n = 0;
+        if (ok) { n = 1 + (perfect >= 2 ? 1 : 0) + (perfect >= 3 ? 1 : 0); }
+        const bonus = ok && Math.random() < 0.01 ? 'diamant' : null;
+        setTimeout(() => { el.querySelector('.km-box').innerHTML = `<h2>${ok ? 'Geschafft!' : 'Zu hart …'}</h2><div class="km-res">${ok ? matIcon(kind, 70) : ''}</div><p class="km-sub">${ok ? `+${n} ${m.n}${bonus ? ' und ein Diamant!' : ''}` : 'Das Gestein hält. Versuch es morgen wieder.'}</p><button class="km-tap km-ok">Weiter</button>`; el.querySelector('.km-ok').onclick = () => { el.remove(); res({ n, bonus }); }; }, 500);
+      };
+      $('.km-tap').addEventListener('click', () => {
+        if (done) return;
+        let d = Math.abs(((ang - zone) % 360 + 540) % 360 - 180);
+        if (d <= width / 2) { hits++; if (d <= width / 7) perfect++; Snd.play('knock'); $('.km-crack').setAttribute('d', cracks[Math.min(2, hits - 1)]); el.querySelector('.km-rock').animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 160 }); newZone(); drawZone(); }
+        else { tries--; Snd.play('nope'); }
+        if (hits < 3) tries = hits >= 3 ? tries : tries;
+        $('.km-h').textContent = hits; $('.km-t').textContent = tries;
+        if (hits >= 3) finish(true); else if (tries <= 0) finish(false);
+      });
+    });
+  }
+  async function mineOre(api, id, kind, region) {
+    const R = st(), why = oreState(id, kind, region);
+    if (why) return why;
+    const r = await mine(api.host, kind);
+    R.mined[id] = today(); R.mats = R.mats || {};
+    if (r.n) R.mats[kind] = (R.mats[kind] || 0) + r.n;
+    if (r.bonus) R.mats.diamant = (R.mats.diamant || 0) + 1;
+    save();
+    return r.n ? `+${r.n} ${MATS[kind].n}${r.bonus ? ' und ein Diamant!' : ''}` : 'Das Gestein hält.';
+  }
+
   // ---------- Kapitel 1: Die Spur der Esel (Heimatdorf) ----------
   const HILDE = LOOK('Hilde', 'pony', 'apfelschimmel', 'natur', 'keins');
   const K1 = {
@@ -9026,6 +9419,7 @@ const RPG = (() => {
   K1.scouts.forEach(o => o.when = 'k1:2'); K1.bridge.forEach(o => o.when = 'k1:3'); K1.boss.when = 'k1:4';
   ITEMS_RPG = {
     goldeneerdbeere: { name: 'Goldene Erdbeere', icon: '🍓', desc: 'Sie glänzt seltsam warm. Niemand weiß, wofür sie gut ist. Noch nicht.' },
+    spitzhacke: { name: 'Spitzhacke', icon: '⛏️', desc: 'Eine alte, aber scharfe Spitzhacke aus der Mine. Damit kannst du Erze abbauen.' },
     warmedecke: { name: 'Warme Decke', icon: '🧣', desc: 'Ein Geschenk von Lindenau. Damit friert dein Pony im Kalten Norden nicht.' },
   };
   const k1 = () => { const R = st(); R.k1 = R.k1 || { step: 0, got: {} }; R.k1.got = R.k1.got || {}; return R.k1; };
@@ -9129,7 +9523,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -9446,6 +9840,16 @@ const WELT_PHASE = 'RPG 1';
     const dx = (f[0] + f[1]) / 2;
     objs.push({ k: 'restpt', x: dx * TS, y: (f[2] + 0.55) * TS });
     objs.push({ k: 'exitsign', x: (f[1] + 0.6) * TS, y: (f[2] + 0.9) * TS, txt: 'Rast', r: 6 });
+    for (let y = f[2]; y <= f[2] + 1; y++) for (let x = Math.floor(dx) - 1; x <= Math.floor(dx) + 1; x++) if (inb(x, y) && !SOLID(tiles[y * MW + x])) put(x, y, PATH);
+  }
+  // Laden: kleines Haus mit Schild; wer vor der Tür steht, geht hinein
+  function shopHouse(tx, ty, id, v = 1) {
+    const f = findArea(tx, ty, 5, 1.5);
+    if (!f) { const sp = findSpot(tx, ty, GROUNDS, 6); if (sp) { addO('stall', sp[0], sp[1] - 0.6, { v: 1, r: 14 }); objs.push({ k: 'shopdoor', shop: id, x: sp[0] * TS, y: (sp[1] + 0.2) * TS }); } return; }
+    addB('house', f[0], f[1], f[2], 1.5, v, { shop: true });
+    const dx = (f[0] + f[1]) / 2;
+    objs.push({ k: 'shopdoor', shop: id, x: dx * TS, y: (f[2] + 0.5) * TS });
+    objs.push({ k: 'exitsign', x: (f[1] + 0.6) * TS, y: (f[2] + 0.9) * TS, txt: 'Laden', r: 6 });
     for (let y = f[2]; y <= f[2] + 1; y++) for (let x = Math.floor(dx) - 1; x <= Math.floor(dx) + 1; x++) if (inb(x, y) && !SOLID(tiles[y * MW + x])) put(x, y, PATH);
   }
   // verstreut Objekte je Bodenart: rules[t] = [[art, wahrscheinlichkeit, extra], …]
@@ -10039,6 +10443,7 @@ const WELT_PHASE = 'RPG 1';
       const K1 = RPG.K1;
       npc(K1.elder[0], K1.elder[1], 'pony', 'apfelschimmel', '', { face: -1, quest: 'elder', when: 'frei', facemark: 'keins' });
       addO('storehouse', K1.store[0], K1.store[1], { r: 16 });
+      shopHouse(68, 46, 'heimat', 0);
       for (const [tx, ty] of K1.trees) addO('tree', tx, ty, { v: 2, r: 8 });
       K1.apples.forEach(([tx, ty], i) => objs.push({ k: 'pickup', kind: 'apple', id: 'a' + i, x: tx * TS, y: ty * TS, when: 'k1:1' }));
       K1.grain.forEach(([tx, ty], i) => objs.push({ k: 'pickup', kind: 'grain', id: 'g' + i, x: tx * TS, y: ty * TS, when: 'k1:1' }));
@@ -10055,7 +10460,7 @@ const WELT_PHASE = 'RPG 1';
       for (let y = 11; y <= 13; y++) for (let x = 79; x <= 81; x++) put(x, y, PATH);
       objs.push({ k: 'caveentrance', x: 80.5 * TS, y: 11.15 * TS, ice: true });
       fencePath([[[70, 42], [96, 40], [126, 40]]], 1.3, [[70, 42, 4], [126, 40, 3]]);
-      restBarn(52, 58);
+      restBarn(52, 58); shopHouse(60, 56, 'nord', 2);
       npc(62, 50, 'kaltblut', 'rappschecke', 'Hoh! Ein Fremder im Frost-Clan-Dorf. Wer hier überleben will, braucht ein dickes Fell – oder eine warme Decke!', { equip: { ruecken: 'decke_rot' } });
     },
     pass() {
@@ -10064,19 +10469,19 @@ const WELT_PHASE = 'RPG 1';
       for (let y = 30; y <= 31; y++) for (let x = 67; x <= 69; x++) put(x, y, PATH);
       objs.push({ k: 'shafthole', x: 68.5 * TS, y: 30.15 * TS });
       fencePath([[[0, 30], [20, 32], [36, 22], [52, 30]], [[62, 60], [74, 72], [80, 95]]], 1.2, [[52, 30, 3], [62, 60, 3]]);
-      restBarn(80, 39);
+      restBarn(80, 39); shopHouse(86, 44, 'pass', 2);
       npc(75, 44, 'kaltblut', 'dunkelfuchs', 'Ich bin der Schmied. Hinter der Schmiede liegt mein Stollen – dort gibt es das gute Eisen.', { face: -1 });
     },
     moor() {
       blob(58, 58, 2.6, 1.8, STONE, 46, 0);
       objs.push({ k: 'stairsdown', x: 58.5 * TS, y: 58.9 * TS });
       fencePath([[[80, 0], [78, 18], [70, 34]], [[80, 58], [104, 60], [126, 60]]], 1.1, [[70, 34, 4], [80, 58, 4]]);
-      restBarn(88, 66);
+      restBarn(88, 66); shopHouse(80, 64, 'moor', 3);
       npc(70, 47, 'pony', 'apfelschimmel', 'Leise, Wanderer. Unter dem Steinkreis liegen die Ruinen unserer Ahnen.', { mane: 'mint', face: -1 });
     },
     kueste() {
       fencePath([[[0, 60], [22, 58], [36, 56]]], 1.2, [[36, 56, 4]]);
-      restBarn(26, 64);
+      restBarn(26, 64); shopHouse(32, 62, 'kueste', 1);
       npc(40, 57, 'haflinger', 'palomino', 'Ahoi! Zur großen Insel kommt man bei Ebbe über die Sandbank – später brauchst du ein Boot. :)', { face: 1 });
     },
     feenwald() {
@@ -10085,7 +10490,7 @@ const WELT_PHASE = 'RPG 1';
       objs.push({ k: 'archtree', x: 100.5 * TS, y: 20.4 * TS, light: 150 });
       // Elfen-Dorf: Baumhäuser mit Hängebrücken (die drei alten Häuser stehen bei 59/44, 73/42, 75/56)
       treeVillage([[84, 36, 3], [86, 58, 1], [50, 52, 2], [46, 36, 0]], [[0, 1], [1, 3], [2, 4], [5, 0], [6, 0], [1, 2]], [[59, 44], [73, 42], [75, 56]]);
-      restBarn(112, 58);
+      restBarn(112, 58); shopHouse(104, 60, 'feenwald', 3);
       npc(66, 52, 'araber', 'cremello', 'Psst… Ponys sind bei den Elfen nicht gern gesehen. Der Weg zum Elfenhain liegt im Nordosten.', { mane: 'lila' });
       npc(60, 46.5, 'araber', 'palomino', 'Wir Waldelfen wohnen oben in den Baumhäusern. Am Boden schleichen nachts die Schatten herum.', { mane: 'gold', face: 1 });
       npc(85, 39, 'pony', 'schimmel', 'Über die Hängebrücken kommen wir von Haus zu Haus, ohne den Boden zu berühren.', { mane: 'mint', face: -1 });
@@ -10098,6 +10503,7 @@ const WELT_PHASE = 'RPG 1';
     },
     burg() {
       objs.push({ k: 'restpt', x: 62 * TS, y: 82.1 * TS });
+      shopHouse(72, 86, 'burg', 1);
       npc(78, 36, 'warmblut', 'schimmel', 'Halt! Ach so, ein Freund. Schnell durch die Nordpforte – vorne am Haupttor stehen die Esel.', { equip: { ruecken: 'schab_blau' }, face: 1 });
       npc(76.5, 80.5, 'warmblut', 'brauner', 'Der König ist im Palas, durch das große Tor. Wir halten die Mauern!', { equip: { ruecken: 'schab_blau' }, face: 1 });
       npc(84.5, 80.5, 'friese', 'rappe', 'Hörst du die Katapulte? Die Außenmauer hat schon Kratzer – aber die innere Mauer ist noch nie gefallen.', { equip: { ruecken: 'schab_blau' }, face: -1 });
@@ -10486,7 +10892,7 @@ const WELT_PHASE = 'RPG 1';
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (!def.secret && !def.inside) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), elder: objs.filter(o => o.quest === 'elder') };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -10592,6 +10998,9 @@ const WELT_PHASE = 'RPG 1';
       case 'cart': sh(16); c.fillStyle = '#5E5248'; c.beginPath(); c.moveTo(x - 16, y - 22); c.lineTo(x + 16, y - 22); c.lineTo(x + 12, y - 6); c.lineTo(x - 12, y - 6); c.closePath(); c.fill(); c.fillStyle = ['', '#343A40', '#E5B22B', '#A5D8FF'][o.v || 1]; c.beginPath(); c.ellipse(x, y - 22, 14, 5, 0, Math.PI, 0); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 9, y - 5, 4, 0, 7); c.arc(x + 9, y - 5, 4, 0, 7); c.fill(); return true;
       case 'lightshaft': { const a = 0.18 + Math.sin(t * 0.8 + x) * 0.04; c.fillStyle = `rgba(255,245,200,${a})`; c.beginPath(); c.moveTo(x - 40, y - 200); c.lineTo(x + 10, y - 200); c.lineTo(x + 40, y); c.lineTo(x - 30, y); c.closePath(); c.fill(); c.fillStyle = `rgba(255,245,200,${a + 0.08})`; c.beginPath(); c.ellipse(x + 5, y, 38, 12, 0, 0, 7); c.fill(); return true; }
       case 'ore': {
+        if (!o.oid) o.oid = `${REGION.id}:${Math.round(o.x)}:${Math.round(o.y)}:${o.v}`;
+        const R0 = RPG.st(), gone = R0.mined && R0.mined[o.oid] === new Date().toISOString().slice(0, 10);
+        if (gone) { c.fillStyle = '#4A4038'; c.beginPath(); c.ellipse(x, y - 6, 14, 8, 0, 0, 7); c.fill(); c.fillStyle = '#5E5248'; c.beginPath(); c.arc(x - 6, y - 4, 3, 0, 7); c.arc(x + 5, y - 3, 2.5, 0, 7); c.fill(); return true; }
         const col = { kohle: '#212529', eisen: '#C0A58A', gold: '#FCC419', diamant: '#A5D8FF', saphir: '#3B5BDB', rubin: '#E03131', amethyst: '#9775FA', sterneisen: '#DCE6FF', eiskristall: '#C5F6FA' }[o.v] || '#868E96';
         c.fillStyle = '#5E5248'; c.beginPath(); c.ellipse(x, y - 8, 15, 11, 0, 0, 7); c.fill();
         c.fillStyle = col; for (const [dx, dy, s2] of [[-6, -10, 4], [4, -12, 3.5], [0, -5, 3], [7, -6, 2.5]]) { c.beginPath(); c.moveTo(x + dx, y + dy - s2); c.lineTo(x + dx + s2, y + dy); c.lineTo(x + dx, y + dy + s2); c.lineTo(x + dx - s2, y + dy); c.closePath(); c.fill(); }
@@ -10599,8 +11008,9 @@ const WELT_PHASE = 'RPG 1';
         return true;
       }
       case 'crystal': { const cc = ['#A5D8FF', '#B197FC', '#96F2D7', '#FFC9C9'][o.v]; for (const [dx, h2] of [[-5, 16], [2, 24], [8, 13]]) { c.fillStyle = cc; c.beginPath(); c.moveTo(x + dx - 4, y); c.lineTo(x + dx, y - h2); c.lineTo(x + dx + 4, y); c.closePath(); c.fill(); } return true; }
-      case 'pickrock': sh(16); c.fillStyle = '#7D7468'; c.beginPath(); c.ellipse(x, y - 10, 16, 12, 0, 0, 7); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 2, y - 16); c.lineTo(x + 16, y - 40); c.stroke(); c.strokeStyle = '#ADB5BD'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 8, y - 18); c.quadraticCurveTo(x + 2, y - 24, x + 12, y - 16); c.stroke(); c.fillStyle = `rgba(255,236,153,${0.4 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x + 16, y - 42, 4, 0, 7); c.fill(); return true;
+      case 'pickrock': if (hasItem('spitzhacke')) { c.fillStyle = '#7D7468'; c.beginPath(); c.ellipse(x, y - 10, 16, 12, 0, 0, 7); c.fill(); return true; } sh(16); c.fillStyle = '#7D7468'; c.beginPath(); c.ellipse(x, y - 10, 16, 12, 0, 0, 7); c.fill(); c.strokeStyle = '#8B5A2B'; c.lineWidth = 4; c.beginPath(); c.moveTo(x + 2, y - 16); c.lineTo(x + 16, y - 40); c.stroke(); c.strokeStyle = '#ADB5BD'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - 8, y - 18); c.quadraticCurveTo(x + 2, y - 24, x + 12, y - 16); c.stroke(); c.fillStyle = `rgba(255,236,153,${0.4 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x + 16, y - 42, 4, 0, 7); c.fill(); return true;
       case 'barricade': c.strokeStyle = '#8B5A2B'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x - 10, y - 30); c.moveTo(x + 24, y - 4); c.lineTo(x + 6, y - 26); c.stroke(); c.fillStyle = '#FCC419'; c.fillRect(x - 34, y - 12, 18, 6); c.fillStyle = '#212529'; c.fillRect(x - 30, y - 12, 4, 6); c.fillRect(x - 22, y - 12, 4, 6); return true;
+      case 'shopdoor': c.fillStyle = '#A0714B'; c.beginPath(); c.ellipse(x, y, 14, 5, 0, 0, 7); c.fill(); c.fillStyle = `rgba(255,212,59,${0.5 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 2, 3, 0, 7); c.fill(); return true;
       case 'bones': c.strokeStyle = '#E9ECEF'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 2); c.lineTo(x + 8, y - 6); c.moveTo(x - 4, y - 8); c.lineTo(x + 4, y); c.stroke(); return true;
       case 'altar': { if (o.big) { c.save(); c.translate(x, y); c.scale(1.6, 1.6); c.translate(-x, -y); } sh(24); c.fillStyle = '#495057'; c.fillRect(x - 24, y - 20, 48, 20); c.fillStyle = '#6C757D'; c.fillRect(x - 28, y - 26, 56, 8); c.strokeStyle = '#9775FA'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 14 + k * 14, y - 10, 4, 0, 7); c.stroke(); } c.fillStyle = `rgba(151,117,250,${0.35 + Math.sin(t * 1.5) * 0.25})`; c.beginPath(); c.ellipse(x, y - 30, 10, 4, 0, 0, 7); c.fill(); if (o.big) { c.fillStyle = `rgba(190,150,255,${0.18 + Math.sin(t * 1.2) * 0.1})`; c.beginPath(); c.moveTo(x - 10, y - 30); c.lineTo(x - 30, y - 140); c.lineTo(x + 30, y - 140); c.lineTo(x + 10, y - 30); c.closePath(); c.fill(); c.restore(); } return true; }
       case 'crack': c.fillStyle = '#120E0C'; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 2, y - 50); c.lineTo(x + 4, y - 20); c.lineTo(x + 8, y); c.closePath(); c.fill(); return true;
@@ -11063,7 +11473,7 @@ const WELT_PHASE = 'RPG 1';
     const ctx = cv.getContext('2d');
     a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
-      <div class="wl-say"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
+      <div class="wl-say"></div><button class="wl-act"></button><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     const L = horseLook();
@@ -11079,15 +11489,20 @@ const WELT_PHASE = 'RPG 1';
     const bagItems = () => {
       const R = rpg(), eq = S.horse.equip || {}, list = [];
       for (const sd of S.saddles || []) if (sd.id !== eq.sattel) list.push({ kind: 'sattel', id: sd.id, slot: 'sattel', name: sd.name || 'Sattel', sd });
-      for (const it of R.items) { const d = itemDef(it.id) || { name: it.id, icon: '❔' }; if (!Object.values(R.equip).includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
+      const worn = Object.values(R.equip);
+      for (const g of R.gear || []) if (!worn.includes(g.uid)) list.push({ kind: 'gear', id: g.uid, slot: RPG.BASES[g.b].slot, name: g.name, g });
+      for (const it of R.items) { const d = itemDef(it.id) || { name: it.id, icon: '❔' }; if (!worn.includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
+      for (const [k, n] of Object.entries(R.mats || {})) if (n > 0) list.push({ kind: 'mat', id: k, slot: null, name: RPG.MATS[k].n, n, desc: `${n} Stück. Im Laden je ${RPG.MATS[k].val} Münzen wert.` });
       return list;
     };
     const slotItem = sl => {
       const eq = S.horse.equip || {}, R = rpg();
       if (sl === 'sattel') { const sd = (S.saddles || []).find(x => x.id === eq.sattel); return sd ? { kind: 'sattel', id: sd.id, name: sd.name || 'Sattel', sd } : null; }
-      const id = R.equip[sl]; if (!id) return null; const d = itemDef(id) || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
+      const id = R.equip[sl]; if (!id) return null; const g = RPG.gearOf(id); if (g) return { kind: 'gear', id, slot: sl, name: g.name, g };
+      const d = itemDef(id) || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
     };
-    const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : `<span class="ii">${it.icon || '❔'}</span>`;
+    const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : it.kind === 'gear' ? RPG.gearIcon(it.g, w) : it.kind === 'mat' ? `<span class="ii-mat">${RPG.matIcon(it.id, w)}<b>${it.n}</b></span>` : `<span class="ii">${it.icon || '❔'}</span>`;
+    const gearInfo = g => `<b style="color:${RPG.RAR[g.r].c}">${g.name}</b> · ${RPG.RAR[g.r].n} · Stufe ${g.L}<br>${RPG.gearStats(g)}`;
     function bar(lbl, v, max, col) { return `<div class="pc-bar"><div class="pc-bl"><span>${lbl}</span><b>${v}${max ? ' / ' + max : ''}</b></div><div class="pc-bt"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div></div>`; }
     function treeSVG() {
       const lock = (x, y, r, big) => `<g class="tn" data-info="${big ? 'Ultimative Fähigkeit – wird nach der Klassenwahl freigeschaltet.' : 'Gesperrt – nach der Klassenwahl kannst du hier Punkte verteilen.'}"><circle cx="${x}" cy="${y}" r="${r + 3}" fill="#1E1833" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r}" fill="${big ? '#4B3F78' : '#3D3466'}" stroke="${big ? '#B197FC' : '#6E62A0'}" stroke-width="2.5"/><path d="M${x - 5} ${y - 1}v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#9E94C9" stroke-width="2"/><rect x="${x - 7}" y="${y - 1}" width="14" height="10" rx="2.5" fill="#9E94C9"/></g>`;
@@ -11152,6 +11567,7 @@ const WELT_PHASE = 'RPG 1';
     }
     const equip = (it, sl) => {
       if (it.slot !== sl) { invInfo = `${it.name} passt nicht auf „${SLOTS.find(x => x.id === sl).name}“.`; Snd.play('nope'); return; }
+      if (it.kind === 'gear') { const why = RPG.canWear(it.g, RPG.st().cls); if (why) { invInfo = why; Snd.play('nope'); return; } }
       if (it.kind === 'sattel') { S.horse.equip = S.horse.equip || {}; S.horse.equip.sattel = it.id; } else rpg().equip[sl] = it.id;
       save(); SPR = buildSprites(dpr); invInfo = `${it.name} angelegt.`; Snd.play('sparkle');
     };
@@ -11201,6 +11617,7 @@ const WELT_PHASE = 'RPG 1';
     const endDrag = e => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null; d.g.remove();
+      if (!d.moved && d.it.kind === 'gear') { invInfo = gearInfo(d.it.g); Snd.play('click'); renderInv(); return; }
       if (!d.moved) { invInfo = `${d.it.name}${d.it.desc ? ' – ' + d.it.desc : d.it.slot ? ' – gehört auf den Platz „' + SLOTS.find(x => x.id === d.it.slot).name + '“.' : ''}`; Snd.play('click'); renderInv(); return; }
       const under = document.elementFromPoint(e.clientX, e.clientY), sl = under && under.closest('.eq-slot');
       if (sl) equip(d.it, sl.dataset.slot);
@@ -11313,6 +11730,7 @@ const WELT_PHASE = 'RPG 1';
     const advApi = {
       host: a,
       busy: b => { busy = b; H.vx = H.vy = 0; joy = null; a.classList.toggle('wl-story', b); a.querySelector('.wl-say').classList.remove('show'); sayT = 0; },
+      region: () => REGION.id,
       scene: () => { const d = REGION.def, id = REGION.id; const kind = d.cave ? 'hoehle' : d.inside ? (d.secret ? 'dunkel' : 'innen') : ['nord', 'eishoehle'].includes(id) ? 'schnee' : id === 'kueste' ? 'strand' : id === 'moor' ? 'moor' : (d.dark || 0) >= 0.45 || id === 'festungswald' ? 'dunkel' : 'wiese'; return { kind, banner: d.secret ? '#3B1F5C' : '#7048E8' }; },
       place: (id, tx, ty) => new Promise(res => {
         fadeEl.classList.add('on');
@@ -11334,6 +11752,12 @@ const WELT_PHASE = 'RPG 1';
       });
     }
     async function startProlog() { await RPG.prolog(advApi); prologBtn.style.display = 'none'; }
+    const actEl = a.querySelector('.wl-act'); let actOre = null;
+    actEl.addEventListener('pointerdown', e => {
+      e.stopPropagation(); const o = actOre; if (!o || busy) return;
+      busy = true; H.vx = H.vy = 0; joy = null; actEl.classList.remove('show');
+      RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); });
+    });
     function rest(o) {
       const R = rpg(), first = !R.rast[REGION.id];
       busy = true; H.vx = H.vy = 0; fadeEl.classList.add('on');
@@ -11414,6 +11838,13 @@ const WELT_PHASE = 'RPG 1';
         for (const o of REGCACHE[REGION.id].pickups) if (RPG.when(o.when) && Math.hypot(H.x - o.x, H.y - (o.y - 6)) < 30) { const m = RPG.pick(o.id); if (m) { say(m); Snd.play('coin'); } }
         for (const o of REGCACHE[REGION.id].elder) { if (!RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 56 && !o.near) { o.near = true; advApi.busy(true); RPG.elder(advApi).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
         for (const o of REGCACHE[REGION.id].mirrors) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 40 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; RPG.mirror(a).then(v => { busy = false; if (v) say(v === 'reset' ? 'Deine Fähigkeitspunkte sind wieder frei. Verteile sie im Pony-Fenster unter „Baum“.' : 'Neue Klasse: ' + RPG.CLS[RPG.st().cls].n + '. Punkte sind wieder frei.'); }); } else if (d > 90) o.near = false; }
+        for (const o of REGCACHE[REGION.id].shops) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 30 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; Snd.play('knock'); RPG.shop(a, o.shop).then(() => { busy = false; }); } else if (d > 80) o.near = false; }
+        { let best = null, bd = 46; for (const o of REGCACHE[REGION.id].ores) { const d = Math.hypot(H.x - o.x, H.y - o.y);
+            if (o.k === 'pickrock') { if (d < 44 && !hasItem('spitzhacke')) { rpg().items.push({ id: 'spitzhacke' }); save(); Snd.play('sparkle'); say('Du ziehst die alte Spitzhacke aus dem Stein! Jetzt kannst du Erze abbauen.'); } continue; }
+            if (!o.oid) o.oid = `${REGION.id}:${Math.round(o.x)}:${Math.round(o.y)}:${o.v}`;
+            if (d < bd) { bd = d; best = o; } }
+          if (best !== actOre) { actOre = best; if (best) { const why = RPG.oreState(best.oid, best.v, REGION.id); actEl.textContent = why ? (RPG.MATS[best.v] || { n: 'Erz' }).n : (RPG.MATS[best.v] || { n: 'Erz' }).n + ' abbauen'; actEl.dataset.why = why; } }
+          actEl.classList.toggle('show', !!actOre && !busy); }
         for (const o of REGCACHE[REGION.id].rest) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 34 && !o.near) { o.near = true; rest(o); } else if (d > 90) o.near = false; }
       }
       for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1 && !(e.need && !hasItem(e.need))) { travel(e); break; }
@@ -11508,7 +11939,7 @@ const WELT_PHASE = 'RPG 1';
     const questIv = setInterval(() => { const q = RPG.questLine(); questEl.innerHTML = q ? `<b>${q[0]}</b><span>${q[1]}</span>` : ''; questEl.style.display = q ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
     if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
-    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
+    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
     return {
       noConfirm: true,
       stop() {
