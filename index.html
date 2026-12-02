@@ -797,6 +797,25 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .km-tap:active { transform: translateY(3px); box-shadow: 0 1px 0 #B8860B; }
 .km-res { margin: 8px 0; }
 .wl-quest b.side { color: #B2F2BB; margin-top: 4px; }
+/* Begleiter-Auswahl im Ausrüstungsfenster */
+.eq-who { display: flex; gap: 6px; margin-bottom: 8px; overflow-x: auto; }
+.eq-who button { flex: 1; min-width: 0; border: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); border-radius: 14px; padding: 4px 2px 5px; color: #E5DBFF; display: flex; flex-direction: column; align-items: center; font-weight: 800; }
+.eq-who button img { height: 40px; } .eq-who button span { font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .eq-who button small { font-size: 10px; color: #B9B0E0; }
+.eq-who button.on { border-color: #E5B22B; background: rgba(229,178,43,.18); color: #FFE8A3; }
+/* Angeln */
+.fg-water { position: relative; height: 150px; margin: 6px 0 10px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 30%, #4DABF7, #1864AB); overflow: hidden; }
+.fg-ring { position: absolute; left: 50%; top: 55%; width: 60px; height: 18px; margin: -9px 0 0 -30px; border: 2px solid rgba(255,255,255,.5); border-radius: 50%; animation: fgr 2s ease-out infinite; }
+@keyframes fgr { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+.fg-bob { position: absolute; left: 50%; top: 55%; width: 16px; height: 22px; margin: -18px 0 0 -8px; border-radius: 8px 8px 6px 6px; background: linear-gradient(#FA5252 50%, #fff 50%); animation: fgb 1.6s ease-in-out infinite; }
+.fg-bob.bite { animation: fgbite .18s ease-in-out infinite; }
+@keyframes fgb { 50% { transform: translateY(3px); } } @keyframes fgbite { 0%,100% { transform: translateY(0); } 50% { transform: translateY(9px); } }
+.fg-bar { position: relative; height: 54px; margin: 10px 4px; border-radius: 14px; background: linear-gradient(#1C7ED6, #1864AB); border: 3px solid #0B4F8A; }
+.fg-win { position: absolute; top: 4px; bottom: 4px; border-radius: 10px; background: rgba(81,207,102,.45); border: 2px solid #8CE99A; }
+.fg-win.on { background: rgba(81,207,102,.75); }
+.fg-fish { position: absolute; top: 8px; transform: translateX(-50%); }
+.fg-prog { height: 12px; margin: 0 4px 12px; border-radius: 6px; background: rgba(255,255,255,.15); overflow: hidden; } .fg-prog i { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, #FAB005, #51CF66); }
+.fg-btn { user-select: none; -webkit-user-select: none; touch-action: none; }
+.wl-inv.show ~ .wl-act, .wl-tp.show ~ .wl-act { display: none; }
 
 </style>
 </head>
@@ -907,7 +926,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.19.12';
+const APP_VERSION = '1.19.13';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -8464,7 +8483,7 @@ const RPG = (() => {
     const R = st(), cls = opt.cls || R.cls || 'abenteurer', lvl = opt.lvl || R.lvl;
     const alloc = opt.alloc || R.alloc;
     const u = makeUnit({ id: 'held', name: S.horse.name || 'Held', cls, lvl, look: S.horse, pas: passives(cls, alloc), roots: opt.roots || R.roots, alloc, god: R.god, hpFrac: 1 });
-    for (const sl of ['waffe', 'ruestung', 'hufe', 'amulett']) { const g = gearOf((R.equip || {})[sl]); if (!g) continue; u.atk += g.atk || 0; u.arm += g.arm || 0; u.hpMax += g.hp || 0; u.crit += g.crit || 0; if (u.mpMax) u.mpMax += g.mp || 0; else if (u.spMax) u.spMax += g.mp || 0; if (g.heal) u.healp *= 1 + g.heal / 100; }
+    applyGear(u, R.equip || {});
     u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp.held ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
     return u;
   }
@@ -8472,10 +8491,15 @@ const RPG = (() => {
     const R = st(); if (!R.companions) return [];
     return COMPANIONS.filter(c => R.companions.includes(c.id)).map(c => {
       const alloc = autoAlloc(c.cls, R.lvl);
-      return makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {} }, pas: passives(c.cls, alloc), alloc, god: R.god, hpFrac: opt.full ? 1 : R.hp[c.id] });
+      const u = makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {} }, pas: passives(c.cls, alloc), alloc, god: R.god, hpFrac: 1 });
+      applyGear(u, (R.cequip || {})[c.id] || {}); u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp[c.id] ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
+      return u;
     });
   }
 
+  function applyGear(u, eq) { for (const sl of ['waffe', 'ruestung', 'hufe', 'amulett']) { const g = gearOf(eq[sl]); if (!g) continue; u.atk += g.atk || 0; u.arm += g.arm || 0; u.hpMax += g.hp || 0; u.crit += g.crit || 0; if (u.mpMax) u.mpMax += g.mp || 0; else if (u.spMax) u.spMax += g.mp || 0; if (g.heal) u.healp *= 1 + g.heal / 100; } }
+  // alle getragenen Ausrüstungs-IDs (Held + Begleiter)
+  const wornAll = () => { const R = st(), out = Object.values(R.equip || {}); for (const e of Object.values(R.cequip || {})) out.push(...Object.values(e)); return out; };
   // ---------- Bilder der Gegner (schauen nach links) ----------
   function artSVG(art, v = 0) {
     const sh = '<ellipse cx="60" cy="94" rx="38" ry="5" fill="rgba(0,0,0,.25)"/>';
@@ -9247,7 +9271,8 @@ const RPG = (() => {
   }
   const rollRar = (boss) => { const x = Math.random(); if (boss) return x < 0.1 ? 4 : x < 0.45 ? 3 : 2; return x < 0.5 ? 0 : x < 0.85 ? 1 : x < 0.98 ? 2 : 3; };
   function rollBase(cls) {
-    const keys = Object.keys(BASES), own = keys.filter(k => BASES[k].slot !== 'waffe' || (BASES[k].cls || []).includes(cls));
+    const R = st(), party = [cls].concat(COMPANIONS.filter(c => (R.companions || []).includes(c.id)).map(c => c.cls));
+    const keys = Object.keys(BASES), own = keys.filter(k => BASES[k].slot !== 'waffe' || (BASES[k].cls || []).some(c => party.includes(c)));
     const pool = Math.random() < 0.7 ? own : keys; return pool[Math.floor(Math.random() * pool.length)];
   }
   const gearOf = uid => (st().gear || []).find(g => g.uid === uid);
@@ -9316,7 +9341,7 @@ const RPG = (() => {
       let tab = 'kaufen', msg = `${sh.who}: Willkommen! Schau dich ruhig um.`;
       const potPrice = k => Math.round(POTP[k] * (1 + sh.L / 10));
       const render = () => {
-        const stock = shopStock(id), eq = Object.values(R.equip || {});
+        const stock = shopStock(id), eq = wornAll();
         let body = '';
         if (tab === 'kaufen') {
           body = `<div class="sh-h">Tränke</div>${[['heil', 'Heiltrank'], ['mana', 'Manatrank'], ['aus', 'Ausdauertrank']].map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${icon('potion', 30)}</span><div class="sh-t"><b>${n}</b><small>Du hast ${R.potions[k]}</small></div><button data-buyp="${k}">${potPrice(k)} Münzen</button></div>`).join('')}
@@ -9324,7 +9349,7 @@ const RPG = (() => {
         } else {
           const gear = R.gear.filter(g => !eq.includes(g.uid)), mats = Object.entries(R.mats).filter(([, n]) => n > 0);
           body = (gear.length || mats.length ? '' : '<p class="kc-sub">Du hast nichts zum Verkaufen. Beute bekommst du von Gegnern, Erze in der Mine.</p>') +
-            (mats.length ? `<div class="sh-h">Erze & Edelsteine</div>${mats.map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${matIcon(k, 40)}</span><div class="sh-t"><b>${MATS[k].n} × ${n}</b><small>je ${MATS[k].val} Münzen</small></div><button data-sellm="${k}">1 verkaufen</button><button data-sellma="${k}">alle</button></div>`).join('')}` : '') +
+            (mats.length ? `<div class="sh-h">Rohstoffe</div>${mats.map(([k, n]) => `<div class="sh-row"><span class="sh-ic">${matIcon(k, 40)}</span><div class="sh-t"><b>${MATS[k].n} × ${n}</b><small>je ${MATS[k].val} Münzen</small></div><button data-sellm="${k}">1 verkaufen</button><button data-sellma="${k}">alle</button></div>`).join('')}` : '') +
             (gear.length ? `<div class="sh-h">Ausrüstung</div>${gear.map(g => `<div class="sh-row"><span class="sh-ic">${gearIcon(g, 40)}</span><div class="sh-t"><b style="color:${RAR[g.r].c}">${g.name}</b><small>${RAR[g.r].n} · ${gearStats(g)}</small></div><button data-sellg="${g.uid}">${Math.round(g.val * 0.4)} Münzen</button></div>`).join('')}` : '');
         }
         el.innerHTML = `<div class="kc-box shop"><div class="sh-top"><div class="sh-shelf"></div><img class="sh-who" src="${ponyImg(sh.look)}"><div class="sh-counter"></div></div>
@@ -9421,6 +9446,8 @@ const RPG = (() => {
   K1.scouts.forEach(o => o.when = 'k1:2'); K1.bridge.forEach(o => o.when = 'k1:3'); K1.boss.when = 'k1:4';
   ITEMS_RPG = {
     goldeneerdbeere: { name: 'Goldene Erdbeere', icon: '🍓', desc: 'Sie glänzt seltsam warm. Niemand weiß, wofür sie gut ist. Noch nicht.' },
+    angel: { name: 'Angel', icon: '🎣', desc: 'Die zweite Angel von Fischer Ole. Am Ufer auswerfen und Geduld haben.' },
+    gustav: { name: 'Der Alte Gustav', icon: '🐟', desc: 'Ein riesiger Wels. Ole wartet am Waldsee.' },
     spitzhacke: { name: 'Spitzhacke', icon: '⛏️', desc: 'Eine alte, aber scharfe Spitzhacke aus der Mine. Damit kannst du Erze abbauen.' },
     warmedecke: { name: 'Warme Decke', icon: '🧣', desc: 'Ein Geschenk von Lindenau. Damit friert dein Pony im Kalten Norden nicht.' },
   };
@@ -9493,7 +9520,7 @@ const RPG = (() => {
   }
   // ---------- Nebenaufgaben (Heimat) ----------
   const side = () => { const R = st(); R.side = R.side || {}; return R.side; };
-  const FOAL = LOOK('Pünktchen', 'shetty', 'tiger', 'natur', 'stern'), ANTON = LOOK('Anton', 'kaltblut', 'fuchs', 'natur', 'blesse');
+  const OLE = LOOK('Ole', 'pony', 'falbe', 'natur', 'keins'), FOAL = LOOK('Pünktchen', 'shetty', 'tiger', 'natur', 'stern'), ANTON = LOOK('Anton', 'kaltblut', 'fuchs', 'natur', 'blesse');
   function reward({ coins = 0, xp = 0, pot, gear }) {
     const R = st(), out = [];
     if (coins) { S.coins = (S.coins || 0) + coins; out.push(`+${coins} Münzen`); }
@@ -9511,6 +9538,15 @@ const RPG = (() => {
       if (s0 === 2) { await talk(host, [F('MEIN BALL! Du hast ihn gefunden! :)'), F('Danke, danke, danke! Hier, den hat mir Mama für Notfälle gegeben.')]); sd.fohlen = 3; const r = reward({ coins: 60, xp: 40, pot: 'heil' }); await narrate(host, ['Nebenaufgabe erledigt: Der verlorene Ball', r.join(' · ')]); return; }
       return talk(host, [F('Spielst du später mal mit mir Ball? Hihi ;)')]);
     }
+    if (id === 'fischer') {
+      const O = t => ({ who: 'Fischer Ole', look: OLE, t });
+      if (s0 === 0) { await talk(host, [O('Psst! Nicht so laut, sonst hört dich der Alte Gustav.'), O('Der größte Wels im ganzen Königreich. Seit dreißig Jahren versuche ich, ihn zu fangen …'), O('Meine Hufe sind zu alt dafür. Hier, nimm meine zweite Angel. Fang erst mal drei Fische, um ein Gefühl dafür zu bekommen.')]); give('angel'); sd.fischer = 1; sd.fishN = 0; save(); return; }
+      if (s0 === 1) return talk(host, [O(`Stell dich ans Ufer und wirf die Angel aus. ${sd.fishN || 0} von 3 Fischen hast du schon.`)]);
+      if (s0 === 2) return talk(host, [O('Nicht schlecht! Jetzt bist du bereit für Gustav. Er beißt nur hier im Waldsee – und nur, wenn man Geduld hat.')]);
+      if (s0 === 3) { await talk(host, [O('Bei meinen Hufeisen … DAS ist er! Der Alte Gustav!'), O('Dreißig Jahre … Weißt du was? Wir lassen ihn wieder schwimmen. Ein See ohne Gustav ist kein richtiger See :)'), O('Aber das hier sollst du haben. Mein Glücksamulett – es hat mir nie Glück gebracht, vielleicht dir.')]);
+        R.items = R.items.filter(i => i.id !== 'gustav'); sd.fischer = 4; const r = reward({ coins: 150, xp: 100, gear: ['amulett', 2] }); await narrate(host, ['Nebenaufgabe erledigt: Der Alte Gustav', r.join(' · ')]); return; }
+      return talk(host, [O('Manchmal sehe ich Gustav noch an der Oberfläche. Ich glaube, er zwinkert mir zu ;)')]);
+    }
     if (id === 'pflug') {
       const W = t => ({ who: 'Arbeiterpony Anton', look: ANTON, t });
       if (s0 === 0 && k1().step < 6) return talk(host, [W('Solange die Esel ums Dorf schleichen, traut sich keiner aufs Feld. Komm wieder, wenn Lindenau sicher ist.')]);
@@ -9520,6 +9556,112 @@ const RPG = (() => {
       return talk(host, [W('Das neue Feld wächst prächtig. Danke dir nochmal!')]);
     }
   }
+  // ---------- Kräuter & Fische (Rohstoffe, später Alchemie/Kochen) ----------
+  Object.assign(MATS, {
+    kamille: { n: 'Kamille', val: 4, c: '#FFF3BF', herb: 1 }, salbei: { n: 'Salbei', val: 6, c: '#8CB89A', herb: 1 }, heidelbeere: { n: 'Heidelbeeren', val: 7, c: '#5C7CFA', herb: 1 },
+    schneerose: { n: 'Schneerose', val: 16, c: '#F8F9FA', herb: 1 }, feuerblume: { n: 'Feuerblume', val: 20, c: '#FF6B6B', herb: 1 }, sumpfmoos: { n: 'Sumpfmoos', val: 18, c: '#94D82D', herb: 1 },
+    seetang: { n: 'Seetang', val: 14, c: '#2B8A3E', herb: 1 }, mondblume: { n: 'Mondblume', val: 26, c: '#D0BFFF', herb: 1 }, nachtschatten: { n: 'Nachtschatten', val: 32, c: '#5F3DC4', herb: 1 },
+    forelle: { n: 'Forelle', val: 10, c: '#A9E34B', fish: 1 }, karpfen: { n: 'Karpfen', val: 14, c: '#E8B04A', fish: 1 }, hecht: { n: 'Hecht', val: 30, c: '#748F5C', fish: 1 },
+    eisfisch: { n: 'Eisfisch', val: 24, c: '#A5D8FF', fish: 1 }, makrele: { n: 'Makrele', val: 18, c: '#4DABF7', fish: 1 }, aal: { n: 'Moor-Aal', val: 28, c: '#5C5F3A', fish: 1 },
+  });
+  // welche Pflanze auf welchem Boden wächst (Kachelname aus welt.js)
+  const HERB_BY = { wiese: ['kamille', 'kamille', 'salbei'], wald: ['heidelbeere', 'salbei'], schnee: ['schneerose'], berg: ['feuerblume'], moor: ['sumpfmoos'], strand: ['seetang'], feen: ['mondblume'], dunkel: ['nachtschatten'] };
+  const FISH_BY = { heimat: [['forelle', 55], ['karpfen', 35], ['hecht', 10]], nord: [['eisfisch', 70], ['forelle', 30]], pass: [['forelle', 100]], moor: [['aal', 60], ['karpfen', 40]], kueste: [['makrele', 75], ['hecht', 25]], feen: [['karpfen', 60], ['hecht', 40]], burg: [['karpfen', 70], ['hecht', 30]] };
+  const FISH_HARD = { forelle: 1, karpfen: 2, hecht: 3, eisfisch: 2, makrele: 2, aal: 3, gustav: 5 };
+  function herbIcon(k, s = 40) {
+    const m = MATS[k];
+    return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M20 36 Q19 24 20 14" stroke="#2F9E44" stroke-width="2.5" fill="none"/><path d="M20 26 Q11 22 9 14 Q17 16 20 24 Z M20 22 Q29 18 31 10 Q23 12 20 20 Z" fill="#51CF66"/>${[[20, 11], [14, 15], [26, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${m.c}" stroke="rgba(0,0,0,.2)"/>`).join('')}<circle cx="20" cy="11" r="1.6" fill="#FCC419"/></svg>`;
+  }
+  function fishIcon(k, s = 40) {
+    const c = (MATS[k] || { c: '#868E96' }).c;
+    return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M6 20 Q16 8 28 16 L36 10 L34 20 L36 30 L28 24 Q16 32 6 20 Z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/><circle cx="12" cy="18" r="2" fill="#212529"/><path d="M18 14 Q22 20 18 26" stroke="rgba(0,0,0,.2)" fill="none"/></svg>`;
+  }
+  const matIcon0 = matIcon;
+  matIcon = (k, s = 40) => MATS[k] && MATS[k].herb ? herbIcon(k, s) : MATS[k] && MATS[k].fish ? fishIcon(k, s) : matIcon0(k, s);
+  const today2 = () => new Date().toISOString().slice(0, 10);
+  // Pflanze pflücken (einmal pro Tag je Strauch)
+  function gather(id, kind) {
+    const R = st(); R.picked = R.picked || {}; R.mats = R.mats || {};
+    if (R.picked[id] === today2()) return null;
+    R.picked[id] = today2(); const n = kind === 'heidelbeere' ? 2 : 1;
+    R.mats[kind] = (R.mats[kind] || 0) + n; save();
+    return `+${n} ${MATS[kind].n}`;
+  }
+  const gathered = id => { const R = st(); return !!(R.picked && R.picked[id] === today2()); };
+  // ---------- Angeln ----------
+  function fishGame(host, kind) {
+    return new Promise(res => {
+      const hard = FISH_HARD[kind] || 1, el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
+      el.innerHTML = `<div class="km-box fg"><h2>Angeln</h2><p class="km-sub fg-msg">Warte, bis der Schwimmer zuckt … dann schnell tippen!</p>
+        <div class="fg-water"><div class="fg-ring"></div><div class="fg-bob"></div></div>
+        <div class="fg-bar" style="display:none"><div class="fg-win"></div><div class="fg-fish">${fishIcon(kind === 'gustav' ? 'hecht' : kind, 34)}</div></div>
+        <div class="fg-prog" style="display:none"><i></i></div>
+        <button class="km-tap fg-btn">Warten …</button></div>`;
+      const $ = q => el.querySelector(q), msg = $('.fg-msg'), btn = $('.fg-btn');
+      let phase = 'wait', biteAt = performance.now() + 1200 + Math.random() * 2200, biteEnd = 0, done = false;
+      let fx = 50, fv = 0, wx = 40, hold = false, prog = 30, last = performance.now();
+      const ww = Math.max(16, 30 - hard * 3), fspeed = 26 + hard * 14;
+      const end = (ok) => {
+        done = true;
+        const box = $('.km-box');
+        setTimeout(() => {
+          box.innerHTML = `<h2>${ok ? (kind === 'gustav' ? 'Der Alte Gustav!' : 'Gefangen!') : 'Entwischt …'}</h2><div class="km-res">${ok ? fishIcon(kind === 'gustav' ? 'hecht' : kind, kind === 'gustav' ? 110 : 70) : ''}</div><p class="km-sub">${ok ? (kind === 'gustav' ? 'Ein riesiger Wels, so lang wie ein Pony!' : '+1 ' + MATS[kind].n) : 'Der Fisch war schneller. Versuch es nochmal!'}</p><button class="km-tap km-ok">Weiter</button>`;
+          box.querySelector('.km-ok').onclick = () => { el.remove(); res(ok); };
+        }, 400);
+      };
+      const down = e => {
+        e.preventDefault();
+        if (phase === 'wait') { msg.textContent = 'Zu früh! Der Fisch ist weg.'; Snd.play('nope'); phase = 'x'; return end(false); }
+        if (phase === 'bite') { phase = 'reel'; Snd.play('splash'); $('.fg-water').style.display = 'none'; $('.fg-bar').style.display = ''; $('.fg-prog').style.display = ''; msg.textContent = 'Halte gedrückt, damit das grüne Feld beim Fisch bleibt!'; btn.textContent = 'Halten!'; }
+        hold = true;
+      };
+      const up = () => { hold = false; };
+      btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointerleave', up); btn.addEventListener('pointercancel', up);
+      const loop = now => {
+        if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (phase === 'wait' && now > biteAt) { phase = 'bite'; biteEnd = now + 900 - hard * 60; $('.fg-bob').classList.add('bite'); btn.textContent = 'Jetzt!'; Snd.play('plop'); }
+        if (phase === 'bite' && now > biteEnd) { msg.textContent = 'Zu spät – der Fisch hat den Köder geklaut.'; phase = 'x'; Snd.play('nope'); return end(false); }
+        if (phase === 'reel') {
+          if (Math.random() < dt * (1 + hard * 0.6)) fv = (Math.random() - 0.5) * fspeed * 2.2;
+          fx = Math.max(4, Math.min(96, fx + fv * dt)); if (fx <= 4 || fx >= 96) fv = -fv;
+          wx = Math.max(0, Math.min(100 - ww, wx + (hold ? 62 : -55) * dt));
+          const inside = fx >= wx && fx <= wx + ww;
+          prog = Math.max(0, Math.min(100, prog + (inside ? 22 : -16 - hard * 2) * dt));
+          $('.fg-win').style.left = wx + '%'; $('.fg-win').style.width = ww + '%'; $('.fg-fish').style.left = fx + '%';
+          $('.fg-win').classList.toggle('on', inside); $('.fg-prog i').style.width = prog + '%';
+          if (prog >= 100) { Snd.play('win'); return end(true); }
+          if (prog <= 0) { Snd.play('nope'); return end(false); }
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+  }
+  async function fish(api, region) {
+    const R = st(), sd = side();
+    if (!R.items.some(i => i.id === 'angel')) return 'Ohne Angel geht hier nichts. Der alte Fischer am Waldsee hat bestimmt eine übrig.';
+    const z = ZONE[region] || 'heimat', tbl = FISH_BY[z] || FISH_BY.heimat;
+    let kind = null;
+    if (region === 'heimat' && sd.fischer === 2 && Math.random() < 0.3) kind = 'gustav';
+    if (!kind) { let x = Math.random() * 100; for (const [k, p] of tbl) { if ((x -= p) <= 0) { kind = k; break; } } kind = kind || tbl[0][0]; }
+    const ok = await fishGame(api.host, kind);
+    if (!ok) return null;
+    if (kind === 'gustav') { give('gustav'); sd.fischer = 3; save(); return 'Der Alte Gustav! Bring ihn zu Ole am Waldsee.'; }
+    R.mats = R.mats || {}; R.mats[kind] = (R.mats[kind] || 0) + 1;
+    if (sd.fischer === 1) { sd.fishN = (sd.fishN || 0) + 1; if (sd.fishN >= 3) sd.fischer = 2; }
+    save();
+    return sd.fischer === 2 && sd.fishN === 3 ? `+1 ${MATS[kind].n} – das waren drei! Erzähl es Ole.` : `+1 ${MATS[kind].n}`;
+  }
+  // Truhen in den Häusern (einmalig)
+  const CHESTS = { h1: { coins: 30, pot: 'heil' }, h2: { pot: 'mana' }, h3: { coins: 50 }, h4: { pot: 'aus' }, h5: { gear: ['amulett', 1] }, h6: { herbs: { kamille: 3, salbei: 2 } }, h7: { coins: 40, pot: 'heil' } };
+  function chest(id) {
+    const R = st(); R.chests = R.chests || {}; if (R.chests[id]) return null; R.chests[id] = 1;
+    const c = CHESTS[id] || { coins: 20 }, out = reward({ coins: c.coins || 0, pot: c.pot, gear: c.gear });
+    if (c.herbs) { R.mats = R.mats || {}; for (const [k, n] of Object.entries(c.herbs)) { R.mats[k] = (R.mats[k] || 0) + n; out.push(`+${n} ${MATS[k].n}`); } save(); }
+    return 'Truhe geöffnet: ' + out.join(' · ');
+  }
+  const chestOpen = id => !!(st().chests || {})[id];
+
   // gepflügte Kachel melden; gibt Text zurück, wenn das Feld fertig ist
   function plow(key, total) {
     const sd = side(); if (sd.pflug !== 1) return null; sd.plow = sd.plow || {}; if (sd.plow[key]) return null;
@@ -9527,8 +9669,8 @@ const RPG = (() => {
     if (sd.plowN >= total) { sd.pflug = 2; save(); return 'Fertig gepflügt! Sag Anton Bescheid.'; }
     return null;
   }
-  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id !== 'fohlen') return ''; const v = side()[id] || 0; return v === 0 ? '!' : v === 2 ? '?' : ''; };
-  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); return out; };
+  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
+  const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out; };
   // nach einem gewonnenen Kampf: Fortschritt im Kapitel
   async function questFoe(id, api) {
     const R = st(), K = k1(); if (R.story !== 'frei') return;
@@ -9566,7 +9708,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
@@ -10468,6 +10610,50 @@ const WELT_PHASE = 'RPG 1';
   for (const [id, m] of Object.entries({ heimat: 'wander', scheune: 'calm', nord: 'snow', eishoehle: 'ice', pass: 'forge', stollen: 'mine', moor: 'moor', ruinen: 'temple', kueste: 'sea', turm: 'magic', feenwald: 'fairy', elfenhain: 'fairy', mine1: 'mine', mine2: 'mine', mine3: 'deep' })) if (REG[id] && !REG[id].music) REG[id].music = m;
   // Eingänge zu den Unterorten in den Haupt-Gebieten
   REG.heimat.exits.push({ to: 'scheune', x0: 55, x1: 57, y0: 63, y1: 63, in: [56, 65.2] });
+  // ---------- Begehbare Häuser in Lindenau ----------
+  // b = Index in BUILD (Außenhaus), floor = Bodenfarbe, items = Möbel [art, x, y, extra], npcs = Bewohner
+  const HOUSES = {
+    haus1: { b: 1, name: 'Heimathof', floor: '#C9A46A', wall: '#A0714B',
+      items: [['hearth', 6, 4], ['table', 13, 11], ['bed', 21, 5.5], ['shelf', 4, 12, { v: 1 }], ['chest', 21.5, 15, { id: 'h1' }], ['plant', 9, 4], ['window', 16, 3]],
+      npcs: [[16, 13, 'haflinger', 'haflinger', 'Ich bin Greta, mir gehört der Heimathof. Anton pflügt für uns – wenn sein Rücken mitmacht. ;)', { mane: 'blond', face: -1 }]] },
+    haus2: { b: 2, name: 'Webstube', floor: '#D8C3A5', wall: '#8B6B4A',
+      items: [['loom', 8, 7], ['shelf', 19, 4.5, { v: 2 }], ['table', 18, 12], ['bed', 5, 15], ['chest', 21, 15.5, { id: 'h2' }], ['window', 13, 3]],
+      npcs: [[12, 10, 'pony', 'cremello', 'Ich bin Mina, die Weberin. Aus der Wolle hier mache ich die wärmsten Decken im Dorf.', { mane: 'lila', face: 1 }]] },
+    haus3: { b: 3, name: 'Haus der Dorfältesten', floor: '#B98B5E', wall: '#7A5232',
+      items: [['shelf', 5, 4.5, { v: 3 }], ['shelf', 9, 4.5, { v: 3 }], ['table', 15, 9, { map: 1 }], ['hearth', 21, 4], ['bed', 5, 14], ['chest', 21, 15, { id: 'h3' }], ['plant', 13, 4]],
+      npcs: [[17, 13, 'pony', 'apfelschimmel', 'Ich bin Moritz, Hildes Enkel. Oma erzählt immer von einem goldenen Altar tief unter der Erde …', { face: -1 }]] },
+    haus4: { b: 4, name: 'Familie Pünktchen', floor: '#E0C9A6', wall: '#9C7350',
+      items: [['bed', 5, 6], ['bed', 9, 6, { small: 1 }], ['toybox', 20, 6], ['table', 14, 12], ['chest', 21, 15, { id: 'h4' }], ['window', 15, 3], ['plant', 4, 15]],
+      npcs: [[17, 10, 'shetty', 'schecke', 'Ich bin Pünktchens Mama. Danke, dass du immer so nett zu meinem Kleinen bist :)', { face: -1 }]] },
+    haus5: { b: 5, name: 'Fischerhütte', floor: '#C2A67A', wall: '#6B4F35',
+      items: [['nets', 5, 4], ['nets', 20, 4], ['fishtrophy', 13, 3.4], ['table', 13, 11], ['bed', 20, 14], ['chest', 5, 15, { id: 'h5' }]],
+      npcs: [[10, 13, 'pony', 'schimmel', 'Mein Ole sitzt wieder am Waldsee und wartet auf seinen Gustav. Seit dreißig Jahren!', { mane: 'mint', face: 1 }]] },
+    haus6: { b: 6, name: 'Kräuterstube', floor: '#BFA27A', wall: '#5E4630', small: 1,
+      items: [['cauldron', 16, 6.5, { light: 70 }], ['herbrack', 5, 4], ['herbrack', 17, 4], ['shelf', 18, 11, { v: 4 }], ['chest', 4, 13, { id: 'h6' }]],
+      npcs: [[14, 12, 'pony', 'brauner', 'Ich bin Oma Berta. Bring mir eines Tages Kräuter aus allen Ecken des Königreichs – dann zeige ich dir, wie man Tränke braut.', { mane: 'natur', face: -1 }]] },
+    haus7: { b: 7, name: 'Brunos Stube', floor: '#C9A46A', wall: '#7A5232', small: 1,
+      items: [['weights', 6, 6], ['shelf', 16, 4.5, { v: 1 }], ['bed', 16, 12], ['table', 8, 12], ['chest', 4, 13, { id: 'h7' }]],
+      npcs: [[11, 9, 'kaltblut', 'brauner', 'Bruno hier! Weißt du noch, die Nacht, als die Esel kamen? Ohne dich wären wir verloren gewesen.', { face: 1 }]] },
+  };
+  for (const [id, H0] of Object.entries(HOUSES)) {
+    const bb = BUILD[H0.b], dc = (bb.x0 + bb.x1) / 2, W2 = H0.small ? 22 : 26, H2 = H0.small ? 17 : 20, cx = Math.floor(W2 / 2);
+    REG.heimat.exits.push({ to: id, x0: Math.round(dc) - 1, x1: Math.round(dc), y0: bb.y1, y1: bb.y1, in: [dc, bb.y1 + 1.25] });
+    REG[id] = {
+      name: H0.name, icon: '🚪', short: H0.name, w: W2, h: H2, inside: true, hideTp: true, col: { [WALL]: H0.wall, [PATH]: H0.floor, [CARPET]: '#B03A48' },
+      exits: [{ to: 'heimat', x0: cx - 1, x1: cx + 1, y0: H2 - 1, y1: H2 - 1, in: [cx + 0.5, H2 - 3.6] }],
+      build() {
+        newMap(this.w, this.h, WALL);
+        for (let y = 3; y < H2 - 2; y++) for (let x = 2; x < W2 - 2; x++) put(x, y, PATH);
+        for (let y = H2 - 2; y < H2; y++) for (let x = cx - 1; x <= cx + 1; x++) put(x, y, PATH);
+        for (let y = Math.floor(H2 / 2) - 1; y <= Math.floor(H2 / 2) + 2; y++) for (let x = cx - 3; x <= cx + 3; x++) put(x, y, CARPET);
+        objs.push({ k: 'iwall', x: W2 / 2 * TS, y: 3 * TS, w: (W2 - 4) * TS, col: H0.wall });
+        for (const [k, x, y, ex] of H0.items) addO(k, x, y, Object.assign({ r: k === 'window' || k === 'fishtrophy' ? 0 : 14 }, ex || {}));
+        for (const [lx] of [[5], [W2 - 5]]) addO('lantern', lx, 3.2, { light: 120, r: 0 });
+        for (const [x, y, br, co, tk, ex] of H0.npcs) npc(x, y, br, co, tk, ex);
+      },
+    };
+  }
+
   REG.nord.exits.push({ to: 'eishoehle', x0: 79, x1: 81, y0: 11, y1: 11, in: [80, 14] });
   REG.pass.exits.push({ to: 'stollen', x0: 67, x1: 69, y0: 30, y1: 30, in: [68, 33] });
   REG.moor.exits.push({ to: 'ruinen', x0: 57, x1: 59, y0: 58, y1: 58, in: [58, 55.5] });
@@ -10491,6 +10677,7 @@ const WELT_PHASE = 'RPG 1';
       npc(58.5, 47, 'shetty', 'tiger', '', { face: -1, quest: 'fohlen', when: 'frei' });
       objs.push({ k: 'pickup', kind: 'ball', id: 'ball', x: 53.25 * TS, y: 42.25 * TS, when: 'side:fohlen:1' });
       npc(52, 64.5, 'kaltblut', 'fuchs', '', { face: -1, quest: 'pflug', when: 'frei', facemark: 'blesse' });
+      npc(21, 50.7, 'pony', 'falbe', '', { face: 1, quest: 'fischer', when: 'frei' }); addO('bucket', 19.8, 50.9, { r: 6 });
       { const f = findArea(44, 72, 7, 4); if (f) { const fo = { k: 'plowfield', x0: f[0], x1: f[1] - 1, y0: f[2] - 4, y1: f[2] - 1 }; fo.x = (f[0] + f[1]) / 2 * TS; fo.y = fo.y0 * TS; fo.total = (fo.x1 - fo.x0 + 1) * (fo.y1 - fo.y0 + 1); objs.push(fo); blk(f[0] - 1, f[2] - 5, f[1] + 1, f[2] + 1); } }
       for (const [tx, ty] of K1.trees) addO('tree', tx, ty, { v: 2, r: 8 });
       K1.apples.forEach(([tx, ty], i) => objs.push({ k: 'pickup', kind: 'apple', id: 'a' + i, x: tx * TS, y: ty * TS, when: 'k1:1' }));
@@ -10936,14 +11123,27 @@ const WELT_PHASE = 'RPG 1';
         const at = findSpot(sp.at[0], sp.at[1], [GRASS, MEADOW, SNOW, SAND, MUD, FAIRY, DARK, MOUNT, CAVE, ICE, PATH, STONE, CASTLE, CARPET, FOREST, FARM, BRIDGE], 8);
         if (at) objs.push({ k: 'foe', sp, x: at[0] * TS, y: at[1] * TS, foe: true, when: sp.when });
       }
+      // Kräuter je Gelände (nur Oberfläche)
+      if (!def.cave && !def.inside && !def.secret) {
+        const HT = { [GRASS]: 'wiese', [MEADOW]: 'wiese', [FOREST]: 'wald', [SNOW]: 'schnee', [MOUNT]: 'berg', [MUD]: 'moor', [BOG]: 'moor', [SAND]: 'strand', [FAIRY]: 'feen', [DARK]: 'dunkel' };
+        const HALLOW = { heimat: ['wiese', 'wald'], burg: ['wiese', 'wald'], kueste: ['strand', 'wiese', 'wald'], moor: ['moor', 'wald', 'dunkel'], feenwald: ['feen', 'wald', 'dunkel'], nord: ['schnee', 'wald'], pass: ['berg', 'schnee'] };
+        let n = 0;
+        for (let k = 0; k < 900 && n < 16; k++) {
+          const tx = 2 + Math.floor(hash(k, 7, 91) * (MW - 4)), ty = 2 + Math.floor(hash(k, 13, 57) * (MH - 4)), tt = T(tx, ty), grp = HT[tt];
+          if (!grp || BLK[ty * MW + tx] || !RPG.HERB_BY[grp] || (HALLOW[REGION.id] && !HALLOW[REGION.id].includes(grp))) continue;
+          if (objs.some(o => Math.abs(o.x - (tx + 0.5) * TS) < 3 * TS && Math.abs(o.y - (ty + 0.5) * TS) < 3 * TS && o.k === 'herb')) continue;
+          const list = RPG.HERB_BY[grp], kind = list[Math.floor(hash(tx, ty, 5) * list.length)];
+          objs.push({ k: 'herb', kind, id: `${REGION.id}:${tx}:${ty}`, x: (tx + 0.5) * TS, y: (ty + 0.6) * TS }); n++;
+        }
+      }
       // Natur-Deko, die auf neu angelegten Wegen/Zäunen steht, wieder entfernen
-      const NAT = new Set(['tree', 'pine', 'bush', 'rock', 'bigtree', 'mushroom', 'deadtree', 'reed', 'flowerglow', 'palm', 'shell', 'snowman', 'crystal', 'icicle', 'bones', 'ember']);
+      const NAT = new Set(['herb', 'tree', 'pine', 'bush', 'rock', 'bigtree', 'mushroom', 'deadtree', 'reed', 'flowerglow', 'palm', 'shell', 'snowman', 'crystal', 'icicle', 'bones', 'ember']);
       const CLR = objs.filter(o => o.k === 'treehouse' || o.k === 'fairytree' || o.k === 'npc' || o.k === 'target').map(o => [o.x, o.y, o.k === 'treehouse' || o.k === 'fairytree' ? 3.4 * TS : 1.4 * TS]);
       objs = objs.filter(o => !NAT.has(o.k) || !CLR.some(([cx, cy, cr]) => Math.abs(o.x - cx) < cr && o.y - cy < TS * 1.2 && cy - o.y < cr * 0.9));
       objs = objs.filter(o => { if (!NAT.has(o.k)) return true; const tt = T(Math.floor(o.x / TS), Math.floor(o.y / TS)); return tt !== PATH && tt !== BRIDGE && tt !== RAMP && tt !== FENCE && tt !== STONE; });
       if (!def.secret && !def.inside) for (const e of def.exits) if (!REG[e.to].secret) objs.push({ k: 'exitsign', x: (e.in[0] + (e.in[0] > MW - 10 ? -2 : 1.8)) * TS, y: (e.in[1] + 0.5) * TS, txt: (e.to === 'mine2' || e.to === 'mine3' ? '↓ ' : e.to === 'mine1' && id !== 'heimat' ? '↑ ' : '') + REG[e.to].short, r: 6 });
       finalize();
-      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
+      REGCACHE[REGION.id] = { tiles, plat, objs, buckets, mini, MW, MH, RAILS, talk: objs.filter(o => o.talk), rest: objs.filter(o => o.k === 'restpt' || o.rest), foes: objs.filter(o => o.foe), mirrors: objs.filter(o => o.k === 'mirror'), pickups: objs.filter(o => o.k === 'pickup'), shops: objs.filter(o => o.k === 'shopdoor'), quests: objs.filter(o => o.quest && o.quest !== 'elder'), herbs: objs.filter(o => o.k === 'herb'), chests: objs.filter(o => o.k === 'chest'), plows: objs.filter(o => o.k === 'plowfield'), ores: objs.filter(o => o.k === 'ore' || o.k === 'pickrock'), elder: objs.filter(o => o.quest === 'elder') };
     }
     const c = REGCACHE[REGION.id];
     ({ tiles, plat, objs, buckets, mini, MW, MH, RAILS } = c);
@@ -11073,6 +11273,22 @@ const WELT_PHASE = 'RPG 1';
         return true;
       }
       case 'shopdoor': c.fillStyle = '#A0714B'; c.beginPath(); c.ellipse(x, y, 14, 5, 0, 0, 7); c.fill(); c.fillStyle = `rgba(255,212,59,${0.5 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 2, 3, 0, 7); c.fill(); return true;
+      case 'iwall': { const X = x - o.w / 2; c.fillStyle = o.col; c.fillRect(X, y - 70, o.w, 70); c.fillStyle = 'rgba(255,255,255,.07)'; for (let k = 0; k < o.w; k += 24) c.fillRect(X + k, y - 70, 2, 70); c.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 4; k++) c.fillRect(X, y - 66 + k * 17, o.w, 1.5); c.fillStyle = '#4A2F1B'; c.fillRect(X, y - 8, o.w, 8); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(X, y, o.w, 6); return true; }
+      case 'bed': { const w = o.small ? 30 : 44; sh(w * 0.6, 6); c.fillStyle = '#8B5A2B'; rr(c, x - w / 2, y - 30, w, 30, 5); c.fill(); c.fillStyle = '#F8F9FA'; rr(c, x - w / 2 + 3, y - 28, w - 6, 12, 4); c.fill(); c.fillStyle = ['#4DABF7', '#F783AC', '#69DB7C', '#FFD43B'][o.v % 4]; rr(c, x - w / 2 + 3, y - 18, w - 6, 15, 4); c.fill(); c.fillStyle = '#6B4320'; c.fillRect(x - w / 2, y - 40, 5, 40); return true; }
+      case 'table': sh(26, 7); c.fillStyle = '#6B4320'; c.fillRect(x - 20, y - 18, 4, 18); c.fillRect(x + 16, y - 18, 4, 18); c.fillStyle = '#A0714B'; rr(c, x - 26, y - 26, 52, 10, 3); c.fill(); if (o.map) { c.fillStyle = '#F4E3C1'; c.fillRect(x - 14, y - 30, 26, 8); c.strokeStyle = '#C92A2A'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 10, y - 26); c.lineTo(x + 6, y - 28); c.stroke(); } else { c.fillStyle = '#FFF'; c.beginPath(); c.ellipse(x - 8, y - 27, 5, 2, 0, 0, 7); c.fill(); c.fillStyle = '#E03131'; c.beginPath(); c.arc(x + 9, y - 29, 3, 0, 7); c.fill(); } return true;
+      case 'shelf': { sh(22, 5); c.fillStyle = '#6B4320'; c.fillRect(x - 22, y - 56, 44, 56); c.fillStyle = '#4A2F1B'; for (let k = 0; k < 3; k++) c.fillRect(x - 20, y - 52 + k * 17, 40, 14); const cols = [['#E03131', '#1C7ED6', '#FCC419', '#2F9E44'], ['#F8F9FA', '#CED4DA', '#E9ECEF'], ['#D0BFFF', '#B197FC', '#9775FA'], ['#C92A2A', '#364FC7', '#2B8A3E', '#E67700'], ['#8CE99A', '#FFE066', '#FFA8A8']][o.v || 0]; for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) { c.fillStyle = cols[(j + k) % cols.length]; c.fillRect(x - 18 + j * 6, y - 50 + k * 17 + (j % 2) * 2, 5, 12 - (j % 2) * 2); } return true; }
+      case 'hearth': sh(26, 6); c.fillStyle = '#868E96'; rr(c, x - 26, y - 46, 52, 46, 4); c.fill(); c.fillStyle = '#495057'; rr(c, x - 16, y - 30, 32, 30, 10); c.fill(); c.fillStyle = `rgba(255,${140 + Math.sin(t * 8) * 30 | 0},40,.95)`; c.beginPath(); c.moveTo(x - 10, y - 2); c.quadraticCurveTo(x - 6, y - 22 - Math.sin(t * 9) * 3, x, y - 12); c.quadraticCurveTo(x + 6, y - 24 + Math.sin(t * 7) * 3, x + 10, y - 2); c.fill(); c.fillStyle = '#6B4320'; c.fillRect(x - 30, y - 50, 60, 6); return true;
+      case 'chest': { const op = RPG.chestOpen(o.id); sh(18, 5); c.fillStyle = '#8B5A2B'; rr(c, x - 16, y - 20, 32, 20, 3); c.fill(); c.fillStyle = '#A0714B'; if (op) { c.beginPath(); c.moveTo(x - 16, y - 20); c.lineTo(x - 12, y - 34); c.lineTo(x + 20, y - 34); c.lineTo(x + 16, y - 20); c.fill(); } else { rr(c, x - 17, y - 28, 34, 10, 5); c.fill(); c.fillStyle = `rgba(255,224,102,${0.4 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 36, 4, 0, 7); c.fill(); } c.fillStyle = '#FCC419'; c.fillRect(x - 3, y - 22, 6, 6); return true; }
+      case 'plant': sh(10, 4); c.fillStyle = '#C2410C'; rr(c, x - 8, y - 14, 16, 14, 3); c.fill(); c.fillStyle = '#40C057'; for (const [dx, dy, r] of [[-5, -20, 6], [5, -21, 6], [0, -27, 6]]) { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fill(); } return true;
+      case 'window': c.fillStyle = '#6B4320'; c.fillRect(x - 18, y - 36, 36, 28); c.fillStyle = '#A5D8FF'; c.fillRect(x - 15, y - 33, 30, 22); c.strokeStyle = '#6B4320'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 33); c.lineTo(x, y - 11); c.moveTo(x - 15, y - 22); c.lineTo(x + 15, y - 22); c.stroke(); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x - 13, y - 31, 6, 4); return true;
+      case 'loom': sh(24, 6); c.strokeStyle = '#6B4320'; c.lineWidth = 4; c.strokeRect(x - 24, y - 44, 48, 40); c.strokeStyle = '#E599F7'; c.lineWidth = 1.2; for (let k = 0; k < 9; k++) { c.beginPath(); c.moveTo(x - 20 + k * 5, y - 42); c.lineTo(x - 20 + k * 5, y - 8); c.stroke(); } c.fillStyle = '#BE4BDB'; c.fillRect(x - 21, y - 22, 42, 12); return true;
+      case 'toybox': sh(18, 5); c.fillStyle = '#4DABF7'; rr(c, x - 16, y - 20, 32, 20, 3); c.fill(); c.fillStyle = '#FA5252'; c.beginPath(); c.arc(x - 6, y - 23, 6, 0, 7); c.fill(); c.fillStyle = '#FFD43B'; c.fillRect(x + 2, y - 30, 10, 10); c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 8, y - 25, 1.5, 0, 7); c.fill(); return true;
+      case 'nets': c.strokeStyle = '#8B6B4A'; c.lineWidth = 1.2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(x - 20 + k * 8, y - 40); c.quadraticCurveTo(x - 16 + k * 8, y - 20, x - 20 + k * 8, y - 6); c.stroke(); } for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x - 22, y - 36 + k * 9); c.quadraticCurveTo(x, y - 30 + k * 9, x + 22, y - 36 + k * 9); c.stroke(); } c.fillStyle = '#FA5252'; c.beginPath(); c.arc(x + 14, y - 14, 4, 0, 7); c.fill(); return true;
+      case 'fishtrophy': c.fillStyle = '#6B4320'; rr(c, x - 26, y - 40, 52, 26, 4); c.fill(); c.fillStyle = '#748F5C'; c.beginPath(); c.moveTo(x - 20, y - 27); c.quadraticCurveTo(x - 4, y - 40, x + 12, y - 30); c.lineTo(x + 20, y - 36); c.lineTo(x + 18, y - 27); c.lineTo(x + 20, y - 18); c.lineTo(x + 12, y - 24); c.quadraticCurveTo(x - 4, y - 14, x - 20, y - 27); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 14, y - 28, 1.6, 0, 7); c.fill(); return true;
+      case 'cauldron': sh(22, 7); c.fillStyle = '#343A40'; c.beginPath(); c.ellipse(x, y - 14, 22, 16, 0, 0, 7); c.fill(); c.fillStyle = '#69DB7C'; c.beginPath(); c.ellipse(x, y - 26, 18, 5, 0, 0, 7); c.fill(); c.fillStyle = `rgba(105,219,124,${0.5 + Math.sin(t * 3) * 0.3})`; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 8 + k * 8, y - 34 - ((t * 20 + k * 9) % 22), 3, 0, 7); c.fill(); } c.fillStyle = '#E8590C'; c.fillRect(x - 12, y - 2, 24, 3); return true;
+      case 'herbrack': c.fillStyle = '#6B4320'; c.fillRect(x - 24, y - 44, 48, 4); for (let k = 0; k < 5; k++) { const hx = x - 20 + k * 10; c.strokeStyle = '#8B6B4A'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx, y - 40); c.lineTo(hx, y - 34); c.stroke(); c.fillStyle = ['#8CB89A', '#FFF3BF', '#5C7CFA', '#D0BFFF', '#94D82D'][k]; c.beginPath(); c.moveTo(hx - 4, y - 34); c.lineTo(hx + 4, y - 34); c.lineTo(hx, y - 20); c.closePath(); c.fill(); } return true;
+      case 'weights': sh(20, 5); c.fillStyle = '#495057'; c.fillRect(x - 18, y - 8, 36, 4); for (const s2 of [-1, 1]) { c.fillStyle = '#212529'; c.beginPath(); c.arc(x + s2 * 16, y - 6, 8, 0, 7); c.fill(); } c.fillStyle = '#868E96'; rr(c, x - 6, y - 16, 12, 10, 2); c.fill(); return true;
+      case 'herb': { const done = RPG.gathered(o.id); const m = RPG.MATS[o.kind]; sh(8, 3); c.strokeStyle = '#2F9E44'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - (done ? 6 : 14)); c.moveTo(x, y - 4); c.lineTo(x - 6, y - 10); c.moveTo(x, y - 5); c.lineTo(x + 6, y - 11); c.stroke(); if (!done) { c.fillStyle = m.c; for (const [dx, dy] of [[0, -16], [-6, -12], [6, -13]]) { c.beginPath(); c.arc(x + dx, y + dy, 3.6, 0, 7); c.fill(); } c.fillStyle = `rgba(255,255,255,${0.35 + Math.sin(t * 3 + x) * 0.3})`; c.beginPath(); c.arc(x, y - 16, 1.4, 0, 7); c.fill(); } return true; }
       case 'bones': c.strokeStyle = '#E9ECEF'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 8, y - 2); c.lineTo(x + 8, y - 6); c.moveTo(x - 4, y - 8); c.lineTo(x + 4, y); c.stroke(); return true;
       case 'altar': { if (o.big) { c.save(); c.translate(x, y); c.scale(1.6, 1.6); c.translate(-x, -y); } sh(24); c.fillStyle = '#495057'; c.fillRect(x - 24, y - 20, 48, 20); c.fillStyle = '#6C757D'; c.fillRect(x - 28, y - 26, 56, 8); c.strokeStyle = '#9775FA'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x - 14 + k * 14, y - 10, 4, 0, 7); c.stroke(); } c.fillStyle = `rgba(151,117,250,${0.35 + Math.sin(t * 1.5) * 0.25})`; c.beginPath(); c.ellipse(x, y - 30, 10, 4, 0, 0, 7); c.fill(); if (o.big) { c.fillStyle = `rgba(190,150,255,${0.18 + Math.sin(t * 1.2) * 0.1})`; c.beginPath(); c.moveTo(x - 10, y - 30); c.lineTo(x - 30, y - 140); c.lineTo(x + 30, y - 140); c.lineTo(x + 10, y - 30); c.closePath(); c.fill(); c.restore(); } return true; }
       case 'crack': c.fillStyle = '#120E0C'; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 2, y - 50); c.lineTo(x + 4, y - 20); c.lineTo(x + 8, y); c.closePath(); c.fill(); return true;
@@ -11113,7 +11329,7 @@ const WELT_PHASE = 'RPG 1';
     const c = cv.getContext('2d');
     c.scale(CS, CS); c.translate(-bx * S0, -by * S0);
     const x0 = bx * CH - 1, y0 = by * CH - 1, x1 = bx * CH + CH + 1, y1 = by * CH + CH + 1;
-    c.fillStyle = colOf(DEEP); c.fillRect(bx * S0, by * S0, S0, S0);
+    c.fillStyle = REGION.def.inside ? '#2B1D12' : colOf(DEEP); c.fillRect(bx * S0, by * S0, S0, S0);
     // Flächen nach Rang, mit runden Rändern (wirken natürlicher)
     for (let cls = 1; cls <= 6; cls++) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
       const t = T(x, y); if (t < 0 || CLS[t] !== cls) continue;
@@ -11510,7 +11726,7 @@ const WELT_PHASE = 'RPG 1';
   function saveSeen(id, bits) { let s = ''; for (let i = 0; i < bits.length; i++) s += String.fromCharCode(bits[i]); seenStore()[id] = MW + 'x' + MH + ':' + btoa(s); }
 
   // Nur diese Orte gehören schon zur Geschichte – alle anderen Übergänge sind zu (Teleport geht weiter)
-  const STORY_OPEN = new Set(['heimat', 'scheune', 'mine1', 'nord']);
+  const STORY_OPEN = new Set(['heimat', 'scheune', 'mine1', 'nord', 'haus1', 'haus2', 'haus3', 'haus4', 'haus5', 'haus6', 'haus7']);
   const lockText = to => /^mine|tiefe|tempel/.test(to) ? 'Die Leiter nach unten ist morsch und abgesperrt. Hier geht es noch nicht weiter.' : /hoehle|stollen|ruinen|turm|thronsaal|elfenhain/.test(to) ? 'Der Eingang ist mit Geröll verschüttet. Hier geht es noch nicht weiter.' : 'Umgestürzte Bäume und Geröll versperren den Weg. Hier geht es später weiter.';
   // ---------- Abenteuer-Inventar ----------
   const ITEMS = {
@@ -11546,15 +11762,18 @@ const WELT_PHASE = 'RPG 1';
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
-    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>';
+    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).filter(id => !REG[id].hideTp).map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>';
     a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); tpEl.classList.toggle('show'); Snd.play('click'); });
     // Pony-Fenster: Charakter · Ausrüstung (mit Taschen, Ziehen aufs Pferd) · Baum
-    const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '';
+    const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '', invWho = 'held';
+    const compDef = id => RPG.COMPANIONS_DEF().find(c => c.id === id);
+    const compLook = c => ({ name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {} });
+    const whoEq = () => { const R = rpg(); if (invWho === 'held') return R.equip; R.cequip = R.cequip || {}; return (R.cequip[invWho] = R.cequip[invWho] || {}); };
     const SLOTPOS = { sattel: [37, 45], ruestung: [57, 66], amulett: [70, 49], hufe: [52, 91], waffe: [24, 67] };
     const bagItems = () => {
       const R = rpg(), eq = S.horse.equip || {}, list = [];
       for (const sd of S.saddles || []) if (sd.id !== eq.sattel) list.push({ kind: 'sattel', id: sd.id, slot: 'sattel', name: sd.name || 'Sattel', sd });
-      const worn = Object.values(R.equip);
+      const worn = RPG.wornAll();
       for (const g of R.gear || []) if (!worn.includes(g.uid)) list.push({ kind: 'gear', id: g.uid, slot: RPG.BASES[g.b].slot, name: g.name, g });
       for (const it of R.items) { const d = itemDef(it.id) || { name: it.id, icon: '❔' }; if (!worn.includes(it.id)) list.push({ kind: 'item', id: it.id, slot: d.slot || null, name: d.name, icon: d.icon, desc: d.desc }); }
       for (const [k, n] of Object.entries(R.mats || {})) if (n > 0) list.push({ kind: 'mat', id: k, slot: null, name: RPG.MATS[k].n, n, desc: `${n} Stück. Im Laden je ${RPG.MATS[k].val} Münzen wert.` });
@@ -11562,8 +11781,8 @@ const WELT_PHASE = 'RPG 1';
     };
     const slotItem = sl => {
       const eq = S.horse.equip || {}, R = rpg();
-      if (sl === 'sattel') { const sd = (S.saddles || []).find(x => x.id === eq.sattel); return sd ? { kind: 'sattel', id: sd.id, name: sd.name || 'Sattel', sd } : null; }
-      const id = R.equip[sl]; if (!id) return null; const g = RPG.gearOf(id); if (g) return { kind: 'gear', id, slot: sl, name: g.name, g };
+      if (sl === 'sattel') { if (invWho !== 'held') return null; const sd = (S.saddles || []).find(x => x.id === eq.sattel); return sd ? { kind: 'sattel', id: sd.id, name: sd.name || 'Sattel', sd } : null; }
+      const id = whoEq()[sl]; if (!id) return null; const g = RPG.gearOf(id); if (g) return { kind: 'gear', id, slot: sl, name: g.name, g };
       const d = itemDef(id) || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
     };
     const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : it.kind === 'gear' ? RPG.gearIcon(it.g, w) : it.kind === 'mat' ? `<span class="ii-mat">${RPG.matIcon(it.id, w)}<b>${it.n}</b></span>` : `<span class="ii">${it.icon || '❔'}</span>`;
@@ -11610,9 +11829,12 @@ const WELT_PHASE = 'RPG 1';
           ${G.cls ? '' : '<p class="pc-note">Die echte Klasse wählst du nach dem Prolog in der Scheune.</p>'}`;
       } else if (invTab === 'ausr') {
         const bag = bagItems(), cells = Math.max(10, Math.ceil(bag.length / 2) * 2);
-        body = `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
-          <div class="eq-horse"><div class="eq-stage">${horseSVG(S.horse, { anim: false, mood: 'happy' })}
-          ${SLOTS.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
+        const comps = (RPG.st().companions || []).map(compDef).filter(Boolean); if (invWho !== 'held' && !comps.some(c => c.id === invWho)) invWho = 'held';
+        const who = invWho === 'held' ? null : compDef(invWho), look = who ? compLook(who) : S.horse, slots = who ? SLOTS.filter(x => x.id !== 'sattel') : SLOTS;
+        const whoRow = comps.length ? `<div class="eq-who">${[['held', S.horse.name || 'Held', S.horse]].concat(comps.map(c => [c.id, c.name, compLook(c)])).map(([id, n, lk]) => `<button data-who="${id}" class="${invWho === id ? 'on' : ''}"><img src="${RPG.ponyImg(lk)}"><span>${esc(n)}</span><small>${id === 'held' ? (RPG.st().cls ? RPG.CLS[RPG.st().cls].n : 'Abenteurer') : RPG.CLS[compDef(id).cls].n}</small></button>`).join('')}</div>` : '';
+        body = whoRow + `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
+          <div class="eq-horse"><div class="eq-stage">${horseSVG(look, { anim: false, mood: 'happy' })}
+          ${slots.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
           <div class="eq-info">${invInfo || 'Zieh einen Gegenstand aus den Taschen auf den passenden Platz am Pferd. Antippen zeigt, was es ist.'}</div>`;
       } else {
         body = `<div class="tz">${RPG.treeHTML()}</div>`;
@@ -11632,13 +11854,15 @@ const WELT_PHASE = 'RPG 1';
     }
     const equip = (it, sl) => {
       if (it.slot !== sl) { invInfo = `${it.name} passt nicht auf „${SLOTS.find(x => x.id === sl).name}“.`; Snd.play('nope'); return; }
-      if (it.kind === 'gear') { const why = RPG.canWear(it.g, RPG.st().cls); if (why) { invInfo = why; Snd.play('nope'); return; } }
-      if (it.kind === 'sattel') { S.horse.equip = S.horse.equip || {}; S.horse.equip.sattel = it.id; } else rpg().equip[sl] = it.id;
+      const cls = invWho === 'held' ? RPG.st().cls : compDef(invWho).cls;
+      if (invWho !== 'held' && it.kind !== 'gear') { invInfo = 'Begleiter tragen nur Ausrüstung (Waffen, Rüstungen, Hufeisen, Amulette).'; Snd.play('nope'); return; }
+      if (it.kind === 'gear') { const why = RPG.canWear(it.g, cls); if (why) { invInfo = why; Snd.play('nope'); return; } }
+      if (it.kind === 'sattel') { S.horse.equip = S.horse.equip || {}; S.horse.equip.sattel = it.id; } else whoEq()[sl] = it.id;
       save(); SPR = buildSprites(dpr); invInfo = `${it.name} angelegt.`; Snd.play('sparkle');
     };
     const unequip = sl => {
       const it = slotItem(sl); if (!it) return;
-      if (sl === 'sattel') delete S.horse.equip.sattel; else delete rpg().equip[sl];
+      if (sl === 'sattel') delete S.horse.equip.sattel; else delete whoEq()[sl];
       save(); SPR = buildSprites(dpr); invInfo = `${it.name} abgelegt – liegt wieder in den Taschen.`; Snd.play('click');
     };
     let drag = null, godTaps = [];
@@ -11646,6 +11870,7 @@ const WELT_PHASE = 'RPG 1';
     invEl.addEventListener('pointerdown', e => {
       e.stopPropagation();
       const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; invInfo = ''; renderInv(); Snd.play('click'); return; }
+      const wb = e.target.closest('[data-who]'); if (wb) { invWho = wb.dataset.who; invInfo = ''; renderInv(); Snd.play('click'); return; }
       if (e.target === invEl || e.target.closest('.wl-invclose')) { invEl.classList.remove('show'); return; }
       if (invTab === 'baum' && RPG.treeClick(e)) { renderInv(); return; }
       const gp = e.target.closest('[data-god]');
@@ -11699,7 +11924,7 @@ const WELT_PHASE = 'RPG 1';
       fctx = fog.getContext('2d'); fctx.fillStyle = 'rgba(28,30,48,.88)'; fctx.fillRect(0, 0, MW, MH);
       for (let i = 0; i < MW * MH; i++) if (seen[i >> 3] & (1 << (i & 7))) fctx.clearRect(i % MW, Math.floor(i / MW), 1, 1);
       miniC.width = MW; miniC.height = MH;
-      a.style.background = REGION.def.cave ? '#1E1814' : colOf(DEEP);
+      a.style.background = REGION.def.cave ? '#1E1814' : REGION.def.inside ? '#2B1D12' : colOf(DEEP);
     }
     let titleT = 0;
     const showTitle = () => { titleEl.textContent = REGION.def.name; titleEl.classList.add('show'); titleT = 2.6; };
@@ -11787,7 +12012,7 @@ const WELT_PHASE = 'RPG 1';
         const back = (!e.tp && REGION.def.exits.find(x => x.to === from)) || REGION.def.exits[0];
         H.x = (back.in[0] + 0.5) * TS; H.y = (back.in[1] + 0.5) * TS;
         Music.set(REGION.def.music || 'wander');
-        camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
+        camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = MH * TS < VH ? (MH * TS - VH) / 2 - 20 : Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
         setupFog(); region = ''; first = true;
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; save();
         showTitle();
@@ -11803,7 +12028,7 @@ const WELT_PHASE = 'RPG 1';
         fadeEl.classList.add('on');
         setTimeout(() => {
           saveSeen(REGION.id, seen); loadRegion(id); H.x = tx * TS; H.y = ty * TS; H.vx = H.vy = 0;
-          camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
+          camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = MH * TS < VH ? (MH * TS - VH) / 2 - 20 : Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
           setupFog(); region = ''; first = true; Music.set(REGION.def.music || 'wander');
           S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y), rast: (S.welt || {}).rast }; save();
           setTimeout(() => { fadeEl.classList.remove('on'); res(); }, 150);
@@ -11819,10 +12044,11 @@ const WELT_PHASE = 'RPG 1';
       });
     }
     async function startProlog() { await RPG.prolog(advApi); prologBtn.style.display = 'none'; }
-    const actEl = a.querySelector('.wl-act'); let actOre = null;
+    const actEl = a.querySelector('.wl-act'); let actOre = null; const FISHSPOT = { fish: true };
     actEl.addEventListener('pointerdown', e => {
       e.stopPropagation(); const o = actOre; if (!o || busy) return;
       busy = true; H.vx = H.vy = 0; joy = null; actEl.classList.remove('show');
+      if (o === FISHSPOT) { RPG.fish(advApi, REGION.id).then(m => { busy = false; actOre = null; if (m) say(m); }); return; }
       RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); });
     });
     function rest(o) {
@@ -11886,7 +12112,7 @@ const WELT_PHASE = 'RPG 1';
       // Kamera folgt weich
       const lx = H.vx * 0.35, ly = H.vy * 0.35;
       camX += (H.x + lx - VW / 2 - camX) * Math.min(1, dt * 5); camY += (H.y + ly - VH * 0.55 - camY) * Math.min(1, dt * 5);
-      camX = Math.max(0, Math.min(MW * TS - VW, camX)); camY = Math.max(0, Math.min(MH * TS - VH, camY));
+      camX = MW * TS < VW ? (MW * TS - VW) / 2 : Math.max(0, Math.min(MW * TS - VW, camX)); camY = MH * TS < VH ? (MH * TS - VH) / 2 - 20 : Math.max(0, Math.min(MH * TS - VH, camY));
       // Anzeige
       const rg = regionAt(ctx0, cty0);
       // erkunden, Tore, Sprechblase
@@ -11917,6 +12143,8 @@ const WELT_PHASE = 'RPG 1';
         }
         for (const o of REGCACHE[REGION.id].pickups) if (RPG.when(o.when) && Math.hypot(H.x - o.x, H.y - (o.y - 6)) < 30) { const m = RPG.pick(o.id); if (m) { say(m); Snd.play('coin'); } }
         for (const o of REGCACHE[REGION.id].quests) { if (o.when && !RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 52 && !o.near) { o.near = true; advApi.busy(true); RPG.sideTalk(advApi, o.quest).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
+        for (const o of REGCACHE[REGION.id].chests) if (Math.hypot(H.x - o.x, H.y - o.y) < 36) { const m = RPG.chest(o.id); if (m) { say(m); Snd.play('sparkle'); } }
+        for (const o of REGCACHE[REGION.id].herbs) if (Math.hypot(H.x - o.x, H.y - o.y) < 24) { const m = RPG.gather(o.id, o.kind); if (m) { say(m); Snd.play('pop'); } }
         for (const o of REGCACHE[REGION.id].plows) if (H.gait && ctx0 >= o.x0 && ctx0 <= o.x1 && cty0 >= o.y0 && cty0 <= o.y1) { const m = RPG.plow(ctx0 + ',' + cty0, o.total); if (m) { say(m); Snd.play('win'); } else if ((RPG.side().plowN || 0) % 7 === 1) Snd.play('scrape'); }
         for (const o of REGCACHE[REGION.id].elder) { if (!RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 56 && !o.near) { o.near = true; advApi.busy(true); RPG.elder(advApi).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
         for (const o of REGCACHE[REGION.id].mirrors) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 40 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; RPG.mirror(a).then(v => { busy = false; if (v) say(v === 'reset' ? 'Deine Fähigkeitspunkte sind wieder frei. Verteile sie im Pony-Fenster unter „Baum“.' : 'Neue Klasse: ' + RPG.CLS[RPG.st().cls].n + '. Punkte sind wieder frei.'); }); } else if (d > 90) o.near = false; }
@@ -11925,7 +12153,8 @@ const WELT_PHASE = 'RPG 1';
             if (o.k === 'pickrock') { if (d < 44 && !hasItem('spitzhacke')) { rpg().items.push({ id: 'spitzhacke' }); save(); Snd.play('sparkle'); say('Du ziehst die alte Spitzhacke aus dem Stein! Jetzt kannst du Erze abbauen.'); } continue; }
             if (!o.oid) o.oid = `${REGION.id}:${Math.round(o.x)}:${Math.round(o.y)}:${o.v}`;
             if (d < bd) { bd = d; best = o; } }
-          if (best !== actOre) { actOre = best; if (best) { const why = RPG.oreState(best.oid, best.v, REGION.id); actEl.textContent = why ? (RPG.MATS[best.v] || { n: 'Erz' }).n : (RPG.MATS[best.v] || { n: 'Erz' }).n + ' abbauen'; actEl.dataset.why = why; } }
+          if (!best && !REGION.def.cave && !REGION.def.inside && hasItem('angel')) { const [hx, hy] = tileAt(H.x, H.y - 6); let w = false; for (let dy = -2; dy <= 2 && !w; dy++) for (let dx = -2; dx <= 2; dx++) if (T(hx + dx, hy + dy) === DEEP || T(hx + dx, hy + dy) === SHALLOW) { w = true; break; } if (w) best = FISHSPOT; }
+          if (best !== actOre) { actOre = best; if (best) { const why = best === FISHSPOT ? '' : RPG.oreState(best.oid, best.v, REGION.id); if (best === FISHSPOT) actEl.textContent = 'Angeln'; else { actEl.textContent = why ? (RPG.MATS[best.v] || { n: 'Erz' }).n : (RPG.MATS[best.v] || { n: 'Erz' }).n + ' abbauen'; actEl.dataset.why = why; } } }
           actEl.classList.toggle('show', !!actOre && !busy); }
         for (const o of REGCACHE[REGION.id].rest) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 34 && !o.near) { o.near = true; rest(o); } else if (d > 90) o.near = false; }
       }
@@ -11939,7 +12168,7 @@ const WELT_PHASE = 'RPG 1';
     function draw() {
       const c = ctx, cx = Math.round(camX * dpr) / dpr, cy = Math.round(camY * dpr) / dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.fillStyle = REGION.def.cave ? '#1E1814' : colOf(DEEP); c.fillRect(0, 0, VW, VH);
+      c.fillStyle = REGION.def.cave ? '#1E1814' : REGION.def.inside ? '#2B1D12' : colOf(DEEP); c.fillRect(0, 0, VW, VH);
       c.save(); c.translate(-cx, -cy);
       // Boden
       const S0 = CH * TS, bx0 = Math.floor(cx / S0), by0 = Math.floor(cy / S0), bx1 = Math.floor((cx + VW) / S0), by1 = Math.floor((cy + VH) / S0);
@@ -12022,7 +12251,7 @@ const WELT_PHASE = 'RPG 1';
     const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); questEl.innerHTML = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); questEl.style.display = q || sl.length ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
     if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
-    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
+    Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), herbs: () => REGCACHE[REGION.id].herbs.map(o => o.kind).join(','), chests: () => REGCACHE[REGION.id].chests.map(o => [o.x / TS, o.y / TS, o.id]), npcs: () => objs.filter(o => o.k === 'npc').map(o => [o.x / TS, o.y / TS, o.quest || '']), ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
     return {
       noConfirm: true,
       stop() {
