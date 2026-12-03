@@ -989,7 +989,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -997,6 +997,7 @@ const APP_VERSION = '1.20.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.21.0', items: ['👑 Ein wunderschönes neues RPG, nur für meine kleine Prinzessin!', '🗺️ Unten gibt es jetzt den Reiter „Welt“: Reite mit deinem Pferd durch das Königreich Cockington', '⚔️ Wähle deine Klasse, finde Freunde, kämpfe gegen die Esel-Armee und erlebe neun Kapitel voller Abenteuer', '🧭 Mit dem Teleport reist du zu allen Orten, an denen du schon warst'] },
   { v: '1.19.0', items: ['🪡 Neues Spiel: Sattlerei! Bau Sättel genau nach Kundenwunsch und verdien Münzen', '🎨 Zieh Farben, Leder, Steigbügel und Verzierungen einfach auf den Sattel', '🐴 Bau deinen eigenen Sattel – er hängt im Stall und du kannst dein Pferd damit aufsatteln', '🪝 Tipp im Stall auf einen Sattelhalter, um auf- oder abzusatteln'] },
   { v: '1.18.0', items: ['💧 Neuer Balken: Durst! Dein Pferd braucht jetzt auch Wasser', '🌾 Heuraufe und Tränke stehen jetzt neben deinem Pferd – füll sie auf, dann bedient es sich selbst, wenn du nicht da bist', '⬆️ Raufe und Tränke kannst du verbessern: schöner und mit Platz für mehr Futter und Wasser', '🧃 Neues Getränk: Apfel-Wasser'] },
   { v: '1.17.0', items: ['⭐ Neu: Dein Pferd hat jetzt ein Level (1 bis 15)! Für Minispiele und Pflege gibt es Erfahrungspunkte', '🍬 Bei jedem Level-Aufstieg gibt es ein besonderes Sammel-Bonbon für dein Bonbon-Glas', '⚡ Mit jedem Level mehr Energie und die Balken sinken langsamer', '🔒 Manche Sachen im Shop gibt es erst ab einem bestimmten Level – was du schon hast, bleibt dir', '🇫🇷 Französisch: 160 neue Wörter auf Uni-Niveau (Geschichte, wissenschaftliches Arbeiten, Gesellschaft, Verbindungswörter, Fachverben)'] },
@@ -9438,7 +9439,7 @@ const RPG = (() => {
   const RESC = Object.fromEntries(COMPANIONS.map(c => [c.id, Object.assign(LOOK(c.name, c.breed, c.coat, c.mane || 'natur'), { outfit: c.cls })]));
   async function prolog(api) {
     const R = st(), host = api.host;
-    R.story = 'prolog'; save(); api.busy(true);
+    R.story = 'prolog'; R.pB = 0; save(); api.busy(true);
     await api.place('heimat', 63, 42);
     await narrate(host, ['Prolog', 'Ein ruhiger Morgen in Lindenau.', 'Doch dann hallen Hörner über den Silberfluss …']);
     await talk(host, [
@@ -9474,7 +9475,7 @@ const RPG = (() => {
   }
   async function prologB(api) {
     const R = st(), host = api.host;
-    R.story = 'prolog'; R.lvl = 1; R.xp = 0; R.cls = null; R.alloc = {}; R.roots = {}; R.hp = {}; R.equip = {}; save(); api.busy(true);
+    R.story = 'prolog'; R.pB = 1; R.lvl = 1; R.xp = 0; R.cls = null; R.alloc = {}; R.roots = {}; R.hp = {}; R.equip = {}; save(); api.busy(true);
     await api.place('scheune', 20, 12);
     await talk(host, [
       { who: 'Hafer', look: RESC.hafer, t: 'Du bist wach! Zum Glück. Wir haben dich aus dem Dorf hierher geschleppt.' },
@@ -10803,9 +10804,9 @@ const RPG = (() => {
   return { chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
-// ===== Ausreit-Welt (Baustelle) – Alpha: Welt + Herumreiten mit Steuer-Knauf =====
-// Nur im Testmodus sichtbar: Web-Version mit ?baustelle in der Adresse (merkt sich das bis der Tab zu ist).
-// Aleas App (iPhone/Android) zeigt davon nichts.
+// ===== Ausreit-Welt: Königreich Cockington (RPG) – Welt + Herumreiten mit Steuer-Knauf =====
+// Für alle sichtbar. ?baustelle in der Adresse schaltet nur Testwerkzeuge frei (Gott-Modus, Koordinaten, Test-Schild).
+// Ohne ?baustelle: kein Gott-Modus; Teleport nur zu besuchten Gebieten.
 const WELT_TEST = (() => {
   try {
     if (/[?&#]baustelle\b/.test(location.search + location.hash)) sessionStorage.setItem('weltTest', '1');
@@ -10819,7 +10820,7 @@ const WELT_PHASE = 'RPG 1';
   // eigener Reiter unten (nur Testversion); als Spiel-Eintrag versteckt, damit Games.open('welt') funktioniert
   const WELT_GAME = { id: 'welt', energy: 0, name: 'Welt', icon: '🗺️', desc: '', color: '#5C940D' };
   Games.EXTRA = Object.assign(Games.EXTRA || {}, { welt: WELT_GAME });
-  if (WELT_TEST) document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', () => {
     const tabs = document.getElementById('tabs'); if (!tabs) return;
     tabs.insertAdjacentHTML('beforeend', `<button class="tab" data-welt="1"><span class="ic">🗺️</span>Welt</button>`);
   });
@@ -13248,7 +13249,7 @@ const WELT_PHASE = 'RPG 1';
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
     const ctx = cv.getContext('2d');
-    a.insertAdjacentHTML('beforeend', `<div class="wl-hud"><span class="wl-badge">Baustelle · ${WELT_PHASE}</span><span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
+    a.insertAdjacentHTML('beforeend', `<div class="wl-hud">${WELT_TEST ? `<span class="wl-badge">Test · ${WELT_PHASE}</span>` : ''}<span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog" style="display:none">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
       <div class="wl-say"></div><button class="wl-act"></button><div class="wl-cold"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="8" y="2" width="4" height="12" rx="2" fill="#fff"/><circle cx="10" cy="15" r="4" fill="#fff"/><circle cx="10" cy="15" r="2.6" fill="#4DABF7"/></svg><div class="wl-coldbar"><i></i></div></div><div class="wl-race"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
@@ -13258,8 +13259,10 @@ const WELT_PHASE = 'RPG 1';
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
-    tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + Object.keys(REG).filter(id => !REG[id].hideTp).map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>';
-    a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); tpEl.classList.toggle('show'); Snd.play('click'); });
+    // Teleport: nur zu Gebieten, in denen man schon war (Gott-Modus: überallhin)
+    const tpList = () => Object.keys(REG).filter(id => !REG[id].hideTp && (RPG.st().god || id === REGION.id || seenStore()[id]));
+    const renderTp = () => { tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + tpList().map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>'; };
+    a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (RPG.st().story !== 'frei' && !RPG.st().god) { say('Erst einmal ankommen …'); return; } renderTp(); tpEl.classList.toggle('show'); Snd.play('click'); });
     // Pony-Fenster: Charakter · Ausrüstung (mit Taschen, Ziehen aufs Pferd) · Baum
     const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '', invWho = 'held';
     const compDef = id => RPG.COMPANIONS_DEF().find(c => c.id === id);
@@ -13349,7 +13352,7 @@ const WELT_PHASE = 'RPG 1';
       if (e.target === invEl || e.target.closest('.wl-invclose')) { invEl.classList.remove('show'); return; }
       if (invTab === 'baum' && RPG.treeClick(e)) { renderInv(); return; }
       const gp = e.target.closest('[data-god]');
-      if (gp) { const now = Date.now(); godTaps = godTaps.filter(t0 => now - t0 < 10000); godTaps.push(now); if (godTaps.length >= 20) { godTaps = []; const on = RPG.toggleGod(); Snd.play(on ? 'win' : 'click'); renderInv(); invEl.querySelector('.wl-invbody').insertAdjacentHTML('afterbegin', `<div class="pc-toast">${on ? 'Gott-Modus an: unsterblich, unendlich Mana, Ausdauer, Tränke und Fähigkeitspunkte.' : 'Gott-Modus aus.'}</div>`); } return; }
+      if (gp && WELT_TEST) { const now = Date.now(); godTaps = godTaps.filter(t0 => now - t0 < 10000); godTaps.push(now); if (godTaps.length >= 20) { godTaps = []; const on = RPG.toggleGod(); Snd.play(on ? 'win' : 'click'); renderInv(); invEl.querySelector('.wl-invbody').insertAdjacentHTML('afterbegin', `<div class="pc-toast">${on ? 'Gott-Modus an: unsterblich, unendlich Mana, Ausdauer, Tränke und Fähigkeitspunkte.' : 'Gott-Modus aus.'}</div>`); } return; }
       const stb = e.target.closest('[data-stage]');
       if (stb) {
         const stg = stb.dataset.stage, kind = RPG.setStage(stg); invEl.classList.remove('show'); Snd.play('sparkle');
@@ -13525,7 +13528,7 @@ const WELT_PHASE = 'RPG 1';
         advApi.busy(false);
       });
     }
-    async function startProlog() { await RPG.prolog(advApi); prologBtn.style.display = 'none'; }
+    async function startProlog() { prologBtn.style.display = 'none'; await RPG.prolog(advApi); }
     const actEl = a.querySelector('.wl-act'); let actOre = null; const FISHSPOT = { fish: true };
     actEl.addEventListener('pointerdown', e => {
       e.stopPropagation(); const o = actOre; if (!o || busy) return;
@@ -13685,7 +13688,7 @@ const WELT_PHASE = 'RPG 1';
       for (const e of REGION.def.exits) if (ctx0 >= e.x0 && ctx0 <= e.x1 && cty0 >= e.y0 && cty0 <= e.y1 && !isLocked(e)) { travel(e); break; }
       if (rg !== region) { region = rg; regEl.textContent = rg; regEl.classList.remove('pop'); void regEl.offsetWidth; regEl.classList.add('pop'); }
       { const gt = ['', 'Schritt', 'Trab', 'Galopp'][H.gait] + (H.wade ? ' · im Wasser' : ''); if (gt !== lastGait) { lastGait = gt; gaitEl.textContent = gt; } }
-      { const ct = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`; if (ct !== lastCoord) { lastCoord = ct; coordEl.textContent = ct; } }
+      { const ct = `${ctx0}, ${cty0} · ${NAMES_T[ground] || ''}`; if (ct !== lastCoord && WELT_TEST) { lastCoord = ct; coordEl.textContent = ct; } }
       draw();
     }
     let first = true;
@@ -13775,8 +13778,11 @@ const WELT_PHASE = 'RPG 1';
     const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(REGION.id, seen); } }, 5000);
     showTitle();
     const prologBtn = a.querySelector('.wl-prolog'), questEl = a.querySelector('.wl-quest');
-    let lastQ = null; const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); const qh = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); if (qh === lastQ) return; lastQ = qh; questEl.innerHTML = qh; questEl.style.display = q || sl.length ? '' : 'none'; prologBtn.style.display = RPG.st().story === 'frei' ? 'none' : ''; }, 500);
-    if (RPG.st().story === 'frei') prologBtn.style.display = 'none';
+    let lastQ = null; const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); const qh = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); if (qh === lastQ) return; lastQ = qh; questEl.innerHTML = qh; questEl.style.display = q || sl.length ? '' : 'none';  }, 500);
+    prologBtn.style.display = 'none';
+    // Prolog startet von selbst; abgebrochen in der Scheune → dort weiter
+    if (RPG.st().story !== 'frei' && RPG.st().god) prologBtn.style.display = '';
+    else if (RPG.st().story !== 'frei') setTimeout(() => { if (RPG.st().story === 'frei') return; if (RPG.st().story === 'prolog' && RPG.st().pB) { advApi.busy(true); RPG.prologB(advApi); } else startProlog(); }, 700);
     prologBtn.addEventListener('pointerdown', e => { e.stopPropagation(); startProlog(); });
     Games._dbgW = { fights: () => REGCACHE[REGION.id].foes.map(o => [o.x / TS, o.y / TS, o.sp.id]), startProlog, startFight,  rest: () => REGCACHE[REGION.id].rest.map(o => [o.x / TS, o.y / TS]), shops: () => REGCACHE[REGION.id].shops.map(o => [o.x / TS, o.y / TS, o.shop]), plows: () => REGCACHE[REGION.id].plows.map(o => [o.x0, o.y0, o.x1, o.y1, o.total]), herbs: () => REGCACHE[REGION.id].herbs.map(o => o.kind).join(','), chests: () => REGCACHE[REGION.id].chests.map(o => [o.x / TS, o.y / TS, o.id]), npcs: () => objs.filter(o => o.k === 'npc').map(o => [o.x / TS, o.y / TS, o.quest || '']), ob: k => objs.filter(o => o.k === k).map(o => [o.x / TS, o.y / TS, o.i ?? o.id ?? '']), act: () => actEl.classList.contains('show') ? actEl.textContent : '', cold: () => cold, ores: () => REGCACHE[REGION.id].ores.map(o => [o.x / TS, o.y / TS, o.k === 'pickrock' ? 'pick' : o.v]), def: () => REGION.def, H, tiles: () => tiles, T, P, free, regionAt, gen: () => objs.length, spr: () => SPR, seen: () => seen, region: () => REGION.id, go: id => { const e = REGION.def.exits.find(x => x.to === id); if (e) travel(e); }, jump: id => { loadRegion(id); const e = REGION.def.exits[0]; H.x = (e.in[0] + .5) * TS; H.y = (e.in[1] + .5) * TS; setupFog(); first = true; } };
     return {
