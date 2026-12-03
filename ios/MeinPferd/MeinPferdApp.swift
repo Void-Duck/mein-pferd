@@ -44,6 +44,7 @@ struct GameView: UIViewRepresentable {
 
         let content = WKUserContentController()
         content.add(context.coordinator, name: "pferdSave")
+        content.add(context.coordinator, name: "pferdHaptic")
         // Gespeicherten Spielstand vor dem Spiel bereitstellen
         var start = "window.__iosApp = true;"
         if let json = Spielstand.laden(),
@@ -58,6 +59,11 @@ struct GameView: UIViewRepresentable {
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.486, green: 0.780, blue: 0.949, alpha: 1)
         web.scrollView.bounces = false
+        web.scrollView.alwaysBounceVertical = false
+        web.scrollView.alwaysBounceHorizontal = false
+        web.scrollView.showsVerticalScrollIndicator = false
+        web.scrollView.showsHorizontalScrollIndicator = false
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = context.coordinator
@@ -71,8 +77,13 @@ struct GameView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
-        // Das Spiel schickt bei jeder Änderung den ganzen Spielstand
+        // Das Spiel schickt bei jeder Änderung den ganzen Spielstand; "pferdHaptic" löst ein Tipp-Gefühl aus
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "pferdHaptic" {
+                let stil: UIImpactFeedbackGenerator.FeedbackStyle = (message.body as? String) == "light" ? .light : .medium
+                UIImpactFeedbackGenerator(style: stil).impactOccurred()
+                return
+            }
             if let json = message.body as? String { Spielstand.speichern(json) }
         }
 

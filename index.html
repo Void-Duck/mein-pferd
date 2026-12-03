@@ -880,6 +880,350 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .k9-sp { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 0; background: radial-gradient(circle at 40% 35%, #FFFFFF, #FFD43B 45%, rgba(255,160,40,.0) 72%); animation: k9pulse .6s ease-in-out infinite alternate; }
 @keyframes k9pulse { from { transform: scale(.85); } to { transform: scale(1.15); } }
 
+/* ===== UI-Runde iPhone 17 – Bereich C (Tamagotchi) =====
+   Wird nach style.css geladen und gewinnt. Zentrale Ebenen-Variablen (A und B nutzen dieselben). */
+:root {
+  --z-hud: 20; --z-tabs: 30; --z-panel: 40; --z-fight: 100; --z-dialog: 200; --z-mini: 300; --z-result: 400; --z-modal: 1000; --z-toast: 1100;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
+input, textarea, select { font-size: 16px; }   /* iOS zoomt bei kleinerer Schrift ins Feld */
+
+/* ---------- Ebenen ---------- */
+#sceneBg { z-index: 0; }
+#main { z-index: 1; }
+.top { z-index: var(--z-hud); padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.tabs { z-index: var(--z-tabs); padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.sheet { z-index: var(--z-panel); }
+#creator { z-index: var(--z-panel); }
+#game { z-index: var(--z-mini); padding-bottom: var(--sab); }
+#game[data-g="welt"], #game[data-g="hill"], #game.rot { padding-bottom: 0; }   /* Welt/Bergfahrt regeln Ränder selbst */
+.gover { z-index: var(--z-result); }
+#modal { z-index: var(--z-modal); }
+#toast { z-index: var(--z-toast); }
+#loading { z-index: 1200 !important; }
+.sw-ghost { z-index: 1300; }
+
+/* ---------- Tipp-Feedback & Tippflächen (>= 44 pt) ---------- */
+button { -webkit-appearance: none; appearance: none; transition: transform .12s ease, opacity .15s, background-color .15s, box-shadow .15s; }
+.btn:active, .iconbtn:active, .sidebtn:active, .tab:active, .seg button:active, .chip:active, .opt:active, .play:active,
+.diffpick button:active, .toggle:active { transform: scale(.95); }
+.btn.pri:active { filter: brightness(.96); }
+.iconbtn { width: 44px; height: 44px; border-radius: 15px; }
+.seg button { min-height: 44px; }
+.chip { min-height: 44px; }
+.btn { min-height: 48px; }
+.gamecard .play { min-height: 44px; min-width: 76px; }
+.diffpick button { min-height: 52px; }
+.toggle { width: 56px; height: 34px; border-radius: 17px; }
+.toggle::after { top: 3px; left: 3px; width: 28px; height: 28px; }
+.toggle.on::after { left: 25px; }
+.setrow { min-height: 52px; }
+.setrow input[type=range] { height: 32px; }
+.sidebtn { width: 62px; height: 56px; }
+.sidebtn span { font-size: 12px; margin-top: 2px; }
+.sidebtns { right: max(10px, var(--sar)); }
+.tab { min-height: 52px; font-size: 13px; transition: transform .12s, box-shadow .2s, background-color .2s, color .2s; }
+.tab .ic { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.tab.on .ic { transform: translateY(-1px) scale(1.12); }
+.tool { transition: transform .15s, border-color .15s; font-size: 12px; min-height: 64px; }
+.tool .price { font-size: 12px; }
+.food .fs { font-size: 12px; }
+.item .nm, .item .pr { font-size: 13px; }
+.opt small { font-size: 12px; }
+.diffpick button small { font-size: 12px; }
+.gamecard .gb { font-size: 13px; }
+.gamecard:active, .food:active, .item:active, .tool:active { transform: scale(.96); }
+
+/* ---------- Kopfleiste & Balken ---------- */
+.namepill small { font-size: 13px; }
+.bar .lbl { font-size: 13px; }
+.bar .fill { transition: width .6s cubic-bezier(.3, .9, .3, 1), background-color .5s; }
+
+/* ---------- Seiten-Wischen ---------- */
+#track { touch-action: pan-y; will-change: transform; }
+.sheetcard { left: max(10px, var(--sal)); right: max(10px, var(--sar)); }
+.sheetcard h2 { font-size: 24px; letter-spacing: -.01em; }
+.scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(14px + 8px); }
+
+/* ---------- Shop-Sheet ---------- */
+.sheet { border-radius: 28px 28px 0 0; box-shadow: 0 -10px 40px rgba(40, 20, 60, .25); max-height: 82%; }
+.sheet .grab { width: 40px; height: 5px; margin: 8px auto 6px; }
+.sheet .scroll { padding-bottom: 20px; }
+
+/* ---------- Dialoge (Modal) & Ergebnis-Fenster: immer ganz oben, nie abgeschnitten ---------- */
+#modal, .gover { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#modal { padding: calc(var(--sat) + 12px) max(16px, var(--sal)) calc(var(--sab) + 12px) max(16px, var(--sar)); }
+.gover { padding: calc(var(--sat) + 8px) 16px calc(var(--sab) + 12px); }
+#modal .gbox, .gover .gbox { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; justify-self: center; align-self: center; touch-action: pan-y; }
+#modal .gbox { width: min(360px, 100%); border-radius: 28px; }
+.gbox .row { position: sticky; bottom: -18px; z-index: 2; padding: 12px 0 18px; margin: 0 0 -18px; background: linear-gradient(rgba(255, 255, 255, 0), #fff 24%); }
+.gbox .row .btn { touch-action: manipulation; }
+
+/* ---------- Minispiel-Rahmen ---------- */
+.ghud { padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.ghud .gtitle { font-size: 17px; }
+.ghud .iconbtn { width: 44px; height: 44px; }
+.pill { padding: 7px 10px; font-size: 15px; }
+.pill:empty { display: none; }
+#garea { -webkit-user-select: none; user-select: none; }
+
+/* ---------- Start-/Ladebildschirm ---------- */
+#loading { background: linear-gradient(#7CC7F2, #BDE6FF 60%, #A4DB8A) !important; }
+#loading > div { font-family: var(--font); }
+#loading > div > div:first-child { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .15)); }
+
+/* ---------- Pferde-Ersteller ---------- */
+.chead { left: max(12px, var(--sal)); right: max(12px, var(--sar)); }
+.cfoot { padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.cbody { box-shadow: 0 -8px 26px rgba(40, 20, 60, .12); }
+#cContent { overscroll-behavior: contain; }
+
+/* ---------- Kleine Extras ---------- */
+/* Schmetterling am Hauptbildschirm: fliegt tagsüber ab und zu durchs Bild, antippbar (nur Freude, keine Belohnung) */
+.bfly { position: absolute; left: -40px; top: 30%; width: 34px; height: 34px; z-index: 3; pointer-events: auto; animation: bflyx 11s linear forwards; will-change: transform; }
+.bfly > div { width: 100%; height: 100%; animation: bflyy 1.8s ease-in-out infinite; }
+.bfly svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bfly .wing { transform-box: fill-box; transform-origin: 50% 50%; animation: flap .22s ease-in-out infinite alternate; }
+.bfly::before { content: ""; position: absolute; inset: -12px; }   /* größere Tippfläche */
+@keyframes bflyx { to { transform: translateX(calc(100vw + 80px)); } }
+@keyframes bflyy { 0%, 100% { transform: translateY(0) rotate(8deg); } 50% { transform: translateY(-46px) rotate(-8deg); } }
+@keyframes flap { to { transform: scaleX(.35); } }
+body[data-phase=night] .bfly, body[data-phase=evening] .bfly, body.indoor .bfly { display: none; }
+/* Pferd: weiches Aufpoppen beim Seitenwechsel */
+.panel.enter .horsebox { animation: panelin .45s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes panelin { from { transform: translateX(-50%) scale(.94); opacity: .6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bfly { display: none; }
+  .tab .ic { transition: none; }
+}
+@media (max-height: 700px) {
+  .sheetcard h2 { font-size: 21px; margin-top: 10px; }
+  .sheetcard .sub { margin-bottom: 6px; }
+  .sidebtn { height: 52px; }
+}
+
+/* ===== UI-Runde A (iPhone 17): Kampf, Ergebnis, Dialoge, Klassenwahl, Spiegel, Minispiele ===== */
+/* Ebenen-Ordnung: Variablen in ui-app.css */
+:root {
+  /* --z-* und --sat/--sab/--sal/--sar stehen zentral in ui-app.css */
+  --kfont: -apple-system, "SF Pro Rounded", ui-rounded, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+/* Ursache des Knopf-Fehlers: Das Ergebnis-Fenster (z-index 5) lag IM Kampf-Element unter den Pony-Karten (z-index = Höhe in %, bis ~81)
+   und der Kampfleiste. Alle Overlays sind jetzt position:fixed (immer volle Bildschirmgröße, unabhängig vom Eltern-Element) mit klarer Ebene;
+   das Ergebnis-Fenster hängt am Host und liegt ganz oben. */
+.kf, .kd, .kn, .kc, .km, .kf-end-panel { position: fixed; inset: 0; font-family: var(--kfont); -webkit-user-select: none; user-select: none; overscroll-behavior: contain; }
+.kf { z-index: var(--z-fight); }
+.kd, .kn { z-index: var(--z-dialog); }
+.kc { z-index: calc(var(--z-dialog) + 10); }
+.km { z-index: var(--z-mini); }
+.kf.over { z-index: var(--z-result); }
+.kf-end-panel { z-index: 1000; }
+.kf-turn, .kf-msg { z-index: 120; }
+button:active { transition: transform .08s; }
+
+/* --- Kampf: Kopfzeile unter der Dynamic Island, Leiste über dem Home-Indikator --- */
+.kf-top { padding: calc(var(--sat) + 6px) calc(var(--sar) + 10px) 8px calc(var(--sal) + 12px); background: rgba(0,0,0,.45); }
+.kf-title { font-size: 15px; display: block; line-height: 1.2; } .kf-round { font-size: 13px; }
+.kf-btns { gap: 6px; flex: none; }
+.kf-btns button { min-height: 44px; min-width: 44px; font-size: 13px; padding: 0 12px; border-radius: 12px; transition: transform .08s, background .15s; }
+.kf-btns button:active, .kb:active, .kf-go:active, .km-tap:active, .kc-ok:active, .kc-no:active, .kd-opts button:active, .mi-cls button:active { transform: scale(.96); }
+.kf-bar { padding: 8px calc(var(--sar) + 8px) calc(var(--sab) + 10px) calc(var(--sal) + 8px); min-height: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 18px rgba(0,0,0,.35); max-height: 44%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.kf-abs { max-height: none; overflow: visible; gap: 6px; }
+.kb { min-height: 48px; transition: transform .08s; }
+.kb b { font-size: 12.5px; } .kb small { font-size: 11.5px; }
+.kf-who { font-size: 14px; } .kf-who small { font-size: 13px; }
+.kf-hint { font-size: 13px; }
+.kf-msg { white-space: normal; max-width: 86%; text-align: center; font-size: 15px; }
+.kf-turn { top: 10px; font-size: 13px; padding: 5px 14px; }
+/* Gegner/Ponys: Name kürzt sich, Stufe bleibt sichtbar; Lebens-/Manabalken gut lesbar */
+.ku-plate { width: 94px; padding: 3px 5px 5px; background: rgba(20,14,40,.86); }
+.ku.boss .ku-plate { width: 124px; }
+.ku-n { font-size: 11px; align-items: center; } .ku-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ku-n b { font-size: 10px; }
+.ku-hp { height: 14px; } .ku-hp span { font-size: 10.5px; }
+.ku-rs { height: 6px; }
+.ku-st span { font-size: 10px; }
+/* Schadenszahlen: groß, dicke Kontur */
+.kf-num { font-size: 26px; -webkit-text-stroke: 3px rgba(0,0,0,.85); paint-order: stroke fill; z-index: 5; }
+.kf-num.crit { font-size: 32px; } .kf-num.st, .kf-num.sh { font-size: 15px; -webkit-text-stroke-width: 2px; }
+
+/* --- Ergebnis: Bottom-Sheet über allem, Knopf immer sichtbar --- */
+.kf-end-panel { background: rgba(10,6,24,.62); display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: calc(var(--sat) + 12px) 0 0; transition: opacity .2s; animation: kfin .25s; }
+.kf-end-panel.out { opacity: 0; pointer-events: none; }
+.kf-card { display: flex; flex-direction: column; max-height: 100%; background: linear-gradient(180deg, #3A2F78, #1C1638); border-top: 3px solid #E5B22B; border-radius: 26px 26px 0 0; padding: 20px calc(var(--sar) + 18px) calc(var(--sab) + 16px) calc(var(--sal) + 18px); box-shadow: 0 -10px 30px rgba(0,0,0,.45); color: #fff; text-align: center; animation: kslide .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes kslide { from { transform: translateY(40%); opacity: 0; } }
+.kf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.kf-body h2 { font-size: 32px; margin: 0; color: #FFE8A3; } .kf-body p { margin: 0; font-weight: 800; font-size: 16px; } .kf-body .up { color: #FFD43B; font-size: 19px; }
+.kf-go { flex: none; margin-top: 12px; width: 100%; min-height: 54px; border-radius: 16px; padding: 14px; font-size: 18px; }
+.kf-loot { font-size: 14px; }
+
+/* --- Dialoge / Sprechblasen --- */
+.kd { padding: calc(var(--sat) + 8px) calc(var(--sar) + 10px) calc(var(--sab) + 14px) calc(var(--sal) + 10px); }
+.kd-box { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; justify-content: flex-end; }
+.kd-txt { box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.kd-txt p { font-size: 17px; }
+.kd-next { font-size: 13px; }
+.kd-opts button { min-height: 48px; font-size: 15.5px; transition: transform .08s; }
+.kn { padding: calc(var(--sat) + 30px) calc(var(--sar) + 30px) calc(var(--sab) + 30px) calc(var(--sal) + 30px); }
+.kn small { bottom: calc(var(--sab) + 30px); font-size: 13px; }
+
+/* --- Klassenwahl, Spiegel, Händler: Bottom-Sheet-artig, Hauptknopf klebt unten --- */
+.kc { align-items: flex-end; background: rgba(10,6,24,.66); padding: calc(var(--sat) + 8px) 0 0; }
+.kc-box { width: 100%; max-width: 480px; max-height: 100%; margin: 0 auto; border-radius: 26px 26px 0 0; border-bottom-width: 0; padding: 16px calc(var(--sar) + 14px) 0 calc(var(--sal) + 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; animation: kslide .3s cubic-bezier(.2,.8,.2,1); }
+.kc-sub { font-size: 13px; }
+.kc-card { transition: transform .08s, border-color .15s; } .kc-card:active { transform: scale(.985); }
+.kc-card p { font-size: 13px; } .kc-st span, .kc-br i { font-size: 12px; }
+.kc-ok, .kc-no { min-height: 52px; font-size: 16px; }
+.kc-list ~ .kc-ok { position: sticky; bottom: calc(var(--sab) + 12px); }
+.kc-ok { box-shadow: 0 3px 0 #B07A00, 0 -10px 12px #2E2456; }
+.kc-box { padding-bottom: calc(var(--sab) + 12px); }
+.kc-ok { margin-bottom: 0; }
+.mi-cls button { min-height: 44px; font-size: 14px; }
+
+/* --- Minispiele (Abbau, Fisch, Takt) --- */
+.km { padding: calc(var(--sat) + 10px) calc(var(--sar) + 10px) calc(var(--sab) + 10px) calc(var(--sal) + 10px); }
+.km-box { max-height: 100%; overflow-y: auto; }
+.km-sub { font-size: 14px; }
+.km-tap { min-height: 56px; min-width: 190px; font-size: 19px; touch-action: manipulation; transition: transform .08s; }
+.km-dial { width: min(240px, 58vw); height: min(240px, 58vw); }
+.km-stat { font-size: 15px; }
+@media (max-height: 700px) { .kf-bar { max-height: 48%; } .kd-pic { width: 96px; } .bg-pic { height: 84px; } .fg-water { height: 110px; } .kf-body h2 { font-size: 26px; } }
+
+.kf-top > div:first-child { min-width: 0; flex: 1; padding-right: 8px; }
+.kf-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ku-plate { width: 100px; } .ku.boss .ku-plate { width: 128px; }
+
+/* Händler: "Laden verlassen" klebt unten (lange Listen liefen über den Bildschirmrand), Kaufknöpfe groß genug */
+.kc-box.shop > .kc-no { position: sticky; bottom: 0; z-index: 2; display: block; width: calc(100% - 24px); margin: 10px 12px 0; min-height: 50px; background: #3E3378; box-shadow: 0 -12px 14px #1C1638; }
+.sh-row button { min-height: 40px; min-width: 64px; font-size: 13px; }
+.sh-tabs button { min-height: 44px; }
+.sh-t small { font-size: 12px; }
+.kc-box.shop { padding-bottom: calc(12px + var(--sab)); }
+/* Klebende Hauptknöpfe (Klassenwahl, Händler): darunter durchscrollender Inhalt wird verdeckt (Fläche bis zum unteren Rand) */
+.kc-list ~ .kc-ok { bottom: 0; box-shadow: 0 3px 0 #B07A00, 0 -10px 12px #1C1638, 0 40px 0 24px #1C1638; }
+.kc-box.shop > .kc-no { box-shadow: 0 -12px 14px #1C1638, 0 40px 0 24px #1C1638; }
+
+/* UI-Runde iPhone 17 – Agent B: Welt (HUD, Steuerknauf, Panels, Kapitel-Overlays)
+   Wird nach style.css geladen und gewinnt bei gleicher Spezifität.
+   Ebenen-Ordnung (verbindlich): Welt < HUD < Tabs < Panels < Kampf < Dialog < Minispiel < Ergebnis < Modal < Toast */
+/* Ebenen- und Safe-Area-Variablen (--z-*, --sat …) stehen zentral in ui-app.css */
+
+/* ---------- Gemeinsame Basis in der Welt ---------- */
+#garea { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; --hsat: 0px; }
+#garea button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font-family: inherit; }
+#garea button:active { transform: scale(.96); }
+
+/* Vollbild-Welt: Kopfzeile des Spiels (Titel + leere Pillen) verschwindet, die Welt reicht bis unter die Dynamic Island.
+   Nur wo :has() geht (iOS 15.4+, Chrome 105+); sonst bleibt das alte Layout. */
+@supports selector(:has(*)) {
+  #game:has(.wl-hud) { --hsat: var(--sat); }
+  #game:has(.wl-hud) #garea { --hsat: var(--sat); }
+  #game:has(.wl-hud) .ghud { position: absolute; left: 0; top: 0; right: auto; padding: calc(var(--sat) + 8px) 8px 0 calc(var(--sal) + 8px); z-index: var(--z-hud); pointer-events: none; background: none; }
+  #game:has(.wl-hud) .ghud .iconbtn { pointer-events: auto; width: 44px; height: 44px; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  #game:has(.wl-hud) .ghud .gtitle, #game:has(.wl-hud) .ghud .pill { display: none; }
+  #game:has(.wl-hud) .wl-reg { margin-left: 52px; min-height: 36px; display: flex; align-items: center; box-sizing: border-box; }
+  #game:has(.wl-hud) .wl-hud { top: calc(var(--sat) + 8px); }
+  #game:has(.wl-hud) .wl-btns { margin-top: 4px; }
+}
+
+/* ---------- HUD ---------- */
+.wl-hud { z-index: var(--z-hud); left: calc(8px + var(--sal)); top: calc(8px + var(--hsat)); gap: 6px; }
+.wl-badge { font-size: 13px; order: 9; }
+.wl-reg { font-size: 15px; background: rgba(255,255,255,.92); }
+.wl-btns { gap: 8px; }
+.wl-invbtn, .wl-tpbtn { min-height: 44px; min-width: 44px; padding: 0 14px; font-size: 14px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform .12s; }
+.wl-prolog { min-height: 44px; font-size: 14px; border-radius: 14px; }
+.wl-quest { pointer-events: auto; max-width: min(250px, calc(100vw - 150px)); font-size: 13px; line-height: 1.32; padding: 6px 10px; border-radius: 12px; transition: opacity .2s; cursor: pointer; }
+.wl-quest b { font-size: 13px; }
+.wl-quest span { display: block; }
+.wl-quest.min span, .wl-quest.min b.side { display: none; }
+.wl-quest.min b:not(.side)::after { content: ' \25BE'; color: #fff; opacity: .7; }
+#garea .wl-mini { z-index: var(--z-hud); top: calc(8px + var(--hsat)); right: calc(8px + var(--sar)); border-radius: 14px; }
+#garea .wl-mini.big { width: calc(100% - 16px - var(--sal) - var(--sar)); max-height: calc(100% - 16px - var(--hsat) - var(--sab)); object-fit: contain; z-index: calc(var(--z-hud) + 5); }
+.wl-gait { z-index: var(--z-hud); left: calc(10px + var(--sal)); bottom: calc(10px + var(--sab)); font-size: 14px; }
+.wl-coord { z-index: var(--z-hud); right: calc(10px + var(--sar)); bottom: calc(10px + var(--sab)); font-size: 13px; }
+.wl-help { z-index: var(--z-hud); bottom: calc(38px + var(--sab)); white-space: normal; width: max-content; max-width: calc(100% - 28px); text-align: center; font-size: 14px; line-height: 1.3; padding: 8px 14px; }
+.wl-say { z-index: calc(var(--z-hud) + 2); top: auto; bottom: calc(150px + var(--sab)); max-width: min(86%, 340px); font-size: 15px; border-radius: 18px; padding: 11px 16px; }
+.wl-title { z-index: calc(var(--z-hud) + 1); top: calc(var(--hsat) + 30%); font-size: 28px; white-space: normal; text-align: center; max-width: 90%; }
+.wl-title small { display: block; font-size: 14px; letter-spacing: 1px; color: #FFE8A3; margin-top: 4px; text-transform: uppercase; }
+.wl-fade { z-index: calc(var(--z-panel) + 5); }
+.wl-act { z-index: calc(var(--z-hud) + 3); bottom: calc(84px + var(--sab)); min-height: 52px; padding: 12px 24px; font-size: 16px; border-radius: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.35); max-width: calc(100% - 24px); }
+.wl-cold { z-index: var(--z-hud); top: calc(var(--hsat) + 104px); right: calc(8px + var(--sar)); padding: 6px 10px; }
+.wl-race { z-index: calc(var(--z-hud) + 3); left: auto; right: calc(8px + var(--sar)); top: calc(var(--hsat) + 150px); transform: none; font-size: 15px; }
+#garea.wl-story .wl-act, #garea.wl-story .wl-cold, #garea.wl-story .wl-race, #garea.wl-story .wl-say { visibility: hidden; }
+
+/* ---------- Panels: Inventar / Pony / Teleport als Bottom-Sheets ---------- */
+.wl-inv, .wl-tp { z-index: var(--z-panel); align-items: flex-end; justify-content: center; padding-top: calc(var(--hsat) + 12px); box-sizing: border-box; background: rgba(10,6,24,.5); overscroll-behavior: contain; }
+.wl-inv.show, .wl-tp.show { animation: wlfade .18s ease-out; }
+.wl-invbox, .wl-tpbox { animation: wlsheet .24s cubic-bezier(.2,.9,.3,1); }
+@keyframes wlfade { from { opacity: 0; } }
+@keyframes wlsheet { from { transform: translateY(40px); opacity: 0; } }
+.wl-invbox { width: 100%; max-width: 520px; max-height: 100%; border-radius: 28px 28px 0 0; border-bottom-width: 0; padding-bottom: var(--sab); box-sizing: border-box; }
+.wl-invbox::before { content: ''; display: block; width: 42px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); margin: 8px auto 0; flex: none; }
+.wl-invhead { padding-top: 6px; }
+.wl-invhead b { font-size: 20px; }
+.wl-invclose { width: 44px; height: 44px; right: 8px; top: 0; font-size: 18px; }
+.wl-invtabs { padding: 4px 12px 10px; }
+.wl-invtabs button { min-height: 52px; font-size: 14px; }
+.wl-invbody { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 14px 18px; touch-action: pan-y; }
+.eq-who button span { font-size: 13px; } .eq-who button small { font-size: 11.5px; }
+.eq-who button { min-height: 62px; }
+.eq-slot small { font-size: 11.5px; }
+.eq-info { font-size: 13.5px; }
+.pc-sub, .pc-bl, .pc-note { font-size: 13px; } .pc-badges span { font-size: 12.5px; } .pc-rast small { font-size: 11px; } .pc-h { font-size: 13px; }
+.pc-stages button { min-height: 40px; }
+.wl-treesvg .tl { font-size: 13px; } .wl-treesvg .tr { font-size: 12px; }
+.wl-tpbox { width: 100%; max-width: 520px; max-height: 100%; box-sizing: border-box; border-radius: 28px 28px 0 0; padding: 14px 14px calc(14px + var(--sab)); gap: 8px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+.wl-tpbox b { font-size: 18px; }
+.wl-tpbox button { min-height: 48px; font-size: 14px; border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; }
+.wl-tpbox button:active { transform: scale(.97); background: #E5DBFF; }
+
+/* Ebenen der Kampf-/Dialog-/Minispiel-Overlays (.kf .kd .kn .kc .km) stehen in ui-kampf.css; hier nur .k8-ahn */
+.k8-ahn { z-index: var(--z-mini); }
+
+/* ---------- Minispiele & Overlays der Kapitel 5–9 (.km) ---------- */
+.km, .k8-ahn { padding: calc(var(--sat) + 8px) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal)); box-sizing: border-box; overscroll-behavior: contain; touch-action: manipulation; animation: wlfade .18s ease-out; }
+.km-box { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; width: min(100%, 380px); padding: 16px; border-radius: 26px; box-shadow: 0 12px 40px rgba(0,0,0,.45); animation: wlpop .24s cubic-bezier(.3,1.4,.5,1); }
+@keyframes wlpop { from { transform: scale(.92); opacity: 0; } }
+.km-box h2 { font-size: 23px; } .km-sub { font-size: 14px; line-height: 1.35; }
+.km-box button { min-height: 44px; }
+.km-tap { min-width: 160px; min-height: 52px; }
+.km-stat { font-size: 14px; }
+.km-box p, .km-box small { font-size: 14px; }
+.k5-disc { min-height: 64px; }
+.k6-range { width: min(220px, 56vw, 32vh); height: min(220px, 56vw, 32vh); }
+.k6-simon { width: min(240px, 68vw); }
+.k6-simon button { min-height: 64px; height: min(78px, 11vh); }
+.k8-track { height: min(260px, 34vh); }
+.k9-field { height: min(250px, 34vh); }
+.k9-sp { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+.k8-row button { width: 44px; height: 44px; }
+.k8-skip { min-height: 44px; padding: 8px 18px; }
+.k8-close { min-height: 48px; }
+.k8-pips i { width: 16px; height: 16px; }
+.k8-row small { font-size: 13px; }
+
+/* ---------- Händler (.kc) und Antworten im Dialog ---------- */
+.kc { padding: calc(var(--sat) + 8px) calc(8px + var(--sar)) 0 calc(8px + var(--sal)); box-sizing: border-box; align-items: flex-end; overscroll-behavior: contain; animation: wlfade .18s ease-out; }
+.kc-box { width: 100%; max-width: 520px; max-height: 100%; box-sizing: border-box; border-radius: 28px 28px 0 0; padding-bottom: calc(14px + var(--sab)); -webkit-overflow-scrolling: touch; animation: wlsheet .24s cubic-bezier(.2,.9,.3,1); touch-action: pan-y; }
+.kc-sub { font-size: 13.5px; } .kc-card p { font-size: 13px; } .kc-st span, .kc-br i { font-size: 12px; }
+.kc-ok, .kc-no { min-height: 48px; }
+.kd-opts button { min-height: 48px; font-size: 15px; }
+
+/* kleine Handys (iPhone SE, 375 x 667) */
+@media (max-height: 700px) {
+  .wl-invtabs button { min-height: 46px; } .wl-invtabs button span { font-size: 16px; }
+  .wl-say { bottom: calc(130px + var(--sab)); }
+  .wl-act { bottom: calc(72px + var(--sab)); }
+  .km-box { padding: 12px; } .km-dial { width: 200px; height: 200px; }
+  .bg-pic { width: 110px; height: 82px; }
+}
+
 </style>
 </head>
 <body>
@@ -989,7 +1333,7 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -997,6 +1341,7 @@ const APP_VERSION = '1.21.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.22.0', items: ['📱 Alles passt jetzt perfekt auf dein iPhone: größere Knöpfe, nichts mehr hinter der Kamera-Insel', '⚔️ Nach dem Kampf ist der Weiter-Knopf immer gut zu erreichen', '🗺️ Die Welt im Vollbild, Fenster gleiten sanft von unten herein', '🐸 Fünf neue kleine Nebenaufgaben im Königreich – findest du Omi Wolles Socken?', '🦋 Auf dem Hof flattert manchmal ein Schmetterling vorbei'] },
   { v: '1.21.0', items: ['👑 Ein wunderschönes neues RPG, nur für meine kleine Prinzessin!', '🗺️ Unten gibt es jetzt den Reiter „Welt“: Reite mit deinem Pferd durch das Königreich Cockington', '⚔️ Wähle deine Klasse, finde Freunde, kämpfe gegen die Esel-Armee und erlebe neun Kapitel voller Abenteuer', '🧭 Mit dem Teleport reist du zu allen Orten, an denen du schon warst'] },
   { v: '1.19.0', items: ['🪡 Neues Spiel: Sattlerei! Bau Sättel genau nach Kundenwunsch und verdien Münzen', '🎨 Zieh Farben, Leder, Steigbügel und Verzierungen einfach auf den Sattel', '🐴 Bau deinen eigenen Sattel – er hängt im Stall und du kannst dein Pferd damit aufsatteln', '🪝 Tipp im Stall auf einen Sattelhalter, um auf- oder abzusatteln'] },
   { v: '1.18.0', items: ['💧 Neuer Balken: Durst! Dein Pferd braucht jetzt auch Wasser', '🌾 Heuraufe und Tränke stehen jetzt neben deinem Pferd – füll sie auf, dann bedient es sich selbst, wenn du nicht da bist', '⬆️ Raufe und Tränke kannst du verbessern: schöner und mit Platz für mehr Futter und Wasser', '🧃 Neues Getränk: Apfel-Wasser'] },
@@ -3357,6 +3702,33 @@ function goPanel(i, instant) {
   if (instant) requestAnimationFrame(() => tr.classList.remove('dragging'));
   $$('.tab').forEach((t, k) => t.classList.toggle('on', k === panel));
   if (panel === 2) setTimeout(layout, 50);
+  if (!instant) { const pn = $$('#track > .panel')[panel]; if (pn) { pn.classList.add('enter'); setTimeout(() => pn.classList.remove('enter'), 520); } haptic('light'); }
+}
+
+// ---------- Haptik (iPhone: natives Tippgefühl über die App-Hülle; Android: kurzes Vibrieren) ----------
+let hapT = 0;
+function haptic(kind) {
+  const now = performance.now(); if (now - hapT < 60) return; hapT = now;
+  try {
+    const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pferdHaptic;
+    if (wk) wk.postMessage(kind || 'light');
+    else if (navigator.vibrate && S && S.haptics !== false) navigator.vibrate(kind === 'heavy' ? 18 : kind === 'medium' ? 12 : 6);
+  } catch (e) { }
+}
+// Schmetterling: fliegt tagsüber ab und zu übers Hauptbild; Antippen = ein paar Herzen (keine Belohnung)
+function butterfly() {
+  const st = $('#centerStage');
+  if (!st || panel !== 1 || document.visibilityState !== 'visible' || st.querySelector('.bfly')) return;
+  if (!$('#game').classList.contains('hidden') || !$('#modal').classList.contains('hidden')) return;
+  const ph = document.body.dataset.phase;
+  if (ph === 'night' || ph === 'evening' || document.body.classList.contains('indoor')) return;
+  if (sleepState() !== 'awake') return;
+  const c = ['#FF8AC0', '#8B6CFF', '#FFB13C', '#4FB0FF'][Math.floor(Math.random() * 4)];
+  const b = document.createElement('div'); b.className = 'bfly'; b.style.top = (22 + Math.random() * 20) + '%'; b.setAttribute('data-noswipe', '1');
+  b.innerHTML = `<div><svg viewBox="0 0 40 40"><g class="wing"><path d="M20 20 C8 4 0 12 4 22 C6 28 14 26 20 22Z" fill="${c}"/><path d="M20 20 C32 4 40 12 36 22 C34 28 26 26 20 22Z" fill="${c}"/><circle cx="9" cy="17" r="3" fill="#fff" opacity=".7"/><circle cx="31" cy="17" r="3" fill="#fff" opacity=".7"/></g><rect x="18.6" y="14" width="2.8" height="16" rx="1.4" fill="#3A2D4A"/></svg></div>`;
+  b.onclick = e => { e.stopPropagation(); Snd.play('click'); haptic('light'); const r = b.getBoundingClientRect(), a = appRect(); for (let i = 0; i < 4; i++) fx('heart', r.left - a.left + 17 + (i - 1.5) * 8, r.top - a.top + 10, '💕', { '--dx': (i - 1.5) * 14 + 'px' }); b.remove(); };
+  b.addEventListener('animationend', ev => { if (ev.target === b) b.remove(); });
+  st.appendChild(b);
 }
 
 function setupSwipe() {
@@ -4073,6 +4445,9 @@ function startMain(first) {
     setInterval(applyPhase, 60000);
     setInterval(sleepTick, 5000);
     setInterval(boredTick, 20000);
+    setTimeout(butterfly, 9000); setInterval(() => { if (Math.random() < 0.45) butterfly(); }, 30000);
+    // Leichtes Tipp-Gefühl bei allen Knöpfen (nur Tippen, kein Wischen)
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) haptic('light'); }, true);
     setInterval(levelUpTick, 1200);
     $('#hname').onclick = () => { Snd.play('click'); openLevel(); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(true); else { applyDecay(); renderBars(); refreshHorses(); renderGames(); } });
@@ -4257,6 +4632,7 @@ const Games = (() => {
     Snd.play('click');
     closeShop();
     Music.forGame(id);
+    $('#game').dataset.g = id;
     $('#game').classList.remove('hidden');
     $('#game').classList.toggle('land', !!LANDSCAPE[id]);
     fitLandscape();
@@ -8981,9 +9357,9 @@ const RPG = (() => {
         const alive = foes.filter(u => !u.dead), fe = alive.concat(foes.filter(u => u.dead).reverse()).slice(0, Math.max(alive.length, Math.min(5, foes.length))), pm = party.filter(u => !u.summon), ps = party.filter(u => u.summon && !u.dead).slice(-2);
         const place = (list, P) => list.map((u, i) => [u, (P[Math.min(5, list.length)] || P[4])[i] || [50 + i * 5, 50]]);
         const items = place(fe.slice(0, 5), POS_E).concat(place(pm.slice(0, 4), POS_P)).concat(ps.map((u, i) => [u, POS_S[i]]));
-        unitsEl.innerHTML = items.map(([u, [x, y]]) => `<div class="ku ${u.side === 'e' ? 'foe' : 'own'} ${u.summon ? 'sum' : ''} ${u.boss ? 'boss' : ''}" data-u="${u.id}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}">
+        const mx = 53 / (unitsEl.clientWidth || 375) * 100; unitsEl.innerHTML = items.map(([u, [x0, y]]) => { const x = Math.min(100 - mx, Math.max(mx, x0)); return `<div class="ku ${u.side === 'e' ? 'foe' : 'own'} ${u.summon ? 'sum' : ''} ${u.boss ? 'boss' : ''}" data-u="${u.id}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}">
             <div class="ku-ring"></div><div class="ku-sh"></div><div class="ku-img"><img src="${unitImg(u)}" draggable="false"></div><div class="ku-mark"></div>
-            <div class="ku-plate"><div class="ku-n">${u.name}<b>${u.lvl}</b></div><div class="ku-hp"><i></i><span></span></div>${u.mpMax || u.spMax ? '<div class="ku-rs"><i></i></div>' : ''}<div class="ku-st"></div></div></div>`).join('');
+            <div class="ku-plate"><div class="ku-n"><span class="ku-nm">${u.name}</span><b>${u.lvl}</b></div><div class="ku-hp"><i></i><span></span></div>${u.mpMax || u.spMax ? '<div class="ku-rs"><i></i></div>' : ''}<div class="ku-st"></div></div></div>`; }).join('');
         refresh();
       }
       function refresh() {
@@ -9255,7 +9631,7 @@ const RPG = (() => {
       async function finish(result) {
         if (over) return; over = true; refresh(); msgEl.classList.remove('show');
         await sleep(500);
-        let html = '';
+        let html = '', pnl = null;
         if (result === 'win' && opt.rewards !== false) {
           const xp = foes.reduce((s, e) => s + (e.xp || 0), 0), before = R.lvl;
           R.xp += xp; while (R.lvl < 50 && R.xp >= xpNeed(R.lvl)) { R.xp -= xpNeed(R.lvl); R.lvl++; }
@@ -9270,8 +9646,9 @@ const RPG = (() => {
         } else if (result === 'win') { html = '<h2>Geschafft!</h2>'; Snd.play('win'); }
         else if (!opt.silentLose) { html = '<h2>Besiegt …</h2><p>Alles wird schwarz.</p>'; Snd.play('nope'); }
         if (html) {
-          const pnl = document.createElement('div'); pnl.className = 'kf-end-panel'; pnl.innerHTML = html + '<button class="kf-go">Weiter</button>'; el.appendChild(pnl);
-          await new Promise(r => pnl.querySelector('.kf-go').addEventListener('click', r));
+          // Ergebnis-Fenster bleibt im Kampf-Element (Tests/Skripte suchen '.kf button'); .kf.over hebt das ganze Element auf die Ergebnis-Ebene, das Fenster liegt dort über allen Karten
+          pnl = document.createElement('div'); pnl.className = 'kf-end-panel'; pnl.innerHTML = '<div class="kf-card"><div class="kf-body">' + html + '</div><button class="kf-go">Weiter</button></div>'; el.classList.add('over'); el.appendChild(pnl);
+          await new Promise(r => { const go = pnl.querySelector('.kf-go'); go.addEventListener('click', r, { once: true }); });
         }
         el.classList.add('out'); await sleep(250); el.remove(); if (opt.music && prevMusic) Music.set(prevMusic);
         resolve({ result, party, foes });
@@ -12536,7 +12913,7 @@ const WELT_PHASE = 'RPG 1';
         if (on) { c.fillStyle = `rgba(116,192,252,${0.25 + Math.sin(t * 4 + o.i) * 0.1})`; c.beginPath(); c.arc(x, cy0, 18, 0, 7); c.fill(); }
         return true; }
       case 'runeplaque': sh(14, 4); c.fillStyle = '#6C757D'; rr(c, x - 16, y - 22, 32, 20, 3); c.fill(); c.strokeStyle = '#ADB5BD'; c.lineWidth = 1; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - 11, y - 17 + k * 5); c.lineTo(x + 11, y - 17 + k * 5); c.stroke(); } return true;
-      case 'gate': { const rl = RPG.raceLeft(), nx = rl && rl.n === o.i, done = rl && rl.n > o.i; for (const dx of [-26, 26]) { c.fillStyle = '#6B4320'; c.fillRect(x + dx - 1.5, y - 34, 3, 34); c.fillStyle = done ? '#ADB5BD' : nx ? '#FA5252' : '#4DABF7'; c.beginPath(); c.moveTo(x + dx + 1.5, y - 34); c.lineTo(x + dx + 16 * Math.sign(-dx || 1) * -1 + (dx > 0 ? 0 : 0), y - 28); c.lineTo(x + dx + 1.5, y - 22); c.closePath(); c.fill(); }
+      case 'gate': { if (o.i === undefined) return false; const rl = RPG.raceLeft(), nx = rl && rl.n === o.i, done = rl && rl.n > o.i; for (const dx of [-26, 26]) { c.fillStyle = '#6B4320'; c.fillRect(x + dx - 1.5, y - 34, 3, 34); c.fillStyle = done ? '#ADB5BD' : nx ? '#FA5252' : '#4DABF7'; c.beginPath(); c.moveTo(x + dx + 1.5, y - 34); c.lineTo(x + dx + 16 * Math.sign(-dx || 1) * -1 + (dx > 0 ? 0 : 0), y - 28); c.lineTo(x + dx + 1.5, y - 22); c.closePath(); c.fill(); }
         c.fillStyle = nx ? '#FA5252' : '#fff'; c.font = '900 12px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(o.i + 1, x, y - 24); if (nx) { c.strokeStyle = 'rgba(250,82,82,.5)'; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x - 26, y - 2); c.lineTo(x + 26, y - 2); c.stroke(); c.setLineDash([]); } return true; }
       case 'damm': { const K = RPG.st().k4; c.fillStyle = 'rgba(63,84,70,.6)'; c.beginPath(); c.ellipse(x, y + 4, 40, 12, 0, 0, 7); c.fill(); c.fillStyle = '#6B4320'; for (let k = -3; k <= 3; k++) { if (k === 0 || k === 1) continue; c.save(); c.translate(x + k * 10, y); c.rotate(k > 1 ? 0.5 : k < -1 ? -0.15 : 0); c.fillRect(-3, -26, 7, 28); c.restore(); } c.fillStyle = '#8B5A2B'; c.save(); c.translate(x + 4, y - 4); c.rotate(1.2); c.fillRect(-3, -18, 6, 30); c.restore();
         if (K && K.step === 1 && !K.clue.damm) { c.fillStyle = `rgba(255,212,59,${0.5 + Math.sin(t * 3) * 0.3})`; c.beginPath(); c.arc(x, y - 34, 4, 0, 7); c.fill(); } return true; }
@@ -13409,7 +13786,7 @@ const WELT_PHASE = 'RPG 1';
       a.style.background = REGION.def.cave ? '#1E1814' : REGION.def.inside ? '#2B1D12' : colOf(DEEP);
     }
     let titleT = 0;
-    const showTitle = () => { titleEl.textContent = REGION.def.name; titleEl.classList.add('show'); titleT = 2.6; };
+    const showTitle = () => { const fresh = REGION.id !== 'heimat' && !REGION.def.inside && !seenStore()[REGION.id]; titleEl.textContent = REGION.def.name; if (fresh) { const sm = document.createElement('small'); sm.textContent = 'Neues Gebiet entdeckt'; titleEl.appendChild(sm); } titleEl.classList.add('show'); titleT = fresh ? 3.6 : 2.6; };
     setupFog();
     const reveal = (tx, ty) => {
       const R2 = 7;
@@ -13455,6 +13832,10 @@ const WELT_PHASE = 'RPG 1';
     window.addEventListener('keydown', kd); window.addEventListener('keyup', kd);
     miniC.onclick = () => { big = !big; miniC.classList.toggle('big', big); Snd.play('click'); };
     window.addEventListener('resize', fit);
+    // Vollbild-Welt (ui-welt.css): die Kopfzeile wird erst mit dem HUD ausgeblendet, danach ist #garea größer → Leinwand anpassen
+    const fitIfNeeded = () => { if (a.clientWidth !== VW || a.clientHeight !== VH) fit(); };
+    requestAnimationFrame(fitIfNeeded); setTimeout(fitIfNeeded, 300);
+    const ro = window.ResizeObserver ? new ResizeObserver(fitIfNeeded) : null; if (ro) ro.observe(a);
 
     // Kollision
     const R = 9;
@@ -13779,6 +14160,7 @@ const WELT_PHASE = 'RPG 1';
     showTitle();
     const prologBtn = a.querySelector('.wl-prolog'), questEl = a.querySelector('.wl-quest');
     let lastQ = null; const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); const qh = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); if (qh === lastQ) return; lastQ = qh; questEl.innerHTML = qh; questEl.style.display = q || sl.length ? '' : 'none';  }, 500);
+    questEl.addEventListener('pointerdown', e => { e.stopPropagation(); questEl.classList.toggle('min'); Snd.play('click'); });
     prologBtn.style.display = 'none';
     // Prolog startet von selbst; abgebrochen in der Scheune → dort weiter
     if (RPG.st().story !== 'frei' && RPG.st().god) prologBtn.style.display = '';
@@ -13789,7 +14171,7 @@ const WELT_PHASE = 'RPG 1';
       noConfirm: true,
       stop() {
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
-        clearInterval(saveIv); clearInterval(questIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit);
+        clearInterval(saveIv); clearInterval(questIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit); if (ro) ro.disconnect();
       },
     };
   }
@@ -14172,6 +14554,7 @@ const WELT_PHASE = 'RPG 1';
   const TP = [['kueste', 42, 59], ['kueste', 36, 61], ['turm', 28, 27], ['kueste', 76, 20], ['kueste', 115.5, 19], ['kueste', 106, 71.5], ['kueste', 110, 72], ['kueste', 116, 72.5], ['turm', 28, 27], ['kueste', 42, 59]];
   const tp = () => TP[Math.min(9, k5().step)];
 
+  if (WELT_TEST) (RPG.dbgGames = RPG.dbgGames || {}).lensGame = lensGame;   // Test-Haken nur mit ?baustelle
   RPG.chapter({
     id: 'k5', n: 5,
     // Kapitel 7 wertet die Lampe zur hellen Lampe auf (lampe → lampehell) – beides zählt
@@ -14605,6 +14988,7 @@ const WELT_PHASE = 'RPG 1';
   // Geschichte lädt Kinder-Sichtbarkeit
   const kidWhen = c => { const m = /^k6kid(\d)$/.exec(c); if (!m) return undefined; const K = st().k6; return !!(st().story === 'frei' && K && K.step === 1 && !(K.kids || {})[+m[1]] && !(K.prf || {}).kinder); };
 
+  if (WELT_TEST) Object.assign(RPG.dbgGames = RPG.dbgGames || {}, { bowGame, simonGame });   // Test-Haken nur mit ?baustelle
   RPG.chapter({
     id: 'k6', n: 6,
     done: () => { const R = st(); return !!(R.k6 && R.k6.step >= 7 && RPG.hasIt('wegerecht')); },
@@ -15309,6 +15693,7 @@ const WELT_PHASE = 'RPG 1';
     return ['burg', 80.5, 88];
   }
 
+  if (WELT_TEST) (RPG.dbgGames = RPG.dbgGames || {}).lanzeGame = lanzeGame;   // Test-Haken nur mit ?baustelle
   RPG.chapter({
     id: 'k7', n: 7,
     done: () => !!(st().k7 && st().k7.step >= 7),
@@ -15565,6 +15950,7 @@ const WELT_PHASE = 'RPG 1';
   }
 
   // ---------- Kapitel-Definition ----------
+  if (WELT_TEST) Object.assign(RPG.dbgGames = RPG.dbgGames || {}, { lorenGame, ahnenUI });   // Test-Haken nur mit ?baustelle
   RPG.chapter({
     id: 'k8', n: 8,
     done: () => done8(),
@@ -16062,6 +16448,7 @@ const WELT_PHASE = 'RPG 1';
   }
 
   // ---------- Kapitel-Definition ----------
+  if (WELT_TEST) (RPG.dbgGames = RPG.dbgGames || {}).funkenGame = funkenGame;   // Test-Haken nur mit ?baustelle
   RPG.chapter({
     id: 'k9', n: 9,
     done: () => !!(st().k9 && st().k9.step >= 7),
@@ -16296,6 +16683,227 @@ const WELT_PHASE = 'RPG 1';
     tp() {
       const K = st().k9, s = K ? K.step : 0;
       return [['mine3', 106, 71.5], ['festungswald', 64, 120], ['festungswald', 62, 86], ['festung', 35.5, 57], ['festung', 35.5, 36], ['festung', 35.5, 30], ['heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46], ['heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46]][s];
+    },
+  });
+})();
+
+// ===== Kapitel 10: kleine Nebenmissionen quer durchs Königreich =====
+// Kein Hauptkapitel (done: () => true): Es gibt nur Nebenaufgaben. Eigener Zustand: RPG.st().k10 und RPG.side().k10_*.
+// Missionen: Heimat (Omi Wolles Socken), Kalter Norden (Schneemann), Schmiede-Pass (Geode), Moor (Frösche), Burg (Schluckauf-Wache).
+(() => {
+  const st = () => RPG.st();
+  const side = () => RPG.side();
+  const k10 = () => { const R = st(); R.k10 = R.k10 || {}; const K = R.k10; K.got = K.got || {}; return K; };
+  const LOOK = RPG.LOOK;
+  const L = {
+    wolle: LOOK('Omi Wolle', 'haflinger', 'haflinger', 'weiss', 'blesse'),
+    pelle: LOOK('Pelle', 'shetty', 'schimmel', 'weiss', 'stern'),
+    flora: LOOK('Flora', 'warmblut', 'dunkelfuchs', 'braun', 'stern'),
+    muecke: LOOK('Mücke', 'minishetty', 'brauner', 'schwarz', 'blesse'),
+    willi: LOOK('Wache Willi', 'kaltblut', 'rappe', 'schwarz', 'blesse'),
+  };
+  const NAME = { wolle: 'Omi Wolle', pelle: 'Pelle', flora: 'Flora', muecke: 'Mücke', willi: 'Wache Willi' };
+  const T = (id, t) => ({ who: NAME[id], look: L[id], t });
+  const tk = (api, l) => RPG.talk(api.host, l);
+  const done = (api, title, r) => RPG.narrate(api.host, [title, r.join(' · ')]);
+  const cnt = prefix => Object.keys(k10().got).filter(k => k.startsWith(prefix)).length;
+
+  // ---------- Gespräche ----------
+  async function wolleTalk(api) {
+    const sd = side(), s = sd.k10_socken || 0, O = t => T('wolle', t);
+    if (s === 0) {
+      await tk(api, [O('Ach, mein Kind! Gestern hingen drei Socken an meiner Wäscheleine. Heute ist die Leine leer.'), O('Ein Sockendieb! Oder ein sehr stilvoller Wind. Ich tippe auf den Wind, der hat Geschmack.'), O('Kannst du die drei Socken im Dorf einsammeln? Sie sind bunt gestreift, du erkennst sie sofort.')]);
+      sd.k10_socken = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [O(`Du hast ${cnt('so')} von 3 Socken. Such im Dorf weiter, zwischen Häusern, Zäunen und Büschen!`)]);
+    if (s === 2) {
+      await tk(api, [O('Alle drei! Und sogar die mit dem Loch. Das Loch ist übrigens Absicht, da kommt der Zeh raus. Frische Luft!'), O('Hier, für deine Mühe. Und einen Keks, den ich gestern gebacken habe. Er ist nur ein bisschen hart.')]);
+      sd.k10_socken = 3; const r = RPG.reward({ xp: RPG.xpLv(0.2), coins: 60 }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Der Sockendieb', r); return;
+    }
+    return tk(api, [O('Meine Socken hängen wieder! Und ich habe eine Wäscheklammer als Wachposten aufgestellt. Sie ist sehr pflichtbewusst.')]);
+  }
+  async function pelleTalk(api) {
+    const sd = side(), s = sd.k10_schnee || 0, P0 = t => T('pelle', t);
+    if (s === 0) {
+      await tk(api, [P0('Brrr, herrlich! Ich baue den größten Schneemann des Nordens. Er heißt Herr Frostbeule.'), P0('Aber er hat noch keine Nase, keine Augen und keinen Hut. Ein Schneemann ohne Hut ist nur ein Schneehaufen.')]);
+      sd.k10_schnee = 1; RPG.save();
+      await tk(api, [P0('Brauchst du eine Liste? Eine Karotte für die Nase, zwei Kohlestücke für die Augen und einen Hut. Irgendwo im Schnee liegt bestimmt alles herum.')]); return;
+    }
+    if (s === 1) return tk(api, [P0(`Karotte, Kohle, Hut – du hast ${cnt('sn')} von 3 Dingen. Herr Frostbeule wartet geduldig. Er ist ja aus Schnee.`)]);
+    if (s === 2) {
+      await tk(api, [P0('Karotte, Kohle, Hut! Halt kurz die Schaufel.'), { who: '', t: 'Pelle drückt die Karotte in den Schnee, setzt die Kohlestücke ein und stülpt den Hut oben drauf. Der Schneemann sieht plötzlich sehr würdevoll aus.' }, P0('Herr Frostbeule, darf ich vorstellen: dein Retter! Er sagt Danke. Wenn du genau hinhörst. Er sagt nämlich gar nichts.')]);
+      sd.k10_schnee = 3; const r = RPG.reward({ xp: RPG.xpLv(0.25), coins: 90, pot: 'heil' }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Herr Frostbeule', r); return;
+    }
+    return tk(api, [P0('Herr Frostbeule steht jetzt ganz stolz da. Nur die Krähen schauen ihn schief an.')]);
+  }
+  async function floraTalk(api) {
+    const sd = side(), s = sd.k10_geode || 0, F = t => T('flora', t);
+    if (s === 0) {
+      await tk(api, [F('Hallo! Ich bin Flora und sammle Steine. Nicht irgendwelche, sondern die, die innen funkeln!'), F('Drei Glitzersteine suche ich hier am Pass. Sie sehen außen aus wie langweilige Kiesel, aber sie schimmern ein bisschen. Wenn man genau hinschaut.')]);
+      sd.k10_geode = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [F(`Du hast ${cnt('gl')} von 3 Glitzersteinen. Schau auf dem Weg und zwischen den Felsen nach!`)]);
+    if (s === 2) {
+      await tk(api, [F('Drei Stück! Jetzt der spannende Teil: Wir knacken einen auf. Mit dem Hammer. Aber ganz vorsichtig, sonst zerbröselt das Innere!')]);
+      let ok = false;
+      while (!ok) {
+        ok = await RPG.beatGame(api.host, { title: 'Geode knacken', sub: 'Tipp im grünen Feld, wenn der Hammer genau richtig ist!', hits: 2, speed: 1.0, kind: 'hammer' });
+        if (!ok) await tk(api, [F('Hoppla, das war eher ein Klopfen als ein Schlag. Nochmal, du schaffst das!')]);
+      }
+      await tk(api, [{ who: '', t: 'Mit einem leisen Knacken springt der Stein auf. Innen glitzert es in Lila und Blau wie ein winziger Sternenhimmel.' }, F('Oooh! Schau dir das an! Der schönste Stein, den ich je gesehen habe. Du hast goldene Hufe, wirklich.')]);
+      sd.k10_geode = 3; const r = RPG.reward({ xp: RPG.xpLv(0.3), coins: 130, pot: 'heil' }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Flora und die Glitzersteine', r); return;
+    }
+    return tk(api, [F('Meine Sammlung wird immer größer. Mein Stall platzt schon. Mein Pony-Bett ist jetzt ein Steinbett.')]);
+  }
+  async function mueckeTalk(api) {
+    const sd = side(), s = sd.k10_frosch || 0, M = t => T('muecke', t);
+    if (s === 0) {
+      await tk(api, [M('Hilfe, Hilfe! Ich bin Mücke, die Teichwächterin. Und meine Frösche sind weg!'), M('Heute Abend ist Froschkonzert. Ohne Frösche kein Konzert, ohne Konzert keine Eintrittskarten, ohne Karten kein Kuchen!'), M('Drei kleine Hüpfer sind ausgebüxt. Sie sind grün. Und nass. Und sehr schlecht im Stillsitzen.')]);
+      sd.k10_frosch = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [M(`Du hast ${cnt('fr')} von 3 Fröschen gefunden! Die anderen sitzen sicher irgendwo im Moor und quaken vor sich hin.`)]);
+    if (s === 2) {
+      await tk(api, [M('Alle drei Hüpfer! Komm, wir setzen sie zurück an den Teich.'), { who: '', t: 'Die drei Frösche plumpsen ins Wasser, quaken einmal laut im Chor und verbeugen sich. Zumindest sieht es so aus.' }, M('Das Konzert kann beginnen! Quak! Quak! Quaaak! Das war der Anfang vom Lied. Es hat noch viele Strophen.')]);
+      sd.k10_frosch = 3; const r = RPG.reward({ xp: RPG.xpLv(0.3), coins: 160 }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Das Froschkonzert', r); return;
+    }
+    return tk(api, [M('Quak! Das war kein Frosch, das war ich. Ich übe. Die Frösche sagen, ich bin sehr talentiert.')]);
+  }
+  async function williTalk(api) {
+    const sd = side(), s = sd.k10_hicks || 0, W0 = t => T('willi', t);
+    if (s === 0) {
+      await tk(api, [W0('Hick! Entschuldigung. Hick! Ich bin Wache Willi. Hick! Und ich habe den Schluckauf.'), W0('Ich soll still wie ein Stein stehen. Hick! Aber bei jedem Hick hüpft mein Helm. Der Hauptmann schaut schon so komisch.')]);
+      const a = await RPG.ask(api.host, { who: NAME.willi, look: L.willi, t: 'Was hilft gegen Schluckauf? Hick! Hast du einen Rat?', opts: ['Luft anhalten und bis zehn zählen.', 'Ein Schluck kaltes Wasser.', 'Auf einem Bein hüpfen und singen.'] });
+      if (a === 0) await tk(api, [W0('Luft anhalten … eins … zwei … Hick! Das hat bis zwei gedauert. Neuer Rekord!'), W0('Probieren wir es mit Wasser. Hick! Am Brunnen in der Burg gibt es ein Becherchen.')]);
+      else if (a === 1) await tk(api, [W0('Wasser! Das klingt vernünftig. Hick! Bring mir bitte einen Becher vom Brunnen in der Burg, ich darf meinen Posten nicht verlassen.')]);
+      else await tk(api, [W0('Hüpfen und singen? Hick! Die Garde hätte mich zum Gespött der ganzen Burg gemacht. Aber der Gedanke ist schön.'), W0('Bring mir lieber einen Becher Wasser vom Brunnen. Hick! Das ist leiser.')]);
+      sd.k10_hicks = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [W0('Hick! Den Becher Wasser bitte vom Brunnen in der Burg. Hick! Ich warte hier. Ich bin gut im Warten.')]);
+    if (s === 2) {
+      await tk(api, [W0('Ein Becher Wasser! Danke! Ich trinke ganz langsam. Und von der falschen Seite. Das soll helfen.')]);
+      const a = await RPG.ask(api.host, { who: NAME.willi, look: L.willi, t: 'Schluck, Schluck, Schluck … Hick? Ist er weg? Du darfst mich kurz erschrecken, wenn du magst.', opts: ['Buh!', 'Lieber nicht, du hast genug gelitten.'] });
+      if (a === 0) await tk(api, [{ who: '', t: 'Du machst ein ganz kleines Buh. Willi zuckt, sein Helm klappert, dann ist es auf einmal still.' }, W0('Weg! Der Schluckauf ist weg! Das war das netteste Buh, das ich je gehört habe.')]);
+      else await tk(api, [{ who: '', t: 'Willi wartet. Eine Sekunde. Zwei. Drei. Der Helm bleibt still.' }, W0('Er ist weg! Von allein, wie ein schüchterner Gast. Hick-los glücklich!')]);
+      await tk(api, [W0('Hier, nimm das. Als Dank von der Garde. Und wenn du mal einen Posten brauchst: Ich kann jetzt wieder sehr lange stillstehen.')]);
+      sd.k10_hicks = 3; const r = RPG.reward({ xp: RPG.xpLv(0.35), coins: 220, pot: 'mana' }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Willis Schluckauf', r); return;
+    }
+    return tk(api, [W0('Stillgestanden! Und nichts hickt. Weißt du, wie schön Stille klingt?')]);
+  }
+
+  // ---------- Sammelstücke ----------
+  const evs = {
+    k10item(api, o) {   // synchron: Text kommt sofort mit Funkel-Ton
+      const K = k10(), sd = side(); if (K.got[o.id]) return null;
+      const t = o.t, key = { sock: 'k10_socken', schnee: 'k10_schnee', stein: 'k10_geode', frosch: 'k10_frosch', becher: 'k10_hicks' }[t];
+      if (!key || sd[key] !== 1) return null;
+      K.got[o.id] = 1;
+      const pre = { sock: 'so', schnee: 'sn', stein: 'gl', frosch: 'fr', becher: 'be' }[t], n = cnt(pre), tot = t === 'becher' ? 1 : 3;
+      if (n >= tot) sd[key] = 2;
+      RPG.save();
+      const say = {
+        sock: n >= 3 ? 'Die dritte Socke! Zurück zu Omi Wolle.' : `Eine gestreifte Socke (${n}/3). Sie riecht nach Lavendel.`,
+        schnee: n >= 3 ? 'Alles beisammen! Zurück zu Pelle.' : `${o.what || 'Etwas'} gefunden (${n}/3).`,
+        stein: n >= 3 ? 'Der dritte Glitzerstein! Zurück zu Flora.' : `Ein Glitzerstein (${n}/3). Er funkelt ein ganz klein wenig.`,
+        frosch: n >= 3 ? 'Der dritte Frosch quakt zufrieden. Zurück zu Mücke!' : `Ein Frosch hüpft in deine Arme (${n}/3). Quak!`,
+        becher: 'Ein Becher mit klarem, kaltem Wasser. Zurück zu Wache Willi!',
+      }[t];
+      return say;
+    },
+  };
+
+  // ---------- Zeichnen ----------
+  const draw = {
+    k10item(c, o, t) {
+      if ((st().k10 || { got: {} }).got[o.id]) return;
+      const x = o.x, y = o.y, b = Math.sin(t * 3 + x) * 2;
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 10, 3, 0, 0, 7); c.fill();
+      if (o.t === 'sock') {
+        c.save(); c.translate(x, y - 8); c.rotate(-0.25);
+        c.fillStyle = '#F8F9FA'; c.fillRect(-4, -12, 9, 14); c.beginPath(); c.arc(1, 5, 6, 0, 7); c.fill(); c.fillRect(-4, 2, 12, 7);
+        c.fillStyle = o.col || '#FA5252'; c.fillRect(-4, -9, 9, 3); c.fillRect(-4, -3, 9, 3); c.fillRect(-4, 5, 12, 2);
+        c.fillStyle = '#F06595'; c.fillRect(-4, -12, 9, 2);
+        c.restore();
+      } else if (o.t === 'schnee') {
+        if (o.what === 'Karotte') { c.fillStyle = '#FF922B'; c.beginPath(); c.moveTo(x - 3, y - 14); c.lineTo(x + 3, y - 14); c.lineTo(x, y - 2); c.closePath(); c.fill(); c.fillStyle = '#51CF66'; c.fillRect(x - 3, y - 18, 2, 5); c.fillRect(x + 1, y - 19, 2, 6); }
+        else if (o.what === 'Kohle') { c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 4, y - 5, 4.5, 0, 7); c.arc(x + 5, y - 4, 4, 0, 7); c.fill(); c.fillStyle = '#495057'; c.fillRect(x - 6, y - 8, 2, 2); }
+        else { c.fillStyle = '#343A40'; c.fillRect(x - 8, y - 6, 16, 3); c.fillRect(x - 5, y - 17, 10, 12); c.fillStyle = '#C92A2A'; c.fillRect(x - 5, y - 9, 10, 2); }
+      } else if (o.t === 'stein') {
+        c.fillStyle = '#868E96'; c.beginPath(); c.ellipse(x, y - 6, 8, 6, 0, 0, 7); c.fill(); c.fillStyle = '#ADB5BD'; c.beginPath(); c.ellipse(x - 2, y - 8, 4, 2.5, 0, 0, 7); c.fill();
+        c.fillStyle = `rgba(255,240,150,${0.55 + Math.sin(t * 4 + x) * 0.35})`; c.beginPath(); c.arc(x + 4, y - 11 + b * 0.3, 2.2, 0, 7); c.fill();
+      } else if (o.t === 'frosch') {
+        const hop = Math.max(0, Math.sin(t * 2.2 + x)) * 5;
+        c.fillStyle = '#40C057'; c.beginPath(); c.ellipse(x, y - 6 - hop, 8, 6, 0, 0, 7); c.fill(); c.fillStyle = '#2F9E44'; c.beginPath(); c.ellipse(x - 7, y - 2 - hop * 0.4, 4, 2.5, 0.3, 0, 7); c.ellipse(x + 7, y - 2 - hop * 0.4, 4, 2.5, -0.3, 0, 7); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 4, y - 12 - hop, 3, 0, 7); c.arc(x + 4, y - 12 - hop, 3, 0, 7); c.fill(); c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 4, y - 12 - hop, 1.4, 0, 7); c.arc(x + 4, y - 12 - hop, 1.4, 0, 7); c.fill();
+      } else if (o.t === 'becher') {
+        c.fillStyle = '#ADB5BD'; c.beginPath(); c.moveTo(x - 6, y - 14); c.lineTo(x + 6, y - 14); c.lineTo(x + 4, y - 2); c.lineTo(x - 4, y - 2); c.closePath(); c.fill();
+        c.fillStyle = '#74C0FC'; c.fillRect(x - 5, y - 12, 10, 4); c.fillStyle = `rgba(255,236,153,${0.3 + Math.sin(t * 4) * 0.2})`; c.beginPath(); c.arc(x, y - 8, 14, 0, 7); c.fill();
+      }
+    },
+    k10schneemann(c, o) {
+      const x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, 20, 6, 0, 0, 7); c.fill();
+      c.fillStyle = '#F8F9FA'; c.beginPath(); c.arc(x, y - 14, 16, 0, 7); c.fill(); c.beginPath(); c.arc(x, y - 36, 12, 0, 7); c.fill(); c.beginPath(); c.arc(x, y - 52, 9, 0, 7); c.fill();
+      c.fillStyle = '#E9ECEF'; c.beginPath(); c.arc(x + 4, y - 12, 12, 0, 7); c.fill();
+      c.fillStyle = '#212529'; c.beginPath(); c.arc(x - 3, y - 54, 1.6, 0, 7); c.arc(x + 3, y - 54, 1.6, 0, 7); c.fill();
+      c.fillStyle = '#FF922B'; c.beginPath(); c.moveTo(x, y - 51); c.lineTo(x + 10, y - 49); c.lineTo(x, y - 48); c.closePath(); c.fill();
+      c.fillStyle = '#343A40'; c.fillRect(x - 11, y - 61, 22, 3); c.fillRect(x - 7, y - 72, 14, 12); c.fillStyle = '#C92A2A'; c.fillRect(x - 7, y - 65, 14, 3);
+      c.fillStyle = '#212529'; for (const dy of [-38, -30, -20]) { c.beginPath(); c.arc(x, y + dy, 1.5, 0, 7); c.fill(); }
+    },
+  };
+
+  // ---------- Questanzeige ----------
+  function mark(id) {
+    const v = k => side()[k] || 0;
+    switch (id) {
+      case 'k10wolle': return v('k10_socken') === 0 ? '!' : v('k10_socken') === 2 ? '?' : '';
+      case 'k10pelle': return v('k10_schnee') === 0 ? '!' : v('k10_schnee') === 2 ? '?' : '';
+      case 'k10flora': return v('k10_geode') === 0 ? '!' : v('k10_geode') === 2 ? '?' : '';
+      case 'k10muecke': return v('k10_frosch') === 0 ? '!' : v('k10_frosch') === 2 ? '?' : '';
+      case 'k10willi': return v('k10_hicks') === 0 ? '!' : v('k10_hicks') === 2 ? '?' : '';
+    }
+    return undefined;
+  }
+  function sideLines() {
+    const sd = side(), out = []; if (st().story !== 'frei') return out;
+    const s = (k, t1, t1a, t2) => { if (sd[k] === 1) out.push([t1, t1a()]); if (sd[k] === 2) out.push([t1, t2]); };
+    s('k10_socken', 'Der Sockendieb', () => `Gestreifte Socken im Dorf einsammeln: ${cnt('so')}/3`, 'Bring die Socken zu Omi Wolle.');
+    s('k10_schnee', 'Herr Frostbeule', () => `Karotte, Kohle und Hut im Schnee finden: ${cnt('sn')}/3`, 'Bring alles zu Pelle im Kalten Norden.');
+    s('k10_geode', 'Glitzersteine', () => `Glitzersteine am Schmiede-Pass: ${cnt('gl')}/3`, 'Bring die Steine zu Flora am Schmiede-Pass.');
+    s('k10_frosch', 'Das Froschkonzert', () => `Ausgebüxte Frösche im Moor: ${cnt('fr')}/3`, 'Bring die Frösche zu Mücke im Moor.');
+    s('k10_hicks', 'Willis Schluckauf', () => 'Hol einen Becher Wasser vom Brunnen in der Burg.', 'Bring den Becher zu Wache Willi in der Burg.');
+    return out;
+  }
+
+  // ---------- Bau ----------
+  const SOCKS = ['#FA5252', '#4DABF7', '#40C057'];
+  RPG.chapter({
+    id: 'k10', n: 10,
+    done: () => true,
+    talk: { k10wolle: wolleTalk, k10pelle: pelleTalk, k10flora: floraTalk, k10muecke: mueckeTalk, k10willi: williTalk },
+    mark, sideLines, evs, draw,
+    build: {
+      heimat(W) {
+        const s = W.at(56, 44, 8); W.npc(s[0], s[1], 'haflinger', 'haflinger', '', { quest: 'k10wolle', mane: 'weiss', facemark: 'blesse', face: 1, when: 'frei' });
+        [[64, 38], [72, 50], [54, 54]].forEach(([x, y], i) => { const p = W.at(x, y, 6); W.push({ k: 'k10item', t: 'sock', col: SOCKS[i], id: 'so' + i, x: p[0] * 32, y: p[1] * 32, ev: 'k10item', evr: 26, when: 'side:k10_socken:1' }); });
+      },
+      nord(W) {
+        const s = W.at(62, 58, 8); W.npc(s[0], s[1], 'shetty', 'schimmel', '', { quest: 'k10pelle', mane: 'weiss', facemark: 'stern', face: -1, when: 'frei' });
+        [['Karotte', 52, 62], ['Kohle', 74, 60], ['Hut', 60, 44]].forEach(([w, x, y], i) => { const p = W.at(x, y, 6); W.push({ k: 'k10item', t: 'schnee', what: w, id: 'sn' + i, x: p[0] * 32, y: p[1] * 32, ev: 'k10item', evr: 26, when: 'side:k10_schnee:1' }); });
+        const sm = W.at(s[0] + 3, s[1] + 1, 4); W.push({ k: 'k10schneemann', x: sm[0] * 32, y: sm[1] * 32, r: 10, when: 'side:k10_schnee:3' });
+      },
+      pass(W) {
+        const s = W.at(72, 55, 8); W.npc(s[0], s[1], 'warmblut', 'dunkelfuchs', '', { quest: 'k10flora', mane: 'braun', facemark: 'stern', face: 1, when: 'frei' });
+        [[82, 41], [92, 38], [64, 58]].forEach(([x, y], i) => { const p = W.at(x, y, 6); W.push({ k: 'k10item', t: 'stein', id: 'gl' + i, x: p[0] * 32, y: p[1] * 32, ev: 'k10item', evr: 26, when: 'side:k10_geode:1' }); });
+      },
+      moor(W) {
+        const s = W.at(62, 55, 8); W.npc(s[0], s[1], 'minishetty', 'brauner', '', { quest: 'k10muecke', mane: 'schwarz', facemark: 'blesse', face: 1, when: 'frei' });
+        [[50, 50], [78, 62], [66, 38]].forEach(([x, y], i) => { const p = W.at(x, y, 6); W.push({ k: 'k10item', t: 'frosch', id: 'fr' + i, x: p[0] * 32, y: p[1] * 32, ev: 'k10item', evr: 28, when: 'side:k10_frosch:1' }); });
+      },
+      burg(W) {
+        const s = W.at(72, 62, 8); W.npc(s[0], s[1], 'kaltblut', 'rappe', '', { quest: 'k10willi', mane: 'schwarz', facemark: 'blesse', face: -1, when: 'frei' });
+        const w0 = W.objs().find(o => o.k === 'well'); const p = W.at(w0 ? w0.x / 32 + 1.5 : 84, w0 ? w0.y / 32 + 1 : 70, 6);
+        W.push({ k: 'k10item', t: 'becher', id: 'be0', x: p[0] * 32, y: p[1] * 32, ev: 'k10item', evr: 28, when: 'side:k10_hicks:1' });
+      },
     },
   });
 })();
