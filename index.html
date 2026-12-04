@@ -1372,7 +1372,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1380,6 +1380,7 @@ const APP_VERSION = '1.22.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.23.0', items: ['♞ Fordere die Schach-Meister des Königreichs heraus! Opa Läufer wartet in Lindenau auf seiner Bank – und wer alle vier schlägt, spielt beim Großen Schachturnier im Finale gegen König Patrick', '🏆 Gewinne den Goldenen Schachpokal und werde Schach-Champion von Cockington', '🇫🇷 Madame Crinière prüft dein Französisch, Renn-Rudi will wissen, wie weit du im Barn Runner kommst, und der Hofnarr hat ein kniffliges Quiz', '🍎 Dein Pony nimmt seine Laune mit ins Abenteuer: satt, ausgeruht und sauber kämpft es besser. Tipp auf die kleinen Symbole!', '🌳 Hafer, Mira und Flitz haben jetzt eigene Fähigkeiten-Bäume', '🐸 Omi Wolle, Pelle, Flora und Mücke haben neue Geschichten – ein Froschkonzert dirigierst du selbst!', '🪙 Minispiel-Münzen sind sofort sicher im Geldbeutel, und nach einer Niederlage wachst du in deiner letzten Rast-Scheune auf', '🔧 Viele kleine Fehler sind repariert'] },
   { v: '1.22.0', items: ['📱 Alles passt jetzt perfekt auf dein iPhone: größere Knöpfe, nichts mehr hinter der Kamera-Insel', '⚔️ Nach dem Kampf ist der Weiter-Knopf immer gut zu erreichen', '🗺️ Die Welt im Vollbild, Fenster gleiten sanft von unten herein', '🐸 Fünf neue kleine Nebenaufgaben im Königreich – findest du Omi Wolles Socken?', '🦋 Auf dem Hof flattert manchmal ein Schmetterling vorbei'] },
   { v: '1.21.0', items: ['👑 Ein wunderschönes neues RPG, nur für meine kleine Prinzessin!', '🗺️ Unten gibt es jetzt den Reiter „Welt“: Reite mit deinem Pferd durch das Königreich Cockington', '⚔️ Wähle deine Klasse, finde Freunde, kämpfe gegen die Esel-Armee und erlebe neun Kapitel voller Abenteuer', '🧭 Mit dem Teleport reist du zu allen Orten, an denen du schon warst'] },
   { v: '1.19.0', items: ['🪡 Neues Spiel: Sattlerei! Bau Sättel genau nach Kundenwunsch und verdien Münzen', '🎨 Zieh Farben, Leder, Steigbügel und Verzierungen einfach auf den Sattel', '🐴 Bau deinen eigenen Sattel – er hängt im Stall und du kannst dein Pferd damit aufsatteln', '🪝 Tipp im Stall auf einen Sattelhalter, um auf- oder abzusatteln'] },
@@ -5357,7 +5358,8 @@ const Games = (() => {
     if (!g || !FNS[id] && !['springen', 'aepfel', 'memory', 'karotten', 'rennen', 'werfen', 'simon', 'quiz'].includes(id) || sub) return Promise.resolve({ id, score: 0, coins: 0, win: false, aborted: true });
     return new Promise(resolve => {
       const gm = $('#game'), oldA = area();
-      sub = { prev: cur, prevArea: oldA, prevG: gm.dataset.g, prevTitle: $('#gTitle').textContent, prevMusic: Music.current(), prevLand: gm.classList.contains('land'), opts, resolve, res: null };
+      sub = { prev: cur, prevArea: oldA, prevG: gm.dataset.g, prevTitle: $('#gTitle').textContent, prevMusic: Music.current(), prevLand: gm.classList.contains('land'), prevHidden: gm.classList.contains('hidden'), opts, resolve, res: null };
+      gm.classList.remove('hidden'); closeShop();
       if (cur) { cur.paused = true; }
       // Welt-Fläche aushängen (bleibt unverändert erhalten), frische Spielfläche einsetzen
       const na = document.createElement('div'); na.id = 'garea';
@@ -5391,7 +5393,7 @@ const Games = (() => {
     cancelAnimationFrame(raf);
     const gm = $('#game'), na = area();
     na.removeAttribute('id'); s0.prevArea.id = 'garea'; na.replaceWith(s0.prevArea);
-    gm.dataset.g = s0.prevG || ''; gm.classList.toggle('land', s0.prevLand); fitLandscape();
+    gm.dataset.g = s0.prevG || ''; gm.classList.toggle('land', s0.prevLand); gm.classList.toggle('hidden', s0.prevHidden); fitLandscape();
     $('#gTitle').textContent = s0.prevTitle;
     if (s0.prevMusic) Music.set(s0.prevMusic);
     cur = s0.prev;
@@ -14029,9 +14031,9 @@ const WELT_PHASE = 'RPG 1';
     const kd = e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = e.type === 'keydown'; if (e.key.startsWith('Arrow')) e.preventDefault(); };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', kd);
     miniC.onclick = () => { big = !big; miniC.classList.toggle('big', big); Snd.play('click'); };
-    window.addEventListener('resize', fit);
+    const onRs = () => fitIfNeeded(); window.addEventListener('resize', onRs);
     // Vollbild-Welt (ui-welt.css): die Kopfzeile wird erst mit dem HUD ausgeblendet, danach ist #garea größer → Leinwand anpassen
-    const fitIfNeeded = () => { if (a.clientWidth !== VW || a.clientHeight !== VH) fit(); };
+    const fitIfNeeded = () => { if (!a.isConnected || !a.clientWidth || !a.clientHeight) return; if (a.clientWidth !== VW || a.clientHeight !== VH) fit(); };   // ausgehängt (Games.play) → Größe 0 ignorieren
     requestAnimationFrame(fitIfNeeded); setTimeout(fitIfNeeded, 300);
     const ro = window.ResizeObserver ? new ResizeObserver(fitIfNeeded) : null; if (ro) ro.observe(a);
 
@@ -14388,13 +14390,8 @@ const WELT_PHASE = 'RPG 1';
     return {
       noConfirm: true,
       stop() {
-<<<<<<< HEAD
         S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y), rast: (S.welt || {}).rast }; saveSeen(REGION.id, seen); save();
-        clearInterval(saveIv); clearInterval(questIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit); if (ro) ro.disconnect();
-=======
-        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
-        clearInterval(saveIv); clearInterval(questIv); clearInterval(moodIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit); if (ro) ro.disconnect();
->>>>>>> a957853 (Runde 3 Lead 2 (Zwischenstand): Games.play, Schach-Stärken, k11 Minispiel-Quests, k12 Pony-Zustand + Nebenketten, Begleiter-Bäume)
+        clearInterval(saveIv); clearInterval(questIv); clearInterval(moodIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', onRs); if (ro) ro.disconnect();
       },
     };
   }
@@ -17653,8 +17650,8 @@ const WELT_PHASE = 'RPG 1';
         c.fillStyle = `rgba(255,236,153,${0.25 + Math.sin(t * 4) * 0.2})`; c.beginPath(); c.arc(x, y - 4, 12, 0, 7); c.fill();
       } else if (o.t === 'paar') {
         const sm = RPG.chDraw('k10schneemann');
-        if (sm) { sm(c, { x: x - 18, y }); sm(c, { x: x + 18, y }); }
-        c.fillStyle = '#E64980'; c.fillRect(x + 9, y - 44, 18, 4); c.fillRect(x + 22, y - 44, 4, 12);
+        if (sm) { sm(c, { x: x - 24, y }); sm(c, { x: x + 24, y }); }
+        c.fillStyle = '#E64980'; c.fillRect(x + 15, y - 45, 18, 4); c.fillRect(x + 27, y - 45, 4, 12);   // Schal der Schneefrau
       }
     },
   };
