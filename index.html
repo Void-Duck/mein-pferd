@@ -1108,6 +1108,45 @@ button:active { transition: transform .08s; }
 .kc-list ~ .kc-ok { bottom: 0; box-shadow: 0 3px 0 #B07A00, 0 -10px 12px #1C1638, 0 40px 0 24px #1C1638; }
 .kc-box.shop > .kc-no { box-shadow: 0 -12px 14px #1C1638, 0 40px 0 24px #1C1638; }
 
+/* ===== Runde 3: Pony-Zustand (kapitel12), Begleiter-Bäume, Begleiter-Werte ===== */
+/* Pony-Zustand: kleine Symbole im Welt-HUD und im Kampf */
+.wl-mood { pointer-events: auto; cursor: pointer; }
+.k12-mood { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 14px; background: rgba(255,255,255,.88); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.k12-mood i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; background: #fff; }
+.k12-mood i.good { border-color: #40C057; }
+.k12-mood i.bad { border-color: #FD7E14; background: #FFF4E6; }
+.k12-mood.kampf { background: rgba(0,0,0,.25); box-shadow: none; padding: 2px 4px; margin-top: 3px; cursor: pointer; }
+.k12-mood.kampf i { width: 22px; height: 22px; }
+.kf-mood { display: block; min-height: 44px; display: flex; align-items: center; }
+/* Erklärung beim Antippen */
+.k12-pop { position: absolute; inset: 0; z-index: var(--z-dialog, 200); display: grid; place-items: center; background: rgba(20,14,40,.45); padding: calc(var(--sat, 0px) + 12px) 14px calc(var(--sab, 0px) + 12px); box-sizing: border-box; }
+.k12-box { width: min(360px, 100%); max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #FFFDF8; border-radius: 22px; padding: 16px 16px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.3); color: #3B2F5C; font-family: -apple-system, system-ui, sans-serif; }
+.k12-box h3 { margin: 0 0 10px; font-size: 18px; text-align: center; }
+.k12-box > p { font-size: 13px; line-height: 1.4; margin: 10px 2px 12px; color: #5F5680; }
+.k12-row { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 14px; margin-bottom: 4px; background: #F3F0FA; }
+.k12-row.good { background: #EBFBEE; } .k12-row.bad { background: #FFF4E6; }
+.k12-row > div { flex: 1; min-width: 0; }
+.k12-row b { font-size: 14px; }
+.k12-row small { display: block; font-size: 13px; font-weight: 700; color: #5F5680; }
+.k12-bar { display: block; height: 7px; border-radius: 4px; background: rgba(0,0,0,.1); margin: 3px 0; overflow: hidden; }
+.k12-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #FF8787, #FFD43B 45%, #69DB7C); }
+.k12-ok { display: block; width: 100%; min-height: 46px; border: 0; border-radius: 14px; font-weight: 900; font-size: 16px; background: linear-gradient(180deg, #FF6FB0, #E64980); color: #fff; box-shadow: 0 3px 0 #A61E4D; }
+.k12-ok:active { transform: scale(.97); }
+.kf-body .k12-tip, .kf-body .k12-luck { font-size: 13px; font-weight: 800; margin: 6px 0 0; }
+.kf-body .k12-tip { color: #E8590C; } .kf-body .k12-luck { color: #2B8A3E; }
+
+/* Begleiter-Werte im Ausrüstungs-Reiter */
+.pc-two.eq-cst { grid-template-columns: repeat(4, 1fr); margin: 0 0 8px; }
+.pc-two.eq-cst span { font-size: 12px; } .pc-two.eq-cst b { font-size: 14px; }
+
+/* Begleiter-Baum */
+.tz-comp { margin: 6px 0 4px; background: rgba(0,0,0,.28); border-radius: 12px; padding: 8px 10px; text-align: center; color: #E5DEFF; font-size: 13px; font-weight: 700; }
+.tz-comp p { margin: 0 0 6px; line-height: 1.35; }
+.tz-comp span { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tz-cm { min-height: 44px; border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 900; font-size: 13px; background: linear-gradient(180deg, #B197FC, #7048E8); color: #fff; box-shadow: 0 3px 0 #4C2FB0; }
+.tz-cm.warn { background: linear-gradient(180deg, #FFA94D, #E8590C); box-shadow: 0 3px 0 #A33D00; }
+.tz-cm:active { transform: scale(.96); }
+
 /* UI-Runde iPhone 17 – Agent B: Welt (HUD, Steuerknauf, Panels, Kapitel-Overlays)
    Wird nach style.css geladen und gewinnt bei gleicher Spezifität.
    Ebenen-Ordnung (verbindlich): Welt < HUD < Tabs < Panels < Kampf < Dialog < Minispiel < Ergebnis < Modal < Toast */
@@ -3366,8 +3405,8 @@ function fx(cls, x, y, content = '', vars = {}) {
 function plusText(x, y, txt) { fx('plus', x, y, txt); }
 function appRect() { return $('#app').getBoundingClientRect(); }
 
-function addCoins(n, fromX, fromY) {
-  S.coins += n; save();
+function addCoins(n, fromX, fromY, credited) {
+  if (!credited) { S.coins += n; save(); }   // credited: schon gutgeschrieben (Minispiel-Ergebnis), nur noch fliegen lassen
   const target = $('#coinPill').getBoundingClientRect();
   const k = Math.min(8, Math.max(1, Math.round(n / 3)));
   for (let i = 0; i < k; i++) {
@@ -4096,7 +4135,7 @@ function renderShop() {
     h += `</div>`;
   } else if (shopTab === 'aussehen') {
     const B = byId(BREEDS, S.horse.breed), C = byId(COATS, S.horse.coat);
-    h += `<div class="gamecard" style="display:block"><b>${esc(S.horse.name)}</b><div class="gd">${B.name} · ${C.name}</div><div class="gd" style="margin-top:6px">Rasse, Fellfarbe, Augen und Abzeichen ändern kostet <b>${fmt(RESTYLE_PRICE)} 🪙</b>. Bezahlt wird erst beim Speichern – nur wenn du wirklich etwas änderst.</div></div>`;
+    h += `<div class="gamecard" style="display:block"><b>${esc(S.horse.name)}</b><div class="gd">${B.name} · ${C.name}</div><div class="gd" style="margin-top:6px">Rasse, Fellfarbe, Augen und Abzeichen ändern kostet <b style="display:inline;font-size:inherit">${fmt(RESTYLE_PRICE)} 🪙</b>. Bezahlt wird erst beim Speichern – nur wenn du wirklich etwas änderst.</div></div>`;
     h += `<button class="btn pri" id="editHorse" style="width:100%;margin-top:4px">✏️ Aussehen ändern · ${fmt(RESTYLE_PRICE)} 🪙</button>`;
   }
   $('#shopBody').innerHTML = h;
@@ -4560,6 +4599,8 @@ document.addEventListener('DOMContentLoaded', init);
 const Games = (() => {
   let cur = null;      // laufendes Spiel { id, stop(), running }
   let raf = 0;
+  // Runde 3: Minispiel aus der Welt heraus (Games.play) – die Welt wartet darunter, danach geht es dort weiter
+  let sub = null;      // { prev (Welt-Spiel), prevArea, prevG, prevTitle, prevMusic, opts, resolve, res }
   // Schwierigkeit: 0 = Leicht, 1 = Mittel, 2 = Schwer (pro Spiel gemerkt in S.diff)
   let diff = 0;
   const D = (l, m, s) => [l, m, s][diff];
@@ -4573,6 +4614,7 @@ const Games = (() => {
   }
 
   const area = () => $('#garea');
+  const playOpts = () => (sub && sub.opts) || {};
   function hud(score, extra) {
     $('#gScore').innerHTML = score;
     $('#gExtra').innerHTML = extra;
@@ -4685,7 +4727,7 @@ const Games = (() => {
     };
   }
   function finish(id, score, coins, text) {
-    if (!cur) return;
+    if (!cur || !cur.running || (cur.id && cur.id !== id)) return;   // verspäteter Aufruf eines schon geschlossenen Spiels / doppeltes Ende
     cur.running = false; cancelAnimationFrame(raf); cur.stop && cur.stop();
     let rec = false;
     // Rekord je Stufe (Memory: Münzen, Rennen: Siege, sonst Punkte)
@@ -4703,6 +4745,8 @@ const Games = (() => {
     // Schwerer = mehr Münzen
     coins = Math.round(coins * DIFF_MULT[diff]);
     S.gamesPlayed++;
+    // Münzen sofort gutschreiben – sonst gehen sie verloren, wenn man das Ergebnis mit ✕ schließt oder die App neu lädt
+    if (coins > 0) S.coins += coins;
     // Spielen macht Spaß, aber hungrig (und draußen schmutzig)
     const dirty = ['springen', 'aepfel', 'rennen', 'werfen', 'ausritt', 'lasso', 'ring'].includes(id);
     S.stats.fun = clamp(S.stats.fun + GAME_FUN, 0, 100);
@@ -4712,17 +4756,31 @@ const Games = (() => {
     save();
     Snd.play(coins > 0 ? 'win' : 'nope');
     const a = area();
+    if (sub) {
+      const o = sub.opts, isWin = o.win ? !!o.win(score, coins) : o.goal != null ? score >= o.goal : wins ? score === 1 : coins > 0;
+      sub.res = { id, score, coins, win: isWin, text, diff };
+      const msg = typeof o.resultText === 'function' ? o.resultText(sub.res) : '';
+      a.insertAdjacentHTML('beforeend', `<div class="gover"><div class="gbox"><div class="emoji">${isWin ? '🏆' : '👍'}</div><h2>${isWin ? 'Geschafft!' : 'Knapp daneben!'}</h2><p>${text}</p>${msg ? `<p style="font-weight:800">${msg}</p>` : ''}<div class="won">+${coins} 🪙</div><p style="font-size:13px;font-weight:900;color:#E67700">✨ +${xp} EP${lvUp ? ' · ⭐ LEVEL ' + curLevel() + '!' : ''}</p><p style="font-size:13px">😄 Spaß +${GAME_FUN} · 🍎 Hunger −5${dirty ? ' · 🛁 etwas schmutzig' : ''}</p><div class="row"><button class="btn pri" data-back="1">Zurück in die Welt</button></div></div></div>`);
+      a.querySelector('.gover').onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        Snd.play('click'); endSub();
+        if (coins > 0) setTimeout(() => addCoins(coins, innerWidth / 2, innerHeight / 2), 150);
+      };
+      return;
+    }
     const emo = coins >= 20 ? '🏆' : coins >= 8 ? '🎉' : '👍';
     a.insertAdjacentHTML('beforeend', `<div class="gover"><div class="gbox"><div class="emoji">${emo}</div><h2>${coins >= 8 ? 'Super gemacht!' : 'Gut gemacht!'}</h2><p>${text}</p>${rec ? `<p style="color:var(--pink-d)">${wins ? '🏆 Sieg gezählt!' : '⭐ Neuer Rekord! ⭐'}</p>` : ''}<div class="won">+${coins} 🪙</div><p style="font-size:13px;font-weight:900;color:#E67700">✨ +${xp} EP${lvUp ? ' · ⭐ LEVEL ' + curLevel() + '!' : ''}</p><p style="font-size:13px">${DIFF_ICONS[diff]} ${DIFF_NAMES[diff]}${diff ? ' · Münzen ×' + String(DIFF_MULT[diff]).replace('.', ',') : ''}</p><p style="font-size:13px">😄 Spaß +${GAME_FUN} · 🍎 Hunger −5${dirty ? ' · 🛁 etwas schmutzig' : ''}</p><div class="row"><button class="btn" data-again="1">Nochmal</button><button class="btn pri" data-done="1">Fertig</button></div></div></div>`);
-    const gid = id;
+    const gid = id, shownAt = performance.now();
     a.querySelector('.gover').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
+      if (performance.now() - shownAt < 600) return;   // schnelles Weitertippen aus dem Spiel soll das Ergebnis nicht gleich wegklicken
       close(true);
-      if (coins > 0) setTimeout(() => addCoins(coins, innerWidth / 2, innerHeight / 2), 150);
+      if (coins > 0) setTimeout(() => addCoins(coins, innerWidth / 2, innerHeight / 2, true), 150);
       if (b.dataset.again) setTimeout(() => open(gid), coins > 0 ? 900 : 100);
     };
   }
   function close(silent) {
+    if (sub) { endSub(); return; }   // Abbruch eines Welt-Minispiels → zurück in die Welt
     if (cur) { cur.running = false; cur.stop && cur.stop(); }
     cancelAnimationFrame(raf);
     cur = null;
@@ -4731,7 +4789,7 @@ const Games = (() => {
     $('#game').classList.remove('land', 'rot');
     renderGames(); renderBars(); refreshHorses(); renderFood();
     musicAuto();
-    if (!silent) Snd.play('click');
+    if (!silent) { Snd.play('click'); renderTop(); }   // z. B. Ergebnis mit ✕ geschlossen: Münzanzeige gleich aktualisieren
   }
   async function requestClose() {
     if (cur && cur.noConfirm) { close(); return; }
@@ -4744,9 +4802,11 @@ const Games = (() => {
     close();
   }
   function loop(fn) {
-    let last = performance.now();
+    let last = performance.now(), me = null;
     const step = now => {
-      if (!cur || !cur.running) return;
+      if (!me) me = cur;
+      if (sub && me && me === sub.prev) { me._wait = step; return; }   // Welt wartet unter einem Minispiel (Games.play)
+      if (!cur || !cur.running || cur !== me) return;
       if (isBedtime()) S.awakeUntil = Math.max(S.awakeUntil || 0, Date.now() + REST_AFTER_WAKE);
       const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000)); last = now;   // nie 0 oder negativ (erster Frame kann minimal „vor“ dem Start liegen)
       if (!cur.paused) fn(dt);
@@ -5251,7 +5311,7 @@ const Games = (() => {
     const a = area();
     a.style.background = 'linear-gradient(180deg,#FFF4D6,#FFE3F1)';
     const qs = shuffle(QUIZ.slice()).slice(0, 10);
-    let i = 0, right = 0, lock = false, tq = null;
+    let i = 0, right = 0, lock = false, tq = null, dead = false;   // dead: Spiel beendet/geschlossen – späte Zeitgeber tun nichts mehr
     const LIM = D(20, 12, 8);
     function show() {
       const [q, ans] = qs[i];
@@ -5263,6 +5323,7 @@ const Games = (() => {
       const bar = $('#qbar'), t0 = performance.now(); let pz = 0, pAt = 0;
       clearInterval(tq);
       tq = setInterval(() => {
+        if (dead) { clearInterval(tq); return; }
         if (lock || !cur) return;
         if (cur.paused) { if (!pAt) pAt = performance.now(); return; }
         if (pAt) { pz += performance.now() - pAt; pAt = 0; }
@@ -5277,19 +5338,71 @@ const Games = (() => {
       if (ok) { right++; Snd.play('coin'); b.style.background = '#B7F0C8'; }
       else { Snd.play('nope'); if (b) b.style.background = '#FFC2C8'; else hud('⏰ Zu langsam!', (i + 1) + '/10'); $$('[data-ok="1"]', a).forEach(x => x.style.background = '#B7F0C8'); }
       if (b || ok) hud('✅ ' + right, (i + 1) + '/10');
-      setTimeout(() => { i++; if (i >= 10) finish('quiz', right, right * 2, `${right} von 10 Fragen richtig`); else show(); }, ok ? 800 : 1700);
+      setTimeout(() => { if (dead) return; i++; if (i >= 10) finish('quiz', right, right * 2, `${right} von 10 Fragen richtig`); else show(); }, ok ? 800 : 1700);
     }
     a.onclick = e => {
       const b = e.target.closest('[data-ok]'); if (!b || lock) return;
       answer(b);
     };
     show();
-    return { stop() { a.onclick = null; clearInterval(tq); } };
+    return { stop() { dead = true; a.onclick = null; clearInterval(tq); } };
+  }
+
+  // ---------- Runde 3: Minispiel aus der Welt (oder sonstwo) starten und Ergebnis zurückbekommen ----------
+  // Games.play(id, { diff: 0|1|2, title, intro, goal, win(score, coins), resultText(res), ai: {...} (nur Schach) })
+  //   → Promise<{ id, score, coins, win, text, diff, aborted }>
+  // Regeln und Münzen des Spiels bleiben unverändert. Energie wird abgezogen, sperrt aber nie (die Welt soll nie hängen bleiben).
+  function play(id, opts = {}) {
+    const g = GAMES.find(x => x.id === id) || (Games.EXTRA || {})[id];
+    if (!g || !FNS[id] && !['springen', 'aepfel', 'memory', 'karotten', 'rennen', 'werfen', 'simon', 'quiz'].includes(id) || sub) return Promise.resolve({ id, score: 0, coins: 0, win: false, aborted: true });
+    return new Promise(resolve => {
+      const gm = $('#game'), oldA = area();
+      sub = { prev: cur, prevArea: oldA, prevG: gm.dataset.g, prevTitle: $('#gTitle').textContent, prevMusic: Music.current(), prevLand: gm.classList.contains('land'), opts, resolve, res: null };
+      if (cur) { cur.paused = true; }
+      // Welt-Fläche aushängen (bleibt unverändert erhalten), frische Spielfläche einsetzen
+      const na = document.createElement('div'); na.id = 'garea';
+      oldA.removeAttribute('id'); oldA.replaceWith(na);
+      cur = null;
+      Snd.play('click');
+      Music.forGame(id);
+      gm.dataset.g = id;
+      gm.classList.toggle('land', !!LANDSCAPE[id]); fitLandscape();
+      $('#gTitle').textContent = g.icon + ' ' + g.name;
+      hud('', '');
+      const d0 = opts.diff === 1 || opts.diff === 2 ? opts.diff : 0;
+      const hint = HINTS[id] || '';
+      na.insertAdjacentHTML('beforeend', `<div class="gover"><div class="gbox"><div class="emoji">${g.icon}</div><h2>${opts.title || g.name}</h2>${opts.intro ? `<p style="font-weight:800">${opts.intro}</p>` : ''}${hint ? `<p style="font-size:14px">${hint}</p>` : ''}<div class="row"><button class="btn" data-no="1">Lieber nicht</button><button class="btn pri" data-go="1">Los geht's!</button></div></div></div>`);
+      na.querySelector('.gover').onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        Snd.play('click');
+        if (b.dataset.no) { endSub(); return; }
+        if (isAsleep()) { if (isBedtime()) S.awakeUntil = Date.now() + REST_AFTER_WAKE; else { S.napping = false; if (S.napReturn) { S.scene = S.napReturn; S.napReturn = null; } } }
+        S.stats.energy = Math.max(0, S.stats.energy - (g.energy || 0)); touchAwake(); save();
+        diff = d0; na.innerHTML = '';
+        const games = Object.assign({ springen: Jump, aepfel: Catch, memory: Memory, karotten: Whack, rennen: Race, werfen: Throw, simon: Simon, quiz: Quiz }, FNS);
+        cur = games[id](opts.arg || 0); cur.id = id; cur.running = true;
+      };
+    });
+  }
+  function endSub() {
+    if (!sub) return;
+    const s0 = sub; sub = null;
+    if (cur) { cur.running = false; cur.stop && cur.stop(); }
+    cancelAnimationFrame(raf);
+    const gm = $('#game'), na = area();
+    na.removeAttribute('id'); s0.prevArea.id = 'garea'; na.replaceWith(s0.prevArea);
+    gm.dataset.g = s0.prevG || ''; gm.classList.toggle('land', s0.prevLand); fitLandscape();
+    $('#gTitle').textContent = s0.prevTitle;
+    if (s0.prevMusic) Music.set(s0.prevMusic);
+    cur = s0.prev;
+    if (cur) { cur.paused = false; if (cur._wait) { const w = cur._wait; cur._wait = null; raf = requestAnimationFrame(w); } }
+    renderBars && renderBars();
+    s0.resolve(s0.res || { id: gm.dataset.g, score: 0, coins: 0, win: false, aborted: true });
   }
 
   // Werkzeugkasten für weitere Spiele
-  const kit = { area, hud, makeCanvas, horseImg, drawHorse, emoji, sky, cloud, loop, finish, cur: () => cur, D, diff: () => diff, diffPicker, diffOf, setDiff, DIFF_MULT, DIFF_NAMES, DIFF_ICONS };
-  return { open, close, requestClose, FNS, HINTS, CUSTOM, LANDSCAPE, kit, diffOf };
+  const kit = { area, hud, makeCanvas, horseImg, drawHorse, emoji, sky, cloud, loop, finish, cur: () => cur, opts: playOpts, D, diff: () => diff, diffPicker, diffOf, setDiff, DIFF_MULT, DIFF_NAMES, DIFF_ICONS };
+  return { open, close, requestClose, play, playing: () => !!sub, FNS, HINTS, CUSTOM, LANDSCAPE, kit, diffOf };
 })();
 
 // ===== Minispiele (Update 1.4): Ausritt, Dressur-Takt, Fliegen, Lasso, Ringstechen, Wasserlauf =====
@@ -6916,12 +7029,13 @@ const Games = (() => {
     }
     return best;
   }
-  function bestMove(st, level, hist) {
+  // ai (optional, nur für Gegner aus der Welt – die drei Stufen oben bleiben unverändert): { depth, noise, rand, q }
+  function bestMove(st, level, hist, ai) {
     const ms = order(legal(st));
     if (!ms.length) return null;
     // Fohlen spielt manchmal einfach irgendwas
-    if (level === 0 && Math.random() < 0.3) return ms[Math.floor(Math.random() * ms.length)];
-    const depth = [1, 2, 3][level], noise = [90, 25, 0][level], q = level >= 1;
+    if (ai ? Math.random() < (ai.rand || 0) : level === 0 && Math.random() < 0.3) return ms[Math.floor(Math.random() * ms.length)];
+    const depth = ai ? ai.depth : [1, 2, 3][level], noise = ai ? ai.noise || 0 : [90, 25, 0][level], q = ai ? !!ai.q : level >= 1;
     let best = null, bv = -Infinity;
     nodes = 0;
     for (const m of ms) {
@@ -6941,7 +7055,7 @@ const Games = (() => {
   Games._chess = { initial, legal, make, inCheck, bestMove, posKey, attacked };
 
   function Schach() {
-    const a = K.area(), level = K.diff();
+    const a = K.area(), level = K.diff(), ai = (K.opts && K.opts().ai) || null, foeName = (ai && ai.name) || NAMES[level];
     a.style.background = 'linear-gradient(180deg,#FFF4E6,#FFE3F1)';
     let st = initial(), sel = -1, targets = [], last = null, over = false, thinking = false, timers = [];
     const hist = {}; hist[posKey(st)] = 1;
@@ -6949,7 +7063,7 @@ const Games = (() => {
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     const size = Math.floor(Math.min(a.clientWidth - 16, a.clientHeight - 150) / 8) * 8;
     a.innerHTML = `<div class="chess">
-      <div class="cbar"><span class="who">🐴 ${NAMES[level]}</span><span class="caps" id="capB"></span></div>
+      <div class="cbar"><span class="who">🐴 ${foeName}</span><span class="caps" id="capB"></span></div>
       <div class="cboard" id="cb" style="width:${size}px;height:${size}px"></div>
       <div class="cbar"><span class="who">⭐ ${S.horse.name}</span><span class="caps" id="capW"></span></div>
       <div class="cmsg" id="cmsg">Du bist dran! Weiß beginnt.</div></div>`;
@@ -6966,7 +7080,7 @@ const Games = (() => {
       });
       $('#capW', a).innerHTML = capW.map(p => GLYPH[p] + '︎').join('');
       $('#capB', a).innerHTML = capB.map(p => GLYPH[p] + '︎').join('');
-      K.hud('♟ ' + (st.turn === 'w' ? 'Du' : NAMES[level]), inCheck(st, st.turn) ? 'Schach!' : '');
+      K.hud('♟ ' + (st.turn === 'w' ? 'Du' : foeName), inCheck(st, st.turn) ? 'Schach!' : '');
     }
     function apply(m) {
       if (m.cap) (st.turn === 'w' ? capW : capB).push(m.cap.toLowerCase());
@@ -6980,14 +7094,14 @@ const Games = (() => {
     function check() {
       const ms = legal(st);
       if (!ms.length) {
-        if (inCheck(st, st.turn)) return end(st.turn === 'b' ? 'win' : 'loss', st.turn === 'b' ? 'Schachmatt! Du hast gewonnen! 🏆' : `Schachmatt… ${NAMES[level]} hat gewonnen.`);
+        if (inCheck(st, st.turn)) return end(st.turn === 'b' ? 'win' : 'loss', st.turn === 'b' ? 'Schachmatt! Du hast gewonnen! 🏆' : `Schachmatt… ${foeName} hat gewonnen.`);
         return end('draw', 'Patt! Keiner kann mehr ziehen – unentschieden.');
       }
       if (st.half >= 100) return end('draw', '50 Züge ohne Schlagen – unentschieden.');
       if (insufficient(st.b)) return end('draw', 'Zu wenig Figuren zum Mattsetzen – unentschieden.');
       if (hist[posKey(st)] >= 3) return end('draw', 'Dreimal dieselbe Stellung – unentschieden.');
       if (inCheck(st, st.turn)) { cmsg.textContent = st.turn === 'w' ? '⚠️ Schach! Schütze deinen König!' : 'Schach! 💪'; Snd.play('nope'); }
-      else cmsg.textContent = st.turn === 'w' ? 'Du bist dran!' : `${NAMES[level]} überlegt… 🤔`;
+      else cmsg.textContent = st.turn === 'w' ? 'Du bist dran!' : `${foeName} überlegt… 🤔`;
       return false;
     }
     function end(res, text) {
@@ -7002,7 +7116,7 @@ const Games = (() => {
       thinking = true; render();
       later(() => {
         if (!C() || over) return;
-        const m = bestMove(st, level, hist);
+        const m = bestMove(st, level, hist, ai);
         thinking = false;
         if (m) apply(m);
       }, 350);
@@ -7229,6 +7343,7 @@ const Games = (() => {
       done = true; speed = 0; z -= 0.9; msg = why; msgT = 3; Snd.play('hurt'); Snd.play('land');
       const m = Math.floor(z + 0.9);
       setTimeout(() => {
+        if (!C() || !C().running || C().id !== 'runner') return;   // inzwischen abgebrochen/geschlossen
         C().paused = true;
         const gold = Math.floor(coins / 5) + Math.floor(m / 250);
         K.finish('runner', m, gold, `🏁 ${fmt(m)} m · ${coins} Münzen eingesammelt`);
@@ -8177,7 +8292,7 @@ const Games = (() => {
     const a = K.area(), lvl = K.diff();
     a.style.background = 'linear-gradient(180deg,#E7F5FF,#FFF0F6)';
     const NOPT = 4, LIM = 25, LIM_TYPE = 120;
-    let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [];
+    let qs = [], i = 0, right = 0, lock = false, tq = null, missed = [], dead = false;   // dead: Spiel geschlossen – späte Zeitgeber tun nichts mehr
     const wrap = inner => `<div style="position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch"><div style="min-height:100%;box-sizing:border-box;padding:14px;display:flex;flex-direction:column;gap:10px;justify-content:center;max-width:520px;margin:0 auto">${inner}</div></div>`;
 
     // Themenwahl
@@ -8254,6 +8369,7 @@ const Games = (() => {
       const bar = $('#qbar', a), t0 = performance.now(); let pz = 0, pAt = 0;
       clearInterval(tq);
       tq = setInterval(() => {
+        if (dead) { clearInterval(tq); return; }
         if (lock || !C()) return;
         if (C().paused) { if (!pAt) pAt = performance.now(); return; }
         if (pAt) { pz += performance.now() - pAt; pAt = 0; }
@@ -8263,6 +8379,7 @@ const Games = (() => {
       }, 100);
     }
     function next() {
+      if (dead) return;
       i++;
       if (i < 10) { (qs[i].mode === 'type' ? showTyped : show)(); return; }
       const list = missed.slice(0, 6).map(m => `<span style="display:block;font-size:13px;text-align:left">• <b>${m.w.fr}</b> = ${m.w.de}${m.mode === 'gr' ? ` <i>(${m.w.gr})</i>` : ''}</span>`).join('');
@@ -8312,7 +8429,7 @@ const Games = (() => {
       answer(b);
     };
     chooseTopic();
-    return { stop() { a.onclick = null; clearInterval(tq); try { speechSynthesis.cancel(); } catch (e) { } } };
+    return { stop() { dead = true; a.onclick = null; clearInterval(tq); try { speechSynthesis.cancel(); } catch (e) { } } };
   }
 
   Object.assign(Games.FNS, { franz: Franz });
@@ -8705,7 +8822,7 @@ function wearSaddle(id) {
   function Sattel() {
     const a = K.area(), lvl = K.diff(), N = 3, LIMIT = [0, 90, 60][lvl];
     a.style.background = 'linear-gradient(180deg,#FFF4E6,#FFE8CC)';
-    let idx = 0, order = null, sd = null, left = LIMIT, coins = 0, correct = 0, perfect = 0, tq = null, B = null, busy = false;
+    let idx = 0, order = null, sd = null, left = LIMIT, coins = 0, correct = 0, perfect = 0, tq = null, B = null, busy = false, dead = false;
     const reqList = live => `<ul class="sb-req">${order.reqs.map(r => `<li class="${live && r.ok(sd) ? 'ok' : ''}">${live ? (r.ok(sd) ? '✅' : '⬜') : '•'} ${r.txt}</li>`).join('')}</ul>`;
     function hud() { K.hud(`👤 ${idx + 1}/${N}`, `🪙 ${coins}${LIMIT ? ` · ⏱️ ${Math.max(0, Math.ceil(left))} s` : ''}`); }
     function next() {
@@ -8736,7 +8853,7 @@ function wearSaddle(id) {
         <div style="display:flex;gap:10px;justify-content:center;align-items:center;margin:4px 0"><div style="text-align:center"><small>Bestellt</small>${saddleIcon(order.target, 82, order.cu[2])}</div><div style="font-size:22px">→</div><div style="text-align:center"><small>Dein Sattel</small>${saddleIcon(sd, 82, order.cu[2])}</div></div>
         <ul class="sb-req">${order.reqs.map((q, i) => `<li class="${res[i] ? 'ok' : 'bad'}">${res[i] ? '✅' : '❌'} ${q.txt}</li>`).join('')}</ul><div class="won" style="font-size:22px">+${c} 🪙</div>`,
         [{ label: idx + 1 < N ? 'Nächster Kunde ➜' : 'Feierabend 🏁', pri: true }]);
-      if (!K.cur() || !K.cur().running) return;
+      if (dead || !K.cur() || !K.cur().running) return;   // Spiel inzwischen geschlossen: nicht in ein anderes Spiel hineinzeichnen
       idx++;
       if (idx >= N) { clearInterval(tq); B.cleanup(); K.finish('sattel', correct, coins, `${perfect} von ${N} Kunden waren rundum glücklich (${correct} Wünsche erfüllt).`); return; }
       next();
@@ -8749,7 +8866,7 @@ function wearSaddle(id) {
       if (left <= 0) deliver();
     }, 250);
     Games._dbgS = { order: () => order, sd: () => sd, deliver };
-    return { stop() { clearInterval(tq); B && B.cleanup(); } };
+    return { stop() { dead = true; clearInterval(tq); B && B.cleanup(); } };
   }
 
   // ---------- Startbildschirm: Aufträge · eigener Sattel · Sattelkammer ----------
@@ -9133,11 +9250,18 @@ const RPG = (() => {
     u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp.held ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
     return u;
   }
+  // Begleiter-Punkte (Runde 3): R.calloc[id] = { alloc, roots } sobald man selbst verteilt; sonst wie bisher automatisch
+  const compManual = id => { const ca = (st().calloc || {})[id]; return !!(ca && ca.alloc); };
+  function compAlloc(c) {
+    const R = st(), ca = (R.calloc || {})[c.id];
+    if (ca && ca.alloc) return { alloc: ca.alloc, roots: ca.roots || {}, manual: true };
+    return { alloc: autoAlloc(c.cls, R.lvl), roots: {}, manual: false };
+  }
   function companionUnits(opt = {}) {
     const R = st(); if (!R.companions) return [];
     return COMPANIONS.filter(c => R.companions.includes(c.id)).map(c => {
-      const alloc = autoAlloc(c.cls, R.lvl);
-      const u = makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {}, outfit: c.cls }, pas: passives(c.cls, alloc), alloc, god: R.god, hpFrac: 1 });
+      const { alloc, roots } = compAlloc(c);
+      const u = makeUnit({ id: c.id, name: c.name, cls: c.cls, lvl: R.lvl, look: { name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {}, outfit: c.cls }, pas: passives(c.cls, alloc), roots, alloc, god: R.god, hpFrac: 1 });
       applyGear(u, (R.cequip || {})[c.id] || {}); u.hp = Math.round(u.hpMax * (opt.full ? 1 : (R.hp[c.id] ?? 1))); u.mp = u.mpMax; u.sp = u.spMax;
       return u;
     });
@@ -9341,7 +9465,7 @@ const RPG = (() => {
       const party = opt.party, foes = opt.enemies.map((e, i) => e.side ? e : makeEnemy(e.key, e.lvl, i));
       let round = 1, sel = null, pick = null, busy = false, over = false, sumN = 0;
       const el = document.createElement('div'); el.className = 'kf';
-      el.innerHTML = `<div class="kf-top"><div><b class="kf-title">${opt.title || 'Kampf'}</b><small class="kf-round"></small></div><span class="kf-btns">${st().god && !opt.silentLose ? '<button class="kf-win">Gewinnen</button>' : ''}<button class="kf-auto">Auto</button><button class="kf-end">Runde beenden</button></span></div>
+      el.innerHTML = `<div class="kf-top"><div><b class="kf-title">${opt.title || 'Kampf'}</b><small class="kf-round"></small>${(() => { const m = chHud('kampf'); return m ? `<div class="kf-mood">${m}</div>` : ''; })()}</div><span class="kf-btns">${st().god && !opt.silentLose ? '<button class="kf-win">Gewinnen</button>' : ''}<button class="kf-auto">Auto</button><button class="kf-end">Runde beenden</button></span></div>
         <div class="kf-field"><div class="kf-scene">${sceneSVG(opt.scene)}</div><div class="kf-units"></div><div class="kf-turn"></div><div class="kf-msg"></div></div><div class="kf-bar"></div>`;
       host.appendChild(el);
       const prevMusic = Music.current(); if (opt.music) Music.set(opt.music);
@@ -9645,16 +9769,19 @@ const RPG = (() => {
           Snd.play('win');
         } else if (result === 'win') { html = '<h2>Geschafft!</h2>'; Snd.play('win'); }
         else if (!opt.silentLose) { html = '<h2>Besiegt …</h2><p>Alles wird schwarz.</p>'; Snd.play('nope'); }
+        { const ex = CH.map(d => d.fightEnd ? chTry(d, () => d.fightEnd(result, opt)) || '' : '').join(''); if (ex && html) html += ex; }
         if (html) {
           // Ergebnis-Fenster bleibt im Kampf-Element (Tests/Skripte suchen '.kf button'); .kf.over hebt das ganze Element auf die Ergebnis-Ebene, das Fenster liegt dort über allen Karten
           pnl = document.createElement('div'); pnl.className = 'kf-end-panel'; pnl.innerHTML = '<div class="kf-card"><div class="kf-body">' + html + '</div><button class="kf-go">Weiter</button></div>'; el.classList.add('over'); el.appendChild(pnl);
-          await new Promise(r => { const go = pnl.querySelector('.kf-go'); go.addEventListener('click', r, { once: true }); });
+          const t0 = performance.now();   // Tippen aus dem Kampf heraus soll das Ergebnis nicht sofort wegklicken
+          await new Promise(r => { const go = pnl.querySelector('.kf-go'); const h = () => { if (performance.now() - t0 < 450) return; go.removeEventListener('click', h); r(); }; go.addEventListener('click', h); });
         }
         el.classList.add('out'); await sleep(250); el.remove(); if (opt.music && prevMusic) Music.set(prevMusic);
         resolve({ result, party, foes });
       }
       // Bedienung
       el.addEventListener('click', async e => {
+        if (e.target.closest('.kf-mood')) { chHudTap(el, 'kampf'); return; }
         if (over || busy) return;
         const b = e.target.closest('.kb'), cu = e.target.closest('.ku');
         if (b && sel) {
@@ -9694,6 +9821,7 @@ const RPG = (() => {
   }
 
   // ---------- Gespräche (Sprechblasen, antippen = weiter) ----------
+  const TAP_GUARD = 180;   // ms: so lange nach dem Erscheinen zählt ein Tippen nicht (Doppeltippen)
   function talk(host, lines) {
     return new Promise(res => {
       const el = document.createElement('div'); el.className = 'kd'; host.appendChild(el);
@@ -9701,9 +9829,10 @@ const RPG = (() => {
       const show = () => {
         const l = lines[i];
         el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(heroLook()) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
-        Snd.play('pop');
+        Snd.play('pop'); shownAt = performance.now();
       };
-      el.addEventListener('click', () => { i++; if (i >= lines.length) { el.remove(); res(); } else show(); });
+      let shownAt = 0;   // schnelles Doppeltippen soll keine Zeile überspringen
+      el.addEventListener('click', () => { if (performance.now() - shownAt < TAP_GUARD) return; i++; if (i >= lines.length) { el.remove(); res(); } else show(); });
       show();
     });
   }
@@ -9711,8 +9840,9 @@ const RPG = (() => {
     return new Promise(res => {
       const el = document.createElement('div'); el.className = 'kn'; host.appendChild(el);
       let i = 0;
-      const show = () => { el.innerHTML = `<p>${lines[i]}</p><small>antippen</small>`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); };
-      el.addEventListener('click', () => { i++; if (i >= lines.length) { el.classList.add('out'); setTimeout(() => { el.remove(); res(); }, 400); } else show(); });
+      let shownAt = 0, done = false;
+      const show = () => { el.innerHTML = `<p>${lines[i]}</p><small>antippen</small>`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); shownAt = performance.now(); };
+      el.addEventListener('click', () => { if (done || performance.now() - shownAt < TAP_GUARD) return; i++; if (i >= lines.length) { done = true; el.classList.add('out'); setTimeout(() => { el.remove(); res(); }, 400); } else show(); });
       show();
     });
   }
@@ -9757,10 +9887,33 @@ const RPG = (() => {
     });
   }
   // ---------- Baum (im Pony-Fenster) ----------
-  let treeBr = 0, treeSel = null;
-  function treeHTML() {
-    const R = st(), cls = R.cls, left = pointsLeft();
-    const rootsH = ROOTS.map(r => { const v = R.roots[r.id] || 0; return `<button class="tz-root ${treeSel === 'r:' + r.id ? 'sel' : ''}" data-t="r:${r.id}">${icon({ leben: 'heal', kraft: 'buff', ruestung: 'shield', reisen: 'storm' }[r.id], 22)}<small>${r.n.replace('Mehr ', '')}</small><span class="tz-pips">${[0, 1].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
+  let treeBr = 0, treeSel = null, treeWho = 'held';
+  // Wessen Baum? Held (wie bisher) oder ein Begleiter (Runde 3)
+  const compCost = id => { const R = st(); return R.god ? 0 : [0, 1000, 2000, 3000, 4000, 5000, 6000][Math.min(6, (R.cmirror || {})[id] || 0)]; };
+  function treeCtx(who) {
+    const R = st(), c = who && who !== 'held' ? COMPANIONS.find(x => x.id === who) : null;
+    if (!c) return { hero: true, cls: R.cls, lvl: R.lvl, alloc: R.alloc, roots: R.roots, left: pointsLeft(), manual: true, god: R.god, name: S.horse.name || 'Held' };
+    const a = compAlloc(c);
+    return { hero: false, c, id: c.id, cls: c.cls, lvl: R.lvl, alloc: a.alloc, roots: a.roots, left: R.god ? 999 : pointsFor(R.lvl) - spent(a.alloc, a.roots), manual: a.manual, god: R.god, name: c.name };
+  }
+  // Restpunkte eines Begleiters wie die Automatik verteilen: erst der erste Ast, dann Wurzeln, dann die anderen Äste
+  function autoFill(cls, lvl, alloc, roots) {
+    let pts = pointsFor(lvl) - spent(alloc, roots);
+    for (let bi = 0; bi < TREES[cls].length && pts > 0; bi++) {
+      const br = TREES[cls][bi];
+      if (bi === 1) for (const id of ['leben', 'ruestung', 'kraft']) while (pts > 0 && (roots[id] || 0) < 2) { roots[id] = (roots[id] || 0) + 1; pts--; }
+      for (;;) {
+        let done = false;
+        for (let ni = 0; ni < 7 && pts > 0; ni++) { const nd = br.nodes[ni]; if (!canLearn(nd, cls, bi, ni, alloc, lvl, false)) { alloc[nd.id] = (alloc[nd.id] || 0) + 1; pts--; done = true; break; } }
+        if (!done || pts <= 0) break;
+      }
+    }
+  }
+  function treeHTML(who) {
+    if (who !== undefined && who !== treeWho) { treeWho = who; treeSel = null; }
+    const X = treeCtx(treeWho), R = { alloc: X.alloc, roots: X.roots, lvl: X.lvl, god: X.god, cls: X.cls }, cls = X.cls, left = X.left, ro = !X.manual;
+    const rootList = X.hero ? ROOTS : ROOTS.filter(r => r.id !== 'reisen');
+    const rootsH = rootList.map(r => { const v = R.roots[r.id] || 0; return `<button class="tz-root ${treeSel === 'r:' + r.id ? 'sel' : ''}" data-t="r:${r.id}">${icon({ leben: 'heal', kraft: 'buff', ruestung: 'shield', reisen: 'storm' }[r.id], 22)}<small>${r.n.replace('Mehr ', '')}</small><span class="tz-pips">${[0, 1].map(k => `<i class="${k < v ? 'on' : ''}"></i>`).join('')}</span></button>`; }).join('');
     let body = '';
     if (!cls) body = `<div class="tz-none">Die Äste wachsen, sobald du nach dem Prolog deine Klasse gewählt hast.</div>`;
     else {
@@ -9795,14 +9948,39 @@ const RPG = (() => {
         }
       }
     }
-    return `<div class="tz-pts">Fähigkeitspunkte: <b>${R.god ? '∞' : left}</b>${R.cls ? ` · ${CLS[R.cls].n}, Stufe ${R.lvl}` : ''}</div>${body}<div class="tz-roots">${rootsH}</div>${info}`;
+    let comp = '';
+    if (!X.hero) {
+      const cost = compCost(X.id), costT = cost ? cost.toLocaleString('de-DE') + ' Münzen' : 'kostenlos';
+      comp = ro ? `<div class="tz-comp"><p>${X.name} verteilt die Punkte gerade selbst – immer der Reihe nach im Ast „${TREES[cls][0].n}“.${left > 0 && !X.god ? ` ${left} Punkt${left > 1 ? 'e bleiben' : ' bleibt'} dabei übrig – verteil sie selbst!` : ''}</p><button class="tz-cm" data-cm="manual">Selbst verteilen</button></div>`
+        : `<div class="tz-comp"><p>Du verteilst ${X.name}s Punkte.</p><span>${left > 0 ? `<button class="tz-cm" data-cm="fill">Rest automatisch</button>` : ''}${treeSel === 'cm:reset' ? `<button class="tz-cm warn" data-cm="reset2">Wirklich? ${costT}</button>` : `<button class="tz-cm" data-cm="reset">Neu verteilen · ${costT}</button>`}<button class="tz-cm" data-cm="auto">Automatik</button></span></div>`;
+    }
+    if (ro && info.includes('tz-learn')) info = info.replace(/<button class="tz-learn"[^>]*>Punkt setzen<\/button>/, '<p class="tz-why">Tippe erst auf „Selbst verteilen“.</p>');
+    return `<div class="tz-pts">${X.hero ? 'Fähigkeitspunkte' : X.name + 's Punkte'}: <b>${R.god ? '∞' : left}</b>${R.cls ? ` · ${CLS[R.cls].n}, Stufe ${R.lvl}` : ''}</div>${comp}${body}<div class="tz-roots">${rootsH}</div>${info}`;
   }
-  function treeClick(e) {
-    const R = st();
+  function treeClick(e, who) {
+    if (who !== undefined && who !== treeWho) { treeWho = who; treeSel = null; }
+    const R0 = st(), X = treeCtx(treeWho);
+    const cm = e.target.closest('[data-cm]');
+    if (cm && !X.hero) {
+      const k = cm.dataset.cm; R0.calloc = R0.calloc || {}; R0.cmirror = R0.cmirror || {};
+      if (k === 'manual') { R0.calloc[X.id] = { alloc: Object.assign({}, X.alloc), roots: Object.assign({}, X.roots) }; Snd.play('sparkle'); }
+      else if (k === 'fill') { const ca = R0.calloc[X.id]; autoFill(X.cls, X.lvl, ca.alloc, ca.roots = ca.roots || {}); Snd.play('sparkle'); }
+      else if (k === 'auto') { R0.calloc[X.id] = { alloc: null, roots: null, was: R0.calloc[X.id] && R0.calloc[X.id].alloc ? 1 : 0 }; treeSel = null; Snd.play('click'); }
+      else if (k === 'reset') { treeSel = 'cm:reset'; Snd.play('click'); return true; }
+      else if (k === 'reset2') {
+        const cost = compCost(X.id);
+        if (!R0.god && (S.coins || 0) < cost) { Snd.play('nope'); treeSel = null; return true; }
+        if (!R0.god && cost) S.coins -= cost;
+        if (!R0.god) R0.cmirror[X.id] = (R0.cmirror[X.id] || 0) + 1;
+        R0.calloc[X.id] = { alloc: {}, roots: {} }; treeSel = null; Snd.play('sparkle');
+      }
+      save(); return true;
+    }
     const br = e.target.closest('[data-br]'); if (br) { treeBr = +br.dataset.br; treeSel = null; return true; }
     const n = e.target.closest('[data-t]'); if (n) { treeSel = n.dataset.t; Snd.play('click'); return true; }
     if (e.target.closest('.tz-learn') && treeSel) {
-      if (pointsLeft() <= 0) return true;
+      if (!X.manual || X.left <= 0) return true;
+      const R = X;
       if (treeSel.startsWith('r:')) { const id = treeSel.slice(2); if ((R.roots[id] || 0) < 2) R.roots[id] = (R.roots[id] || 0) + 1; }
       else { const [, bi, ni] = treeSel.split('.').map(Number), nd = TREES[R.cls][bi].nodes[ni]; if (!canLearn(nd, R.cls, bi, ni, R.alloc, R.lvl, R.god)) R.alloc[nd.id] = (R.alloc[nd.id] || 0) + 1; }
       save(); Snd.play('sparkle'); return true;
@@ -10857,7 +11035,8 @@ const RPG = (() => {
       const pic = q.look ? `<div class="kd-pic"><img src="${q.look === 'held' ? ponyImg(heroLook()) : q.look.art ? img(q.look.art + (q.look.v || 0), artSVG(q.look.art, q.look.v)) : ponyImg(q.look)}"></div>` : '';
       el.innerHTML = `<div class="kd-box">${pic}<div class="kd-txt">${q.who ? `<b>${q.who}</b>` : ''}<p>${q.t}</p></div><div class="kd-opts">${q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join('')}</div></div>`;
       Snd.play('pop');
-      el.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; Snd.play('click'); el.remove(); res(+b.dataset.o); });
+      const shownAt = performance.now();
+      el.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b || performance.now() - shownAt < TAP_GUARD * 1.6) return; Snd.play('click'); el.remove(); res(+b.dataset.o); });   // kein versehentliches Antworten durch Doppeltippen
     });
   }
   // ---------- Kapitel 4: Das geteilte Moor ----------
@@ -11167,6 +11346,17 @@ const RPG = (() => {
   const chAct = name => { for (const d of CH) if (d.acts && d.acts[name]) return d.acts[name]; return null; };
   const chEv = name => { for (const d of CH) if (d.evs && d.evs[name]) return d.evs[name]; return null; };
   const chDraw = kind => { for (const d of CH) if (d.draw && d.draw[kind]) return d.draw[kind]; return null; };
+  // Runde 3 – Hooks für Kapitel-Dateien (alle optional, Fehler einzelner Kapitel bremsen das Spiel nie):
+  //   def.hud(kind)            kind 'welt' | 'kampf' → HTML-Schnipsel (kleine Symbole)
+  //   def.hudTap(host, kind)   Antippen der Symbole → Erklärung (Promise)
+  //   def.speed()              Faktor fürs Reittempo in der Welt
+  //   def.ride(secs)           alle ~10 s echtes Reiten in der Welt
+  //   def.fightEnd(result, opt) nach jedem Kampf → optional eine Zeile (HTML) fürs Ergebnis-Fenster
+  const chTry = (d, fn) => { try { return fn(); } catch (err) { console.error('Kapitel', d.id, err); return undefined; } };
+  const chHud = kind => CH.map(d => d.hud ? chTry(d, () => d.hud(kind)) || '' : '').join('');
+  const chHudTap = (host, kind) => { for (const d of CH) if (d.hudTap) return chTry(d, () => d.hudTap(host, kind)); };
+  const chSpeed = () => CH.reduce((f, d) => f * (d.speed ? (chTry(d, () => d.speed()) || 1) : 1), 1);
+  const chRide = secs => { for (const d of CH) if (d.ride) chTry(d, () => d.ride(secs)); };
   // Quest-Belohnung in Erfahrung relativ zur aktuellen Stufe (f = Anteil einer Stufe)
   const xpLv = f => Math.round(xpNeed(st().lvl) * f);
   const hasIt = id => st().items.some(i => i.id === id);
@@ -11178,7 +11368,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt: Königreich Cockington (RPG) – Welt + Herumreiten mit Steuer-Knauf =====
@@ -13626,7 +13816,7 @@ const WELT_PHASE = 'RPG 1';
     const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
     fit();
     const ctx = cv.getContext('2d');
-    a.insertAdjacentHTML('beforeend', `<div class="wl-hud">${WELT_TEST ? `<span class="wl-badge">Test · ${WELT_PHASE}</span>` : ''}<span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog" style="display:none">Prolog starten</button><div class="wl-quest"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
+    a.insertAdjacentHTML('beforeend', `<div class="wl-hud">${WELT_TEST ? `<span class="wl-badge">Test · ${WELT_PHASE}</span>` : ''}<span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog" style="display:none">Prolog starten</button><div class="wl-quest"></div><div class="wl-mood"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
       <canvas class="wl-mini" width="${MW}" height="${MH}"></canvas><div class="wl-gait"></div><div class="wl-coord"></div>
       <div class="wl-say"></div><button class="wl-act"></button><div class="wl-cold"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="8" y="2" width="4" height="12" rx="2" fill="#fff"/><circle cx="10" cy="15" r="4" fill="#fff"/><circle cx="10" cy="15" r="2.6" fill="#4DABF7"/></svg><div class="wl-coldbar"><i></i></div></div><div class="wl-race"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
@@ -13664,6 +13854,12 @@ const WELT_PHASE = 'RPG 1';
     const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : it.kind === 'gear' ? RPG.gearIcon(it.g, w) : it.kind === 'mat' ? `<span class="ii-mat">${RPG.matIcon(it.id, w)}<b>${it.n}</b></span>` : `<span class="ii">${it.icon || '❔'}</span>`;
     const gearInfo = g => `<b style="color:${RPG.RAR[g.r].c}">${g.name}</b> · ${RPG.RAR[g.r].n} · Stufe ${g.L}<br>${RPG.gearStats(g)}`;
     function bar(lbl, v, max, col) { return `<div class="pc-bar"><div class="pc-bl"><span>${lbl}</span><b>${v}${max ? ' / ' + max : ''}</b></div><div class="pc-bt"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div></div>`; }
+    // Auswahl Held/Begleiter (Ausrüstung und Baum, Runde 3)
+    function whoRowHTML() {
+      const comps = (RPG.st().companions || []).map(compDef).filter(Boolean); if (invWho !== 'held' && !comps.some(c => c.id === invWho)) invWho = 'held';
+      if (!comps.length) return '';
+      return `<div class="eq-who">${[['held', S.horse.name || 'Held', RPG.heroLook()]].concat(comps.map(c => [c.id, c.name, compLook(c)])).map(([id, n, lk]) => `<button data-who="${id}" class="${invWho === id ? 'on' : ''}"><img src="${RPG.ponyImg(lk)}"><span>${esc(n)}</span><small>${id === 'held' ? (RPG.st().cls ? RPG.CLS[RPG.st().cls].n : 'Abenteurer') : RPG.CLS[compDef(id).cls].n}${id !== 'held' && invTab === 'baum' && !RPG.compManual(id) ? ' · auto' : ''}</small></button>`).join('')}</div>`;
+    }
     function renderInv() {
       const R = rpg(), br = byId(BREEDS, S.horse.breed) || BREEDS[0], co = byId(COATS, S.horse.coat) || COATS[0], lv = levelInfo();
       const tabs = [['pony', '🐴', 'Pony'], ['ausr', '🛡️', 'Ausrüstung'], ['baum', '🌳', 'Baum']].map(([id, ic, n]) => `<button data-tab="${id}" class="${invTab === id ? 'on' : ''}"><span>${ic}</span>${n}</button>`).join('');
@@ -13684,15 +13880,17 @@ const WELT_PHASE = 'RPG 1';
           ${G.cls ? '' : '<p class="pc-note">Die echte Klasse wählst du nach dem Prolog in der Scheune.</p>'}`;
       } else if (invTab === 'ausr') {
         const bag = bagItems(), cells = Math.max(10, Math.ceil(bag.length / 2) * 2);
-        const comps = (RPG.st().companions || []).map(compDef).filter(Boolean); if (invWho !== 'held' && !comps.some(c => c.id === invWho)) invWho = 'held';
+        const whoRow = whoRowHTML();
         const who = invWho === 'held' ? null : compDef(invWho), look = who ? compLook(who) : RPG.heroLook(), slots = who ? SLOTS.filter(x => x.id !== 'sattel') : SLOTS;
-        const whoRow = comps.length ? `<div class="eq-who">${[['held', S.horse.name || 'Held', RPG.heroLook()]].concat(comps.map(c => [c.id, c.name, compLook(c)])).map(([id, n, lk]) => `<button data-who="${id}" class="${invWho === id ? 'on' : ''}"><img src="${RPG.ponyImg(lk)}"><span>${esc(n)}</span><small>${id === 'held' ? (RPG.st().cls ? RPG.CLS[RPG.st().cls].n : 'Abenteurer') : RPG.CLS[compDef(id).cls].n}</small></button>`).join('')}</div>` : '';
-        body = whoRow + `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
+        // Runde 3: Werte des gewählten Begleiters (mit Ausrüstung) sichtbar
+        const cu = who ? RPG.companionUnits({ full: true }).find(u => u.id === who.id) : null;
+        const cStats = cu ? `<div class="pc-two eq-cst"><span>Leben <b>${cu.hpMax}</b></span><span>Angriff <b>${Math.round(cu.atk)}</b></span><span>Rüstung <b>${Math.round(cu.arm)}</b></span><span>Kritisch <b>${Math.round(cu.crit)} %</b></span></div>` : '';
+        body = whoRow + cStats + `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
           <div class="eq-horse"><div class="eq-stage">${horseSVG(look, { anim: false, mood: 'happy' })}
           ${slots.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
           <div class="eq-info">${invInfo || 'Zieh einen Gegenstand aus den Taschen auf den passenden Platz am Pferd. Antippen zeigt, was es ist.'}</div>`;
       } else {
-        body = `<div class="tz">${RPG.treeHTML()}</div>`;
+        body = whoRowHTML() + `<div class="tz">${RPG.treeHTML(invWho)}</div>`;
       }
       setTimeout(fitStage, 0);
       invEl.innerHTML = `<div class="wl-invbox"><div class="wl-invhead"><b>Abenteuer</b><button class="wl-invclose" aria-label="Schließen">✕</button></div><div class="wl-invtabs">${tabs}</div><div class="wl-invbody">${body}</div></div>`;
@@ -13727,7 +13925,7 @@ const WELT_PHASE = 'RPG 1';
       const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; invInfo = ''; renderInv(); Snd.play('click'); return; }
       const wb = e.target.closest('[data-who]'); if (wb) { invWho = wb.dataset.who; invInfo = ''; renderInv(); Snd.play('click'); return; }
       if (e.target === invEl || e.target.closest('.wl-invclose')) { invEl.classList.remove('show'); return; }
-      if (invTab === 'baum' && RPG.treeClick(e)) { renderInv(); return; }
+      if (invTab === 'baum' && RPG.treeClick(e, invWho)) { renderInv(); return; }
       const gp = e.target.closest('[data-god]');
       if (gp && WELT_TEST) { const now = Date.now(); godTaps = godTaps.filter(t0 => now - t0 < 10000); godTaps.push(now); if (godTaps.length >= 20) { godTaps = []; const on = RPG.toggleGod(); Snd.play(on ? 'win' : 'click'); renderInv(); invEl.querySelector('.wl-invbody').insertAdjacentHTML('afterbegin', `<div class="pc-toast">${on ? 'Gott-Modus an: unsterblich, unendlich Mana, Ausdauer, Tränke und Fähigkeitspunkte.' : 'Gott-Modus aus.'}</div>`); } return; }
       const stb = e.target.closest('[data-stage]');
@@ -13863,6 +14061,17 @@ const WELT_PHASE = 'RPG 1';
       }
       return true;
     }
+    // Gespeicherter Ort ungültig (außerhalb der Karte oder inzwischen in Mauer/Wasser, z. B. nach einem Update)? → nächster freier Platz, sonst Eingang des Gebiets
+    (function fixStart() {
+      const inMap = H.x > TS && H.y > TS && H.x < (MW - 1) * TS && H.y < (MH - 1) * TS;
+      if (inMap && free(H.x, H.y, H.x, H.y)) return;
+      if (inMap) for (let r = 1; r <= 8; r++) for (let k = 0; k < r * 8; k++) {
+        const an = k / (r * 8) * Math.PI * 2, x = H.x + Math.cos(an) * r * TS, y = H.y + Math.sin(an) * r * TS;
+        if (x > TS && y > TS && x < (MW - 1) * TS && y < (MH - 1) * TS && free(x, y, x, y)) { H.x = x; H.y = y; return; }
+      }
+      const e = REGION.def.exits[0]; if (e) { H.x = (e.in[0] + 0.5) * TS; H.y = (e.in[1] + 0.5) * TS; }
+      else { H.x = HOME[0] * TS; H.y = (HOME[1] + 1.5) * TS; }
+    })();
 
     // Übergang in ein anderes Gebiet
     let busy = false;
@@ -13877,7 +14086,7 @@ const WELT_PHASE = 'RPG 1';
         Music.set(REGION.def.music || 'wander');
         camX = Math.max(0, Math.min(MW * TS - VW, H.x - VW / 2)); camY = MH * TS < VH ? (MH * TS - VH) / 2 - 20 : Math.max(0, Math.min(MH * TS - VH, H.y - VH * 0.55));
         setupFog(); region = ''; first = true;
-        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; save();
+        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y), rast: (S.welt || {}).rast }; save();   // Rast-Platz behalten (sonst Niederlage → immer Heimat-Scheune)
         showTitle();
         setTimeout(() => { fadeEl.classList.remove('on'); busy = false; lastWarm = [H.x / TS, H.y / TS]; cold = 100; const p0 = RPG.onEnter(advApi, REGION.id); if (p0) { advApi.busy(true); p0.then(() => advApi.busy(false)); } }, 120);
       }, 320);
@@ -13907,17 +14116,19 @@ const WELT_PHASE = 'RPG 1';
         if (res === 'win' && !RPG.E[o.sp.g[0]].esel) o.deadUntil = Date.now() + 180000;
         if (res === 'lose') { const rs = (S.welt || {}).rast; if (rs && REG[rs.r]) await advApi.place(rs.r, rs.x / TS, rs.y / TS); else await advApi.place('scheune', 20, 12); }
         advApi.busy(false);
-      });
+      }).catch(unstick);
     }
+    // Fehler in einer Aktion/einem Kampf darf die Welt nicht für immer einfrieren
+    function unstick(err) { console.warn('Welt: Aktion abgebrochen', err); busy = false; actOre = null; joy = null; a.classList.remove('wl-story'); a.querySelectorAll('.kf, .kd, .kn').forEach(x => x.remove()); }
     async function startProlog() { prologBtn.style.display = 'none'; await RPG.prolog(advApi); }
     const actEl = a.querySelector('.wl-act'); let actOre = null; const FISHSPOT = { fish: true };
     actEl.addEventListener('pointerdown', e => {
       e.stopPropagation(); const o = actOre; if (!o || busy) return;
       busy = true; H.vx = H.vy = 0; joy = null; actEl.classList.remove('show');
-      if (o === FISHSPOT) { RPG.fish(advApi, REGION.id).then(m => { busy = false; actOre = null; if (m) say(m); }); return; }
-      if (o.act && RPG.chAct(o.act)) { Promise.resolve(RPG.chAct(o.act).run(advApi, o)).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }); return; }
-      if (o.act) { const fn = o.act === 'chop' ? RPG.chop(advApi, o.id) : o.act === 'build' ? RPG.build(advApi) : o.act === 'esse' ? RPG.esse(advApi) : o.act === 'amboss' ? RPG.amboss(advApi) : o.act === 'rubble' ? RPG.rubble(advApi, o.i) : o.act === 'torf' ? RPG.torf(advApi, o.id) : RPG.beacon(advApi); Promise.resolve(fn).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }); return; }
-      RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); });
+      if (o === FISHSPOT) { RPG.fish(advApi, REGION.id).then(m => { busy = false; actOre = null; if (m) say(m); }, unstick); return; }
+      if (o.act && RPG.chAct(o.act)) { Promise.resolve().then(() => RPG.chAct(o.act).run(advApi, o)).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }, unstick); return; }
+      if (o.act) { const fn = o.act === 'chop' ? RPG.chop(advApi, o.id) : o.act === 'build' ? RPG.build(advApi) : o.act === 'esse' ? RPG.esse(advApi) : o.act === 'amboss' ? RPG.amboss(advApi) : o.act === 'rubble' ? RPG.rubble(advApi, o.i) : o.act === 'torf' ? RPG.torf(advApi, o.id) : RPG.beacon(advApi); Promise.resolve(fn).then(m => { busy = false; actOre = null; a.classList.remove('wl-story'); if (m) say(m); }, unstick); return; }
+      RPG.mineOre(advApi, o.oid, o.v, REGION.id).then(m => { busy = false; if (m) say(m); }, unstick);
     });
     function actLabel(o) {
       const K = RPG.st().k2; if (RPG.st().story !== 'frei') return '';
@@ -13953,6 +14164,7 @@ const WELT_PHASE = 'RPG 1';
         if (avg > 0.027 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); CS = dpr; fit(); chunks.clear(); SPRC.clear(); SPR = buildSprites(dpr); } }
     }
     let lastGait = '', lastCoord = '';
+    let rideT = 0;
     function step(dt) {
       perfCheck(dt);
       t += dt; WT = t;
@@ -13970,7 +14182,8 @@ const WELT_PHASE = 'RPG 1';
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
       { const oc = RPG.heroLook().outfit || ''; if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(dpr); } }
-      const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0));
+      const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0)) * RPG.chSpeed();
+      if (gait && !busy) { rideT += dt; if (rideT >= 10) { rideT = 0; RPG.chRide(10); } }   // Runde 3: Reiten verbraucht ein wenig Pony-Werte (kapitel12)
       // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
       const tx = ix * vmax, ty = iy * vmax;
       if (gait) {
@@ -14055,7 +14268,7 @@ const WELT_PHASE = 'RPG 1';
         for (const o of REGCACHE[REGION.id].plows) if (H.gait && ctx0 >= o.x0 && ctx0 <= o.x1 && cty0 >= o.y0 && cty0 <= o.y1) { const m = RPG.plow(ctx0 + ',' + cty0, o.total); if (m) { say(m); Snd.play('win'); } else if ((RPG.side().plowN || 0) % 7 === 1) Snd.play('scrape'); }
         for (const o of REGCACHE[REGION.id].elder) { if (!RPG.when(o.when)) continue; const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 56 && !o.near) { o.near = true; advApi.busy(true); RPG.elder(advApi).then(() => advApi.busy(false)); } else if (d > 100) o.near = false; }
         for (const o of REGCACHE[REGION.id].mirrors) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 40 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; RPG.mirror(a).then(v => { busy = false; if (v) say(v === 'reset' ? 'Deine Fähigkeitspunkte sind wieder frei. Verteile sie im Pony-Fenster unter „Baum“.' : 'Neue Klasse: ' + RPG.CLS[RPG.st().cls].n + '. Punkte sind wieder frei.'); }); } else if (d > 90) o.near = false; }
-        for (const o of REGCACHE[REGION.id].shops) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 30 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; Snd.play('knock'); RPG.shop(a, o.shop).then(() => { busy = false; }); } else if (d > 80) o.near = false; }
+        for (const o of REGCACHE[REGION.id].shops) { const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 30 && !o.near) { o.near = true; busy = true; H.vx = H.vy = 0; joy = null; Snd.play('knock'); RPG.shop(a, o.shop).then(() => { busy = false; }, unstick); } else if (d > 80) o.near = false; }
         { let best = null, bd = 46; for (const o of REGCACHE[REGION.id].ores) { const d = Math.hypot(H.x - o.x, H.y - o.y);
             if (o.k === 'pickrock') { if (d < 44 && !hasItem('spitzhacke')) { rpg().items.push({ id: 'spitzhacke' }); save(); Snd.play('sparkle'); say('Du ziehst die alte Spitzhacke aus dem Stein! Jetzt kannst du Erze abbauen.'); } continue; }
             if (!o.oid) o.oid = `${REGION.id}:${Math.round(o.x)}:${Math.round(o.y)}:${o.v}`;
@@ -14156,11 +14369,16 @@ const WELT_PHASE = 'RPG 1';
     }
     draw();
     K.loop(step);
-    const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(REGION.id, seen); } }, 5000);
+    const saveIv = setInterval(() => { if (seenDirty) { seenDirty = 0; saveSeen(REGION.id, seen); } if (S.welt && S.welt.r === REGION.id && !busy) { S.welt.x = Math.round(H.x); S.welt.y = Math.round(H.y); } }, 5000);   // Position mitführen: wird iOS die App beendet, speichert pagehide den aktuellen Ort
     showTitle();
     const prologBtn = a.querySelector('.wl-prolog'), questEl = a.querySelector('.wl-quest');
     let lastQ = null; const questIv = setInterval(() => { const q = RPG.questLine(), sl = RPG.sideLines(); const qh = (q ? `<b>${q[0]}</b><span>${q[1]}</span>` : '') + sl.map(([a2, b2]) => `<b class="side">${a2}</b><span>${b2}</span>`).join(''); if (qh === lastQ) return; lastQ = qh; questEl.innerHTML = qh; questEl.style.display = q || sl.length ? '' : 'none';  }, 500);
     questEl.addEventListener('pointerdown', e => { e.stopPropagation(); questEl.classList.toggle('min'); Snd.play('click'); });
+    // Runde 3: kleine Pony-Zustands-Symbole (kapitel12), Antippen erklärt sie
+    const moodEl = a.querySelector('.wl-mood'); let lastMood = null;
+    const moodIv = setInterval(() => { const m = RPG.chHud('welt'); if (m === lastMood) return; lastMood = m; moodEl.innerHTML = m; moodEl.style.display = m ? '' : 'none'; }, 1000);
+    moodEl.style.display = 'none';
+    moodEl.addEventListener('pointerdown', e => { e.stopPropagation(); if (busy) return; Snd.play('click'); const p = RPG.chHudTap(a, 'welt'); if (p && p.then) { busy = true; H.vx = H.vy = 0; joy = null; p.then(() => { busy = false; }); } });
     prologBtn.style.display = 'none';
     // Prolog startet von selbst; abgebrochen in der Scheune → dort weiter
     if (RPG.st().story !== 'frei' && RPG.st().god) prologBtn.style.display = '';
@@ -14170,8 +14388,13 @@ const WELT_PHASE = 'RPG 1';
     return {
       noConfirm: true,
       stop() {
-        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
+<<<<<<< HEAD
+        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y), rast: (S.welt || {}).rast }; saveSeen(REGION.id, seen); save();
         clearInterval(saveIv); clearInterval(questIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit); if (ro) ro.disconnect();
+=======
+        S.welt = { r: REGION.id, x: Math.round(H.x), y: Math.round(H.y) }; saveSeen(REGION.id, seen); save();
+        clearInterval(saveIv); clearInterval(questIv); clearInterval(moodIv); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); window.removeEventListener('touchend', tend, true); window.removeEventListener('touchcancel', tend, true); window.removeEventListener('blur', release); document.removeEventListener('visibilitychange', release); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', kd); window.removeEventListener('resize', fit); if (ro) ro.disconnect();
+>>>>>>> a957853 (Runde 3 Lead 2 (Zwischenstand): Games.play, Schach-Stärken, k11 Minispiel-Quests, k12 Pony-Zustand + Nebenketten, Begleiter-Bäume)
       },
     };
   }
@@ -16906,6 +17129,571 @@ const WELT_PHASE = 'RPG 1';
       },
     },
   });
+})();
+
+// ===== Kapitel 11 (Runde 3): Tamagotchi-Minispiele in der Welt =====
+// Kein Hauptkapitel (done: () => true) – nur Nebenaufgaben, die echte Minispiele starten (Games.play → Ergebnis zurück in die Welt).
+//  - Die Schach-Leiter: 4 Gegner mit steigender Stärke (Lindenau → Kalter Norden → Schmiede-Pass → Magierturm)
+//  - Das Große Schachturnier auf Burg Cockington: Viertelfinale, Halbfinale, Finale gegen König Patrick → Pokal + Titel
+//  - Französisch bei Madame Crinière (Magierturm), Barn-Runner-Wettlauf mit Renn-Rudi (Lindenau), Quiz beim Hofnarren (Burg)
+// Zustand: RPG.st().k11 = { chess, cup, franz, runner, quiz, titel } (alles mit Standardwerten gelesen).
+(() => {
+  const st = () => RPG.st();
+  const k11 = () => { const R = st(); const K = R.k11 = R.k11 || {}; for (const k of ['chess', 'cup', 'franz', 'runner', 'quiz']) K[k] = K[k] || 0; return K; };
+  const LOOK = RPG.LOOK;
+  const tk = (api, l) => RPG.talk(api.host, l);
+  const done = (api, title, r) => RPG.narrate(api.host, [title, r.join(' · ')]);
+  const drawn = r => /unentschieden/i.test(r.text || '');
+
+  // ---------- Figuren ----------
+  const L = {
+    laeufer: LOOK('Opa Läufer', 'kaltblut', 'schimmel', 'weiss', 'blesse'),
+    sigrun: LOOK('Sigrun', 'friese', 'rappe', 'weiss', 'stern'),
+    kalle: LOOK('Kalle Kohle', 'haflinger', 'dunkelfuchs', 'schwarz', 'keins'),
+    quirin: LOOK('Quirin', 'araber', 'cremello', 'lila', 'stern'),
+    herold: LOOK('Herold Fanfara', 'warmblut', 'palomino', 'gold', 'blesse'),
+    patrick: LOOK('König Patrick', 'minishetty', 'brauner', 'natur', 'stern'),
+    criniere: LOOK('Madame Crinière', 'araber', 'schimmel', 'blond', 'stern'),
+    rudi: LOOK('Renn-Rudi', 'pony', 'falbe', 'blond', 'blesse'),
+    narr: LOOK('Hofnarr Schelle', 'shetty', 'palomino', 'mint', 'blesse'),
+  };
+  const say = (id, name) => t => ({ who: name, look: L[id], t });
+
+  // Schach-Gegner: ai = Stärke (ohne die drei Stufen des Tamagotchi-Schachs zu ändern), diff = Münz-Stufe des Minispiels
+  const LADDER = [
+    { id: 'k11laeufer', look: 'laeufer', name: 'Opa Läufer', region: 'heimat', ai: { depth: 1, noise: 130, rand: 0.45 }, diff: 0, coins: 60, xp: 0.2,
+      hi: ['Psst! Du da! Spielst du Schach? Ich sitze seit drei Wochen auf dieser Bank und warte auf einen Gegner.', 'Alle sagen: „Opa Läufer, du denkst zu lange nach.“ Dabei mache ich nur ein kleines Nickerchen zwischen den Zügen.'],
+      win: ['Matt! Na so was. Du hast ja Talent!', 'Weißt du was? Oben im Kalten Norden wohnt Sigrun vom Frost-Clan. Die ist besser als ich. Viel besser. Sag ihr, Opa Läufer schickt dich.'],
+      lose: 'Hehe, diesmal hat der Opa gewonnen. Komm wieder, wenn du magst – ich sitze ja eh hier.', again: 'Noch eine Runde? Ich bin wach! Glaube ich.' },
+    { id: 'k11sigrun', look: 'sigrun', name: 'Sigrun', region: 'nord', ai: { depth: 1, noise: 90, rand: 0.3 }, diff: 0, coins: 80, xp: 0.25,
+      lock: 'Schach? Hm. Gegen Leute, die Opa Läufer noch nicht geschlagen haben, spiele ich nicht. Der sitzt unten in Lindenau auf seiner Bank.',
+      hi: ['Opa Läufer schickt dich? Hah! Dann zeig mal, was du kannst.', 'Im Frost-Clan spielen wir Schach am Lagerfeuer. Wer verliert, holt Holz. Heute bin ich ausnahmsweise mal nett.'],
+      win: ['Matt! Bei allen Schneeflocken … du bist gut.', 'Oben am Schmiede-Pass arbeitet Kalle Kohle. Der spielt zwischen zwei Hammerschlägen und gewinnt fast immer. Fordere ihn heraus!'],
+      lose: 'Ha! Jetzt müsstest du eigentlich Holz holen. Ich erlasse es dir. Versuch es nochmal!', again: 'Eine Partie zum Aufwärmen? Gern.' },
+    { id: 'k11kalle', look: 'kalle', name: 'Kalle Kohle', region: 'pass', ai: { depth: 2, noise: 70, rand: 0.1 }, diff: 1, coins: 110, xp: 0.3,
+      lock: 'Schach? Ich spiele nur gegen Leute, die Sigrun vom Frost-Clan geschlagen haben. Und das hat noch keiner. Fast keiner.',
+      hi: ['Sigrun hat verloren? Gegen dich? Das muss ich sehen!', 'Ich warne dich: Ich bin Schmied. Ich denke in Hammerschlägen. Bumm, bumm, Schach!'],
+      win: ['Matt … Mir ist gerade der Hammer aus dem Huf gefallen.', 'Weißt du, wer noch besser ist als ich? Quirin, der Lehrling von Erzmagierin Lumina im Magierturm an der Küste. Der rechnet Züge aus, bevor man sie überhaupt denkt.'],
+      lose: 'Bumm, bumm, Matt! Aber du warst nah dran. Wirklich. Mindestens so nah wie mein Daumen am Amboss.', again: 'Eine schnelle Partie zwischen zwei Hufeisen? Immer!' },
+    { id: 'k11quirin', look: 'quirin', name: 'Quirin', region: 'turm', ai: { depth: 2, noise: 25, rand: 0, q: true }, diff: 1, coins: 150, xp: 0.35,
+      lock: 'Schach? Faszinierend. Aber ich spiele nur gegen Leute, die Kalle Kohle am Schmiede-Pass geschlagen haben. Das ist wissenschaftlich so festgelegt. Von mir.',
+      hi: ['Kalle hat verloren? Interessant. Hochinteressant. Ich habe 4.000 Partien in meinem Kopf gespeichert.', 'Lumina sagt, ich soll mehr an die frische Luft. Aber frische Luft hat keine Läufer und Türme.'],
+      win: ['Matt? Das … das stand in keinem meiner Bücher!', 'Hör zu: Auf Burg Cockington findet das Große Schachturnier statt. Wer gewinnt, spielt im Finale gegen König Patrick persönlich! Melde dich beim Herold im Burghof.'],
+      lose: 'Matt in 23 Zügen. Ich hatte es nach Zug 4 ausgerechnet. Na gut, nach Zug 19. Versuch es nochmal!', again: 'Eine Übungspartie? Für die Wissenschaft!' },
+  ];
+  const CUP = [
+    { name: 'Ritter Rösselsprung', look: LOOK('Ritter Rösselsprung', 'warmblut', 'brauner', 'braun', 'stern'), ai: { depth: 2, noise: 40, rand: 0, q: true }, diff: 1, round: 'Viertelfinale', coins: 120, xp: 0.3 },
+    { name: 'Hofdame Gambit', look: LOOK('Hofdame Gambit', 'araber', 'palomino', 'blond', 'blesse'), ai: { depth: 2, noise: 12, rand: 0, q: true }, diff: 2, round: 'Halbfinale', coins: 160, xp: 0.35 },
+    { name: 'König Patrick', look: L.patrick, ai: { depth: 3, noise: 35, rand: 0, q: true }, diff: 2, round: 'Finale', coins: 300, xp: 0.6 },
+  ];
+  const TITEL = 'Schach-Champion von Cockington';
+
+  // ---------- Schach-Leiter ----------
+  async function chessTalk(api, i) {
+    const K = k11(), o = LADDER[i], O = say(o.look, o.name);
+    if (K.chess < i) return tk(api, [O(o.lock)]);
+    if (K.chess > i) {
+      const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: o.again, opts: ['Ja, eine Partie!', 'Heute nicht.'] });
+      if (a !== 0) return;
+      const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `Schach gegen ${o.name}`, intro: 'Ein Freundschaftsspiel – nur zum Spaß.' });
+      if (r.aborted) return tk(api, [O('Schon genug? Ist ja nur ein Freundschaftsspiel.')]);
+      return tk(api, [O(r.win ? 'Schon wieder! Du wirst immer besser.' : drawn(r) ? 'Unentschieden! Wir sind wohl gleich stark.' : 'Gut gespielt! Diesmal hatte ich Glück.')]);
+    }
+    if (!K['met' + i]) { await tk(api, o.hi.map(O)); K['met' + i] = 1; RPG.save(); }
+    const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: 'Also? Eine Partie Schach? Du spielst Weiß und fängst an.', opts: ['Ja, los geht’s!', 'Lieber später.'] });
+    if (a !== 0) return tk(api, [O('Ich laufe nicht weg. Schach-Spieler laufen nie weg. Sie denken nur sehr lange nach.')]);
+    const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `Schach gegen ${o.name}`, intro: `Schlage ${o.name} im Schach! Verlieren ist nicht schlimm – du kannst es immer wieder versuchen.`, resultText: res => res.win ? `${o.name} ist geschlagen!` : '' });
+    if (r.aborted) return tk(api, [O('Keine Sorge, das Brett läuft nicht weg.')]);
+    if (r.win) {
+      K.chess = i + 1; RPG.save();
+      await tk(api, o.win.map(O));
+      const rw = RPG.reward({ coins: o.coins, xp: RPG.xpLv(o.xp) });
+      return done(api, `Schach-Leiter: ${o.name} geschlagen (${i + 1}/4)`, rw);
+    }
+    return tk(api, [O(drawn(r) ? 'Unentschieden! Fast hättest du mich gehabt. Zum Weiterkommen brauchst du aber einen Sieg.' : o.lose)]);
+  }
+
+  // ---------- Das Große Schachturnier ----------
+  async function heroldTalk(api) {
+    const K = k11(), H = say('herold', 'Herold Fanfara');
+    if (K.chess < 4) return tk(api, [H('Tröööt! Willkommen auf Burg Cockington! Bald ist das Große Schachturnier.'), H('Mitspielen darf aber nur, wer die vier Meister des Königreichs geschlagen hat. Fang bei Opa Läufer in Lindenau an!')]);
+    if (K.cup >= 3) return tk(api, [H(`Tröööt! Platz da für ${S.horse.name || 'unseren Champion'}, ${TITEL}!`), H('Der König übt übrigens jeden Abend heimlich. Er sagt, er will eine Revanche. Mit noch mehr Kissen.')]);
+    if (K.cup === 0 && !K.cupMet) {
+      await tk(api, [H('Tröööt! Du hast alle vier Meister geschlagen? Dann bist du hiermit offiziell zum Großen Schachturnier eingeladen!'), H('Drei Runden: Viertelfinale, Halbfinale und Finale. Und im Finale wartet … König Patrick höchstpersönlich!'), H('Er ist klein, aber im Schach ein Riese. Er sitzt dafür auf drei Kissen.')]);
+      K.cupMet = 1; RPG.save();
+    }
+    const o = CUP[K.cup], O = t => ({ who: o.name, look: o.look, t });
+    const a = await RPG.ask(api.host, { who: 'Herold Fanfara', look: L.herold, t: `Bereit für das ${o.round}? Dein Gegner: ${o.name}.`, opts: ['Bereit!', 'Ich brauche noch eine Pause.'] });
+    if (a !== 0) return tk(api, [H('Gute Idee. Ein ausgeruhtes Pony spielt besseres Schach. Das sagt jedenfalls meine Oma.')]);
+    if (K.cup === 2) await tk(api, [{ who: '', t: 'Fanfaren erklingen. König Patrick klettert auf seinen Kissenturm, rückt die Krone zurecht und nickt dir freundlich zu.' }, O('Endlich ein würdiger Gegner! Aber ich warne dich: Ich verliere nicht gern. Ich werde dann immer ganz klein. Noch kleiner, meine ich.')]);
+    else await tk(api, [O(K.cup === 0 ? 'Ein Rösselsprung hier, ein Rösselsprung da – und schon ist dein König umzingelt! Auf gutes Spiel!' : 'Ich spiele immer das Damengambit. Immer. Jetzt weißt du es. Hilft dir aber nichts.')]);
+    const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `${o.round}: ${o.name}`, intro: `Großes Schachturnier, ${o.round}! Gewinnst du, kommst du eine Runde weiter.` });
+    if (r.aborted) return tk(api, [H('Das Turnier wartet auf dich. Sag Bescheid, wenn du bereit bist.')]);
+    if (!r.win) return tk(api, [O(drawn(r) ? 'Unentschieden! Im Turnier zählt aber nur ein Sieg. Noch einmal?' : 'Gut gespielt! Aber im Turnier gibt es keine Geschenke. Komm wieder, wenn du willst.'), H('Kein Problem: Du darfst so oft antreten, wie du möchtest. Tröööt!')]);
+    K.cup++; RPG.save();
+    if (K.cup < 3) {
+      await tk(api, [O(K.cup === 1 ? 'Schachmatt? Mein Ross ist wohl falsch gesprungen. Glückwunsch!' : 'Mein Gambit … ist zerbrochen. Respekt!'), H(`Tröööt! ${S.horse.name || 'Du'} steht im ${CUP[K.cup].round}!`)]);
+      return done(api, `Schachturnier: ${o.round} gewonnen`, RPG.reward({ coins: o.coins, xp: RPG.xpLv(o.xp) }));
+    }
+    K.titel = TITEL; RPG.give('schachpokal'); RPG.save();
+    await tk(api, [{ who: '', t: 'König Patrick starrt auf das Brett. Dann rutscht er vom Kissenturm, kommt zu dir herüber und schüttelt dir feierlich den Huf.' }, O('Schachmatt. Gegen mich! Das hat seit … seit … eigentlich noch nie jemand geschafft.'), O(`Hiermit ernenne ich dich zum ${TITEL}! Und dieser goldene Pokal gehört ab heute dir.`), H('Tröööööt! Ein Hoch auf den neuen Champion!')]);
+    const rw = RPG.reward({ coins: o.coins, xp: RPG.xpLv(o.xp), gear: ['amulett', 3, 'burg'] });
+    return done(api, `Großes Schachturnier gewonnen! Titel: ${TITEL}`, ['Goldener Schachpokal'].concat(rw));
+  }
+
+  // ---------- Französisch bei Madame Crinière (Magierturm) ----------
+  const FR_GOALS = [6, 8];
+  async function criniereTalk(api) {
+    const K = k11(), C = say('criniere', 'Madame Crinière');
+    if (K.franz >= 2) return tk(api, [C('Bonjour, mon ami! Das heißt: Guten Tag, mein Freund. Du sprichst ja schon besser Französisch als mein Papagei.')]);
+    if (!K.franzMet) {
+      await tk(api, [C('Bonjour! Ich bin Madame Crinière. Crinière heißt Mähne – passt doch, oder?'), C('Ich bin Gelehrte aus einem fernen Land und erforsche hier mit Lumina alte Zauberbücher. Leider sind die Hälfte davon auf Französisch.'), C('Wer mir beim Übersetzen hilft, muss erst eine kleine Prüfung bestehen. Keine Angst, sie beißt nicht. Meistens.')]);
+      K.franzMet = 1; RPG.save();
+    }
+    const goal = FR_GOALS[K.franz];
+    const a = await RPG.ask(api.host, { who: 'Madame Crinière', look: L.criniere, t: K.franz === 0 ? `Prüfung Nummer eins: Schaffst du ${goal} von 10 Wörtern?` : `Jetzt die große Prüfung: ${goal} von 10 Wörtern. Dann darfst du mir beim Übersetzen helfen!`, opts: ['Allez! Los geht’s!', 'Später, bitte.'] });
+    if (a !== 0) return tk(api, [C('À bientôt! Bis bald!')]);
+    const r = await Games.play('franz', { goal, title: `Prüfung bei Madame Crinière`, intro: `Mindestens ${goal} von 10 richtig!` });
+    if (r.aborted) return tk(api, [C('Keine Eile. Die Wörter laufen nicht weg – sie stehen ja im Buch.')]);
+    if (!r.win) return tk(api, [C(`${r.score} von 10. Pas mal – nicht schlecht! Für die Prüfung brauchst du ${goal}. Versuch es gleich nochmal!`)]);
+    K.franz++; RPG.save();
+    if (K.franz === 1) {
+      await tk(api, [C('Magnifique! Großartig! Die erste Prüfung hast du bestanden.'), C('Komm wieder, wenn du bereit für die große Prüfung bist.')]);
+      return done(api, 'Französisch: Erste Prüfung bestanden', RPG.reward({ coins: 70, xp: RPG.xpLv(0.2) }));
+    }
+    RPG.give('woerterbuch'); RPG.save();
+    await tk(api, [C('Formidable! Jetzt kann ich dir dieses Zauberbuch anvertrauen.'), { who: '', t: 'Ihr übersetzt zusammen eine Seite. Es ist ein Rezept. Für Apfelkuchen. Ein magischer Apfelkuchen, immerhin.' }, C('Nimm mein altes Wörterbuch als Dank. Es ist ein bisschen zerlesen, aber jedes Wort ist noch drin.')]);
+    return done(api, 'Französisch: Große Prüfung bestanden', ['Madames Wörterbuch'].concat(RPG.reward({ coins: 140, xp: RPG.xpLv(0.3), pot: 'mana' })));
+  }
+
+  // ---------- Barn-Runner-Wettlauf mit Renn-Rudi (Lindenau) ----------
+  const RUN_GOALS = [400, 1000];
+  async function rudiTalk(api) {
+    const K = k11(), R0 = say('rudi', 'Renn-Rudi');
+    if (K.runner >= 2) return tk(api, [R0('Du bist die Schnellste! Oder der Schnellste! Auf jeden Fall schneller als ich. Und ich bin schon ganz schön schnell.')]);
+    if (!K.runnerMet) {
+      await tk(api, [R0('Hey! Ich bin Renn-Rudi, das schnellste Pony von Lindenau. Sagt jedenfalls meine Mama.'), R0('Ich trainiere für den Hof-Lauf: über Strohballen, unter Wäscheleinen durch und von Kutschendach zu Kutschendach!')]);
+      K.runnerMet = 1; RPG.save();
+    }
+    const goal = RUN_GOALS[K.runner];
+    const a = await RPG.ask(api.host, { who: 'Renn-Rudi', look: L.rudi, t: K.runner === 0 ? `Wetten, du schaffst keine ${goal} Meter?` : `Okay, okay. Aber ${goal} Meter schaffst du nie!`, opts: ['Wetten doch!', 'Ein andermal.'] });
+    if (a !== 0) return tk(api, [R0('Ich trainiere solange weiter. Hopp, hopp!')]);
+    const r = await Games.play('runner', { goal, title: 'Wettlauf mit Renn-Rudi', intro: `Lauf mindestens ${goal} Meter weit!` });
+    if (r.aborted) return tk(api, [R0('Schon aus der Puste? Kein Problem, ich warte.')]);
+    if (!r.win) return tk(api, [R0(`${r.score} Meter! Nicht schlecht. Aber ${goal} müssen es sein. Nochmal?`)]);
+    K.runner++; RPG.save();
+    if (K.runner === 1) {
+      await tk(api, [R0(`${r.score} Meter?! Okay … das war gut. Sehr gut sogar. Aber das war nur die Aufwärmrunde!`)]);
+      return done(api, 'Wettlauf: Renn-Rudi staunt', RPG.reward({ coins: 60, xp: RPG.xpLv(0.2) }));
+    }
+    RPG.give('rennschleife'); RPG.save();
+    await tk(api, [R0(`${r.score} Meter! Ich gebe auf. Du bist schneller als der Wind. Mindestens so schnell wie ein leichter Wind.`), R0('Hier, meine Siegerschleife. Ich habe sie mir selbst gebastelt, für den Tag, an dem ich gewinne. Aber du hast sie mehr verdient.')]);
+    return done(api, 'Wettlauf: Rudis Siegerschleife', ['Rudis Siegerschleife'].concat(RPG.reward({ coins: 120, xp: RPG.xpLv(0.3), pot: 'aus' })));
+  }
+
+  // ---------- Quiz beim Hofnarren (Burg) ----------
+  async function narrTalk(api) {
+    const K = k11(), N = say('narr', 'Hofnarr Schelle');
+    if (K.quiz >= 1) return tk(api, [N('Warum tragen Ponys keine Schuhe? Weil sie Hufeisen haben! Hihi. Den hab ich von dir gelernt. Nein, stimmt gar nicht.')]);
+    if (!K.quizMet) {
+      await tk(api, [N('Bimmel-bammel! Ich bin Schelle, der Hofnarr. Ich bringe den König zum Lachen. Und manchmal zum Nachdenken.'), N('Heute habe ich zehn knifflige Fragen über Pferde. Wer sieben richtig hat, bekommt meine zweitbeste Mütze!')]);
+      K.quizMet = 1; RPG.save();
+    }
+    const a = await RPG.ask(api.host, { who: 'Hofnarr Schelle', look: L.narr, t: 'Traust du dich? Bimmel?', opts: ['Bammel! Ich bin dabei.', 'Später.'] });
+    if (a !== 0) return tk(api, [N('Bimmel-bammel, bis bald!')]);
+    const r = await Games.play('quiz', { goal: 7, title: 'Das Narren-Quiz', intro: 'Mindestens 7 von 10 Fragen richtig!' });
+    if (r.aborted) return tk(api, [N('Hihi, kalte Hufe bekommen? Komm wieder, wenn du magst.')]);
+    if (!r.win) return tk(api, [N(`${r.score} von 10! Fast! Die Mütze klingelt schon ganz ungeduldig. Nochmal?`)]);
+    K.quiz = 1; RPG.give('narrenkappe'); RPG.save();
+    await tk(api, [N(`${r.score} von 10! Bimmel-bammel-bravo! Du bist ja schlauer als ein ganzer Stall voller Professoren.`), N('Hier, meine zweitbeste Narrenkappe. Die beste trage ich selbst. Ich bin ja nicht verrückt. Also, nur ein bisschen.')]);
+    return done(api, 'Das Narren-Quiz', ['Narrenkappe'].concat(RPG.reward({ coins: 110, xp: RPG.xpLv(0.3) })));
+  }
+
+  // ---------- Questanzeige ----------
+  const POS = {};   // Region → { questId: [x, y] }
+  const npcOf = id => { for (const r in POS) if (POS[r][id]) return [r, POS[r][id]]; return null; };
+  function mark(id) {
+    const K = k11(), li = LADDER.findIndex(o => o.id === id);
+    if (li >= 0) return K.chess === li ? '!' : '';
+    if (id === 'k11herold') return K.chess >= 4 && K.cup < 3 ? '!' : '';
+    if (id === 'k11criniere') return K.franz < 2 ? '!' : '';
+    if (id === 'k11rudi') return K.runner < 2 ? '!' : '';
+    if (id === 'k11narr') return K.quiz < 1 ? '!' : '';
+    return undefined;
+  }
+  const REGN = { heimat: 'in Lindenau', nord: 'im Kalten Norden', pass: 'am Schmiede-Pass', turm: 'im Magierturm' };
+  function sideLines() {
+    const K = k11(), out = []; if (st().story !== 'frei') return out;
+    if (K.chess > 0 && K.chess < 4) { const o = LADDER[K.chess]; out.push(['Die Schach-Leiter', `Schlage ${o.name} ${REGN[o.region]} im Schach (${K.chess}/4).`]); }
+    if (K.chess >= 4 && K.cup < 3) out.push(['Das Große Schachturnier', `${CUP[K.cup].round} gegen ${CUP[K.cup].name}. Melde dich beim Herold im Burghof.`]);
+    if (K.franzMet && K.franz < 2) out.push(['Französisch-Prüfung', `Madame Crinière im Magierturm: ${FR_GOALS[K.franz]} von 10 Wörtern.`]);
+    if (K.runnerMet && K.runner < 2) out.push(['Wettlauf mit Renn-Rudi', `Lauf ${RUN_GOALS[K.runner]} Meter im Barn Runner.`]);
+    if (K.quizMet && K.quiz < 1) out.push(['Das Narren-Quiz', 'Beantworte 7 von 10 Fragen beim Hofnarren.']);
+    return out;
+  }
+  function marks(region) {
+    const K = k11(), P = POS[region] || {}, out = [];
+    if (K.chess > 0 && K.chess < 4 && P[LADDER[K.chess].id]) out.push(P[LADDER[K.chess].id]);
+    if (K.chess >= 4 && K.cup < 3 && P.k11herold) out.push(P.k11herold);
+    return out;
+  }
+
+  // ---------- Zeichnen: Schachtisch ----------
+  const draw = {
+    k11tisch(c, o) {
+      const x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, 18, 5, 0, 0, 7); c.fill();
+      c.fillStyle = '#8B5A2B'; c.fillRect(x - 2, y - 14, 4, 14);
+      c.fillStyle = '#A0703F'; c.fillRect(x - 16, y - 20, 32, 6);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#3B2A1A' : '#F1E3C8'; c.fillRect(x - 12 + i * 6, y - 26 + j * 3, 6, 3); }
+      c.fillStyle = '#fff'; c.fillRect(x - 9, y - 32, 3, 6); c.fillStyle = '#212529'; c.fillRect(x + 5, y - 33, 3, 7);
+    },
+  };
+
+  const spot = (W, region, id, x, y, r) => { const p = W.at(x, y, r || 6); (POS[region] = POS[region] || {})[id] = [p[0], p[1]]; return p; };
+  RPG.chapter({
+    id: 'k11', n: 11,
+    done: () => true,
+    items: {
+      schachpokal: { name: 'Goldener Schachpokal', icon: '🏆', desc: `Vom Großen Schachturnier auf Burg Cockington. Eingraviert: „${TITEL}“.` },
+      woerterbuch: { name: 'Madames Wörterbuch', icon: '📘', desc: 'Französisch – Deutsch. Auf Seite 1 steht in schöner Schrift: „Merci!“' },
+      rennschleife: { name: 'Rudis Siegerschleife', icon: '🎗️', desc: 'Selbst gebastelt. Ein bisschen schief, aber mit sehr viel Herz.' },
+      narrenkappe: { name: 'Narrenkappe', icon: '🃏', desc: 'Die zweitbeste Mütze des Hofnarren. Sie bimmelt bei jedem Schritt.' },
+    },
+    talk: {
+      k11laeufer: api => chessTalk(api, 0), k11sigrun: api => chessTalk(api, 1), k11kalle: api => chessTalk(api, 2), k11quirin: api => chessTalk(api, 3),
+      k11herold: heroldTalk, k11criniere: criniereTalk, k11rudi: rudiTalk, k11narr: narrTalk,
+    },
+    mark, sideLines, marks, draw,
+    build: {
+      heimat(W) {
+        const p = spot(W, 'heimat', 'k11laeufer', 70, 37, 6); W.npc(p[0], p[1], 'kaltblut', 'schimmel', '', { quest: 'k11laeufer', mane: 'weiss', facemark: 'blesse', face: -1, when: 'frei' });
+        const t = W.at(p[0] - 1.6, p[1] + 0.4, 3); W.push({ k: 'k11tisch', x: t[0] * 32, y: t[1] * 32, r: 8 });
+        const q = spot(W, 'heimat', 'k11rudi', 58, 60, 6); W.npc(q[0], q[1], 'pony', 'falbe', '', { quest: 'k11rudi', mane: 'blond', facemark: 'blesse', face: 1, when: 'frei' });
+      },
+      nord(W) { const p = spot(W, 'nord', 'k11sigrun', 70, 54, 7); W.npc(p[0], p[1], 'friese', 'rappe', '', { quest: 'k11sigrun', mane: 'weiss', facemark: 'stern', face: -1, when: 'frei' }); },
+      pass(W) { const p = spot(W, 'pass', 'k11kalle', 66, 50, 7); W.npc(p[0], p[1], 'haflinger', 'dunkelfuchs', '', { quest: 'k11kalle', mane: 'schwarz', facemark: 'keins', face: 1, when: 'frei' }); },
+      turm(W) {
+        const p = spot(W, 'turm', 'k11quirin', 34, 24, 4); W.npc(p[0], p[1], 'araber', 'cremello', '', { quest: 'k11quirin', mane: 'lila', facemark: 'stern', face: -1, when: 'frei' });
+        const q = spot(W, 'turm', 'k11criniere', 14, 20, 4); W.npc(q[0], q[1], 'araber', 'schimmel', '', { quest: 'k11criniere', mane: 'blond', facemark: 'stern', face: 1, when: 'frei' });
+      },
+      burg(W) {
+        const p = spot(W, 'burg', 'k11herold', 88, 56, 6); W.npc(p[0], p[1], 'warmblut', 'palomino', '', { quest: 'k11herold', mane: 'gold', facemark: 'blesse', face: -1, when: 'frei' });
+        const t = W.at(p[0] + 2, p[1] + 0.5, 3); W.push({ k: 'k11tisch', x: t[0] * 32, y: t[1] * 32, r: 8 });
+        const q = spot(W, 'burg', 'k11narr', 66, 50, 6); W.npc(q[0], q[1], 'shetty', 'palomino', '', { quest: 'k11narr', mane: 'mint', facemark: 'blesse', face: 1, when: 'frei' });
+      },
+    },
+  });
+  // für Tests
+  RPG.k11 = { LADDER, CUP, POS, npcOf };
+})();
+
+// ===== Kapitel 12 (Runde 3): Das Tamagotchi-Pony wirkt aufs Abenteuer – plus längere Nebengeschichten =====
+// Kein Hauptkapitel (done: () => true).
+// 1) Pony-Zustand (S.stats: hunger, thirst, energy, fun, clean) → kleine Boni/Nachteile im Kampf und beim Reiten (±5–15 %),
+//    Symbole im Welt-HUD und im Kampf (Antippen erklärt sie). Reiten und Kämpfen verbrauchen ein klein wenig – nie unter FLOOR.
+// 2) Vier Nebenaufgaben aus Kapitel 10 gehen weiter (je 2–3 neue Schritte): Elster (Lindenau), Herr Frostbeule (Norden),
+//    der summende Stein (Pass), der Froschdirigent (Moor, mit dem Dressur-Takt-Minispiel).
+// Zustand: RPG.side().k12_elster / k12_frost / k12_summ / k12_konzert, RPG.st().k12 = { got: {} }.
+(() => {
+  const st = () => RPG.st();
+  const side = () => RPG.side();
+  const k12 = () => { const R = st(); const K = R.k12 = R.k12 || {}; K.got = K.got || {}; return K; };
+  const tk = (api, l) => RPG.talk(api.host, l);
+  const done = (api, title, r) => RPG.narrate(api.host, [title, r.join(' · ')]);
+  const cnt = prefix => Object.keys(k12().got).filter(k => k.startsWith(prefix)).length;
+  const FL = typeof FLOOR === 'number' ? FLOOR : 8;
+
+  // ---------- 1) Pony-Zustand ----------
+  const ICO = {
+    hunger: '<path d="M12 7c-2-2-7-1.5-7 4 0 4 3 8 5 8 1 0 1.4-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.5-5-6-7-4z" fill="#FA5252"/><path d="M12 7c0-2 1-3.5 3-4" stroke="#5C940D" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    thirst: '<path d="M12 3c3 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6.5 6-11z" fill="#339AF0"/><ellipse cx="9.6" cy="14" rx="1.4" ry="2.4" fill="#D0EBFF"/>',
+    energy: '<path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="#FAB005" stroke="#E67700" stroke-width=".8" stroke-linejoin="round"/>',
+    fun: '<circle cx="12" cy="12" r="9" fill="#FFD43B"/><circle cx="9" cy="10" r="1.3" fill="#5C3B00"/><circle cx="15" cy="10" r="1.3" fill="#5C3B00"/><path d="M8 13.5c1.8 3 6.2 3 8 0" stroke="#5C3B00" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    clean: '<circle cx="9" cy="13" r="5" fill="#A5D8FF" stroke="#4DABF7"/><circle cx="16" cy="8" r="3.2" fill="#D0EBFF" stroke="#4DABF7"/><circle cx="17" cy="16" r="2.2" fill="#D0EBFF" stroke="#4DABF7"/><circle cx="7.6" cy="11.4" r="1.2" fill="#fff"/>',
+    sad: '<circle cx="12" cy="12" r="9" fill="#FFE8CC"/><circle cx="9" cy="10" r="1.3" fill="#7A4B00"/><circle cx="15" cy="10" r="1.3" fill="#7A4B00"/><path d="M8.5 16c1.8-2 5.2-2 7 0" stroke="#7A4B00" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    dirt: '<ellipse cx="12" cy="14" rx="8" ry="5" fill="#A0703F"/><circle cx="8" cy="11" r="2.5" fill="#8B5A2B"/><circle cx="15" cy="10.5" r="2" fill="#8B5A2B"/>',
+    sleepy: '<path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z" fill="#748FFC"/><text x="15" y="10" font-size="7" font-weight="900" fill="#364FC7">z</text>',
+  };
+  const svg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICO[k]}</svg>`;
+  const NAMES = { hunger: 'Hunger', thirst: 'Durst', energy: 'Energie', fun: 'Spaß', clean: 'Sauberkeit' };
+  // Grenzwerte: ab GOOD gibt es einen Bonus, unter BAD einen kleinen Nachteil
+  const GOOD = 70, BAD = 25;
+  function stats() { const s = (typeof S !== 'undefined' && S && S.stats) || {}; const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; return { hunger: n(s.hunger, 80), thirst: n(s.thirst, 85), energy: n(s.energy, 100), fun: n(s.fun, 80), clean: n(s.clean, 85) }; }
+  // Liste der aktiven Effekte
+  function effects() {
+    const v = stats(), out = [];
+    if (v.hunger >= GOOD) out.push({ k: 'hunger', ic: 'hunger', good: 1, n: 'Satt', d: '+8 % Leben', hp: 0.08 });
+    else if (v.hunger < BAD) out.push({ k: 'hunger', ic: 'hunger', good: 0, n: 'Hungrig', d: '−10 % Angriff', atk: -0.10 });
+    if (v.thirst >= GOOD) out.push({ k: 'thirst', ic: 'thirst', good: 1, n: 'Gut getrunken', d: '+10 % Mana und Ausdauer', res: 0.10 });
+    else if (v.thirst < BAD) out.push({ k: 'thirst', ic: 'thirst', good: 0, n: 'Durstig', d: '−10 % Mana und Ausdauer', res: -0.10 });
+    if (v.energy >= 60) out.push({ k: 'energy', ic: 'energy', good: 1, n: 'Ausgeruht', d: '+5 % Angriff', atk: 0.05 });
+    else if (v.energy < 20) out.push({ k: 'energy', ic: 'sleepy', good: 0, n: 'Müde', d: '−10 % Reittempo, −5 % Rüstung', speed: -0.10, arm: -0.05 });
+    if (v.fun >= GOOD) out.push({ k: 'fun', ic: 'fun', good: 1, n: 'Gute Laune', d: '+5 % kritische Treffer', crit: 5 });
+    else if (v.fun < BAD) out.push({ k: 'fun', ic: 'sad', good: 0, n: 'Gelangweilt', d: '−3 % kritische Treffer', crit: -3 });
+    if (v.clean >= GOOD) out.push({ k: 'clean', ic: 'clean', good: 1, n: 'Glänzend sauber', d: 'Glück: manchmal ein paar Extra-Münzen nach einem Sieg', luck: 1 });
+    else if (v.clean < BAD) out.push({ k: 'clean', ic: 'dirt', good: 0, n: 'Schmuddelig', d: '−5 % Rüstung (der Dreck juckt)', arm: -0.05 });
+    return out;
+  }
+  const sum = (list, key) => list.reduce((a, e) => a + (e[key] || 0), 0);
+  function hero(u) {
+    const ef = effects(); if (!ef.length) return;
+    const hp = sum(ef, 'hp'), atk = sum(ef, 'atk'), arm = sum(ef, 'arm'), res = sum(ef, 'res'), crit = sum(ef, 'crit');
+    if (hp) u.hpMax = Math.max(1, Math.round(u.hpMax * (1 + hp)));
+    if (atk) u.atk *= 1 + atk;
+    if (arm) u.arm *= 1 + arm;
+    if (res) { if (u.mpMax) u.mpMax = Math.round(u.mpMax * (1 + res)); if (u.spMax) u.spMax = Math.round(u.spMax * (1 + res)); }
+    if (crit) u.crit = Math.max(0, u.crit + crit);
+  }
+  function speed() { const sp = sum(effects(), 'speed'); return 1 + sp; }
+  // Verbrauch – sanft, nie unter die Tamagotchi-Untergrenze
+  function use(d) {
+    if (typeof S === 'undefined' || !S || !S.stats) return;
+    for (const [k, v] of Object.entries(d)) { const cur = S.stats[k]; if (typeof cur !== 'number' || cur <= FL) continue; S.stats[k] = Math.max(FL, cur - v); }
+  }
+  // je 10 s Reiten: pro Stunde etwa Hunger −4, Durst −6, Energie −10, Sauberkeit −2 (zum Vergleich: Energie kommt wach +16/h zurück)
+  function ride(secs) { const f = secs / 3600; use({ hunger: 4 * f, thirst: 6 * f, energy: 10 * f, clean: 2 * f }); }
+  const LOW_TIP = { hunger: 'Dein Pony bekommt Hunger. Im Stall wartet Futter!', thirst: 'Dein Pony hat Durst. Die Tränke im Stall hilft.', energy: 'Dein Pony wird müde. Ein Nickerchen im Stall wirkt Wunder.', fun: 'Deinem Pony wird langweilig. Ein Minispiel macht wieder gute Laune!', clean: 'Dein Pony ist ganz schön schmutzig. Zeit für Bürste und Schwamm!' };
+  function fightEnd(result) {
+    if (st().god) return '';
+    const before = stats();
+    use({ hunger: 0.4, thirst: 0.6, energy: 0.8, clean: 0.4 });
+    const after = stats(), tips = [];
+    for (const k of Object.keys(LOW_TIP)) { const lim = k === 'energy' ? 20 : BAD; if (before[k] >= lim && after[k] < lim) tips.push(LOW_TIP[k]); }
+    let extra = '';
+    if (result === 'win' && effects().some(e => e.luck) && Math.random() < 0.3) { const c = 2 + Math.floor(Math.random() * 4); S.coins = (S.coins || 0) + c; extra = `<p class="k12-luck">Glück gehabt: +${c} Münzen. Dein Pony glänzt so schön, dass ein Gegner etwas fallen ließ.</p>`; }
+    RPG.save();
+    return extra + tips.map(t => `<p class="k12-tip">${t}</p>`).join('');
+  }
+  function hud(kind) {
+    if (st().story !== 'frei') return '';
+    const ef = effects(); if (!ef.length) return '';
+    return `<span class="k12-mood ${kind}">${ef.map(e => `<i class="${e.good ? 'good' : 'bad'}" title="${e.n}">${svg(e.ic, kind === 'kampf' ? 15 : 17)}</i>`).join('')}</span>`;
+  }
+  function hudTap(host) {
+    return new Promise(res => {
+      const v = stats(), ef = effects(), el = document.createElement('div'); el.className = 'k12-pop';
+      const row = k => { const e = ef.find(x => x.k === k), val = Math.round(Math.min(100, v[k])); return `<div class="k12-row ${e ? (e.good ? 'good' : 'bad') : ''}">${svg(e ? e.ic : k, 22)}<div><b>${NAMES[k]}</b><span class="k12-bar"><i style="width:${val}%"></i></span><small>${e ? `${e.n}: ${e.d}` : 'Kein Effekt'}</small></div></div>`; };
+      el.innerHTML = `<div class="k12-box"><h3>So geht es deinem Pony</h3>${['hunger', 'thirst', 'energy', 'fun', 'clean'].map(row).join('')}<p>Ab 70 gibt es einen kleinen Bonus, ganz unten einen kleinen Nachteil. Reiten und Kämpfen machen ein bisschen hungrig, durstig und müde. Im Stall kannst du dein Pony füttern, tränken, putzen und schlafen lassen.</p><button class="k12-ok">Alles klar!</button></div>`;
+      const close = () => { el.remove(); res(); };
+      el.addEventListener('click', e => { e.stopPropagation(); if (e.target === el || e.target.closest('.k12-ok')) { Snd.play('click'); close(); } });
+      el.addEventListener('pointerdown', e => e.stopPropagation());
+      host.appendChild(el);
+    });
+  }
+
+  // ---------- 2) Längere Nebengeschichten (Fortsetzungen von Kapitel 10) ----------
+  const LOOK = RPG.LOOK;
+  const L = {
+    wolle: LOOK('Omi Wolle', 'haflinger', 'haflinger', 'weiss', 'blesse'),
+    pelle: LOOK('Pelle', 'shetty', 'schimmel', 'weiss', 'stern'),
+    flora: LOOK('Flora', 'warmblut', 'dunkelfuchs', 'braun', 'stern'),
+    muecke: LOOK('Mücke', 'minishetty', 'brauner', 'schwarz', 'blesse'),
+  };
+  const P = (id, name) => t => ({ who: name, look: L[id], t });
+  const N = t => ({ who: '', t });
+
+  // a) Omi Wolle: Die Elster und die Socken (k12_elster: 1 Nest suchen, 2 zurück zu Wolle, 3 Deckchen zum Nest bringen, 4 fertig)
+  async function wolleMore(api) {
+    const sd = side(), s = sd.k12_elster || 0, O = P('wolle', 'Omi Wolle');
+    if (s === 0) {
+      await tk(api, [O('Du schon wieder! Hör mal: Meine Wäscheklammer-Wache hat etwas gesehen.'), O('Einen schwarz-weißen Vogel mit einer Socke im Schnabel! Eine Elster. Die hat also meine Socken stibitzt.'), O('Sie flog Richtung Westen zu den großen Bäumen. Schaust du mal nach, was sie mit Socken will? Elstern haben doch gar keine Füße für Socken.')]);
+      sd.k12_elster = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [O('Die Elster flog zu den großen Bäumen westlich vom Dorf. Such ein Nest!')]);
+    if (s === 2) {
+      await tk(api, [O('Ein Nest mit zwei Küken? Und sie schlafen auf einer Socke?'), O('Ach Gottchen. Die Mama-Elster wollte es nur warm haben für ihre Kleinen. Das ist doch kein Diebstahl, das ist Liebe.'), N('Omi Wolle holt ihr Strickzeug. Die Nadeln klappern so schnell, dass es fast wie Musik klingt.'), O('Fertig! Ein Deckchen aus Sockenwolle. Bring es den Küken. Und sag der Mama: Die Socke darf sie behalten.')]);
+      sd.k12_elster = 3; RPG.save(); return;
+    }
+    if (s === 3) return tk(api, [O('Bring das Deckchen zum Elsternest bei den großen Bäumen!')]);
+    return tk(api, [O('Die Elster bringt mir jetzt jeden Morgen etwas Glänzendes. Gestern einen Löffel. Ich habe keine Ahnung, wem der gehört.')]);
+  }
+  // b) Pelle: Wo ist Herr Frostbeule? (k12_frost: 1 Spuren folgen, 2 zurück zu Pelle, 3 fertig)
+  async function pelleMore(api) {
+    const sd = side(), s = sd.k12_frost || 0, O = P('pelle', 'Pelle');
+    if (s === 0) {
+      await tk(api, [O('Er ist weg! Herr Frostbeule ist weg!'), O('Heute Morgen stand er noch hier. Jetzt sind da nur noch … Fußspuren. Große, runde Fußspuren.'), O('Kann ein Schneemann laufen? Ich glaube nicht. Aber ich glaube auch nicht, dass er NICHT laufen kann. Folgst du den Spuren?')]);
+      sd.k12_frost = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [O(`Folg den runden Spuren im Schnee! Du hast ${cnt('fs')} von 3 gefunden.`)]);
+    if (s === 2) {
+      await tk(api, [O('Er steht unten bei den Felsen? Mit einer Schneefrau?'), O('Oh! Dann waren das meine kleinen Geschwister. Die haben gesagt, Herr Frostbeule sieht so einsam aus.')]);
+      const a = await RPG.ask(api.host, { who: 'Pelle', look: L.pelle, t: 'Wie soll die Schneefrau heißen? Du darfst es aussuchen!', opts: ['Frau Flocke', 'Madame Eiszapfen', 'Oma Puderzucker'] });
+      const nm = ['Frau Flocke', 'Madame Eiszapfen', 'Oma Puderzucker'][a] || 'Frau Flocke';
+      k12().frauName = nm;
+      await tk(api, [O(`${nm}! Perfekt. Herr Frostbeule und ${nm}. Die beiden bleiben da unten zusammen stehen, da ist die Aussicht schöner.`), O('Danke, dass du nachgesehen hast. Ich hätte sonst die ganze Nacht nach ihm gerufen. Und Schneemänner hören sehr schlecht.')]);
+      sd.k12_frost = 3; const r = RPG.reward({ xp: RPG.xpLv(0.3), coins: 120 }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Herr Frostbeule ist nicht allein', r); return;
+    }
+    return tk(api, [O(`Herr Frostbeule und ${k12().frauName || 'Frau Flocke'} grüßen dich! Also, sie würden, wenn sie Arme hätten.`)]);
+  }
+  // c) Flora: Der summende Stein (k12_summ: 1 drei Echo-Steine, 2 zurück zu Flora, 3 Stein zum Maulwurfsloch, 4 fertig)
+  async function floraMore(api) {
+    const sd = side(), s = sd.k12_summ || 0, O = P('flora', 'Flora');
+    if (s === 0) {
+      await tk(api, [O('Psst! Hörst du das? Mmmmmm …'), O('Das ist meine Geode! Seit ich sie geknackt habe, summt sie. Jede Nacht. Ein bisschen schön, ein bisschen unheimlich.'), O('Irgendwo am Pass antworten andere Steine. Leg dein Ohr an die Felsen, die glitzern. Vielleicht finden wir heraus, wohin der Stein gehört.')]);
+      sd.k12_summ = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [O(`Lausch an den glitzernden Felsen! ${cnt('ec')} von 3 hast du schon gehört.`)]);
+    if (s === 2) {
+      await tk(api, [O('Die Echos kommen alle aus einem Loch im Boden? Mit kleinen Fußspuren davor?'), O('Ein Maulwurfsloch! Bei den Bergmaulwürfen gibt es einen Chor. Und jedes Chorkind bekommt einen Singstein!'), O('Dann gehört meine Geode einem kleinen Maulwurf, der jetzt nicht mehr mitsingen kann. Oh nein.'), N('Flora schaut ihren funkelnden Stein lange an. Dann gibt sie ihn dir.'), O('Bring ihn zurück. Ein Stein ist schön. Ein Lied ist schöner.')]);
+      sd.k12_summ = 3; RPG.save(); return;
+    }
+    if (s === 3) return tk(api, [O('Bring den Singstein zum Maulwurfsloch!')]);
+    return tk(api, [O('Abends höre ich jetzt den Maulwurfschor. Ich habe mitgesummt. Sie haben mich nicht ausgelacht. Glaube ich.')]);
+  }
+  // d) Mücke: Der Froschdirigent (k12_konzert: 1 Taktstock suchen, 2 dirigieren, 3 fertig)
+  async function mueckeMore(api) {
+    const sd = side(), s = sd.k12_konzert || 0, O = P('muecke', 'Mücke');
+    if (s === 0) {
+      await tk(api, [O('Quak-Alarm! Das Konzert hat angefangen, aber es klingt wie ein Topf voller Blechdosen!'), O('Kröterich Krächz, unser Dirigent, hat seinen Taktstock verloren. Ohne Taktstock quakt jeder, wann er will.'), O('Der Taktstock ist ein langes Schilfrohr mit einer Schleife dran. Er muss irgendwo im Moor liegen!')]);
+      sd.k12_konzert = 1; RPG.save(); return;
+    }
+    if (s === 1) return tk(api, [O('Such das Schilfrohr mit der Schleife! Irgendwo im Moor.')]);
+    if (s === 2) {
+      await tk(api, [O('Der Taktstock! Aber … Kröterich Krächz hat jetzt Halsweh. Vom vielen Schimpfen.'), O('Du musst dirigieren! Tipp im Takt, dann quaken alle Frösche schön zusammen.')]);
+      const a = await RPG.ask(api.host, { who: 'Mücke', look: L.muecke, t: 'Bereit für dein erstes Konzert?', opts: ['Taktstock hoch!', 'Gleich, ich muss noch üben.'] });
+      if (a !== 0) return tk(api, [O('Die Frösche warten. Sie sind geduldig. Nur nicht leise.')]);
+      const r = await Games.play('dressur', { win: () => true, title: 'Das Froschkonzert', intro: 'Tipp genau im Takt – die Frösche quaken mit!' });
+      if (r.aborted) return tk(api, [O('Lampenfieber? Kein Problem. Die Frösche haben das auch immer.')]);
+      await tk(api, [N('Die Frösche quaken im Takt. Erst leise, dann laut, dann ganz feierlich. Am Ende verbeugen sich alle, sogar Kröterich Krächz.'), O(r.score >= 60 ? 'Bravo! Bravissimo! Quak! Das war das schönste Konzert, das das Moor je gehört hat!' : 'Ein paar Quaker waren schief – aber alle haben geklatscht. Mit Schwimmhäuten klingt das sehr lustig.')]);
+      sd.k12_konzert = 3; const rw = RPG.reward({ xp: RPG.xpLv(0.35), coins: 150, pot: 'heil' }); RPG.save(); await done(api, 'Nebenaufgabe erledigt: Der Froschdirigent', rw); return;
+    }
+    return tk(api, [O('Seit deinem Konzert wollen die Frösche jeden Abend auftreten. Ich verkaufe schon Eintrittskarten. Aus Seerosenblättern.')]);
+  }
+  // Fortsetzungen an Kapitel 10 anhängen (nur wenn dessen Aufgabe fertig ist; sonst bleibt alles wie bisher)
+  const MORE = [
+    ['k10wolle', 'k10_socken', 'k12_elster', wolleMore, s => s === 0 ? '!' : s === 2 ? '?' : ''],
+    ['k10pelle', 'k10_schnee', 'k12_frost', pelleMore, s => s === 0 ? '!' : s === 2 ? '?' : ''],
+    ['k10flora', 'k10_geode', 'k12_summ', floraMore, s => s === 0 ? '!' : s === 2 ? '?' : ''],
+    ['k10muecke', 'k10_frosch', 'k12_konzert', mueckeMore, s => s === 0 ? '!' : s === 2 ? '?' : ''],
+  ];
+  const k10d = RPG.chapterOf('k10');
+  if (k10d && k10d.talk) {
+    for (const [qid, key, , fn] of MORE) { const orig = k10d.talk[qid]; if (orig) k10d.talk[qid] = api => (side()[key] || 0) >= 3 ? fn(api) : orig(api); }
+    const om = k10d.mark;
+    k10d.mark = id => { const m = MORE.find(x => x[0] === id); if (m && (side()[m[1]] || 0) >= 3) return m[4](side()[m[2]] || 0); return om ? om(id) : undefined; };
+  }
+  function sideLines() {
+    const sd = side(), out = []; if (st().story !== 'frei') return out;
+    const v = k => sd[k] || 0;
+    if (v('k12_elster') === 1) out.push(['Die Elster und die Socken', 'Such das Elsternest bei den großen Bäumen westlich von Lindenau.']);
+    if (v('k12_elster') === 2) out.push(['Die Elster und die Socken', 'Erzähl Omi Wolle vom Nest.']);
+    if (v('k12_elster') === 3) out.push(['Die Elster und die Socken', 'Bring Omis Deckchen zum Elsternest.']);
+    if (v('k12_frost') === 1) out.push(['Wo ist Herr Frostbeule?', `Folg den runden Spuren im Schnee: ${cnt('fs')}/3`]);
+    if (v('k12_frost') === 2) out.push(['Wo ist Herr Frostbeule?', 'Erzähl Pelle, wo du ihn gefunden hast.']);
+    if (v('k12_summ') === 1) out.push(['Der summende Stein', `Lausch an glitzernden Felsen am Pass: ${cnt('ec')}/3`]);
+    if (v('k12_summ') === 2) out.push(['Der summende Stein', 'Erzähl Flora vom Maulwurfsloch.']);
+    if (v('k12_summ') === 3) out.push(['Der summende Stein', 'Bring den Singstein zum Maulwurfsloch.']);
+    if (v('k12_konzert') === 1) out.push(['Der Froschdirigent', 'Such den Taktstock (Schilfrohr mit Schleife) im Moor.']);
+    if (v('k12_konzert') === 2) out.push(['Der Froschdirigent', 'Bring den Taktstock zu Mücke und dirigiere!']);
+    return out;
+  }
+  // Sammel-/Nähe-Ereignisse
+  const evs = {
+    k12ev(api, o) {
+      const K = k12(), sd = side();
+      if (o.t === 'nest') {
+        if (sd.k12_elster === 1) { sd.k12_elster = 2; RPG.save(); return 'Ein Nest! Darin schlafen zwei Elster-Küken – eingekuschelt in eine gestreifte Socke. Zurück zu Omi Wolle!'; }
+        if (sd.k12_elster === 3) {
+          sd.k12_elster = 4; const r = RPG.reward({ xp: RPG.xpLv(0.3), coins: 110 }); RPG.save();
+          return RPG.narrate(api.host, ['Die Elster und die Socken', 'Du legst das Deckchen ins Nest. Die Küken piepsen zufrieden. Die Mama-Elster legt dir einen glänzenden Knopf vor die Hufe – ihr größter Schatz.', r.join(' · ')]).then(() => null);
+        }
+        return null;
+      }
+      if (o.t === 'spur') {
+        if (sd.k12_frost !== 1 || K.got[o.id]) return null;
+        K.got[o.id] = 1; const n = cnt('fs');
+        if (n >= 3) { sd.k12_frost = 2; RPG.save(); return `Am Ende der Spuren stehen zwei: Herr Frostbeule – und eine Schneefrau mit Schal! Zurück zu Pelle.`; }
+        RPG.save(); return `Eine große, runde Spur im Schnee (${n}/3). Sie führt weiter …`;
+      }
+      if (o.t === 'echo') {
+        if (sd.k12_summ !== 1 || K.got[o.id]) return null;
+        K.got[o.id] = 1; const n = cnt('ec');
+        if (n >= 3) { sd.k12_summ = 2; RPG.save(); return 'Mmmmm … Alle Echos kommen aus derselben Richtung: aus einem kleinen Loch im Boden. Zurück zu Flora!'; }
+        RPG.save(); return `Du legst dein Ohr an den Felsen. Mmmm … ein leises Summen (${n}/3).`;
+      }
+      if (o.t === 'loch') {
+        if (sd.k12_summ !== 3) return null;
+        sd.k12_summ = 4; const r = RPG.reward({ xp: RPG.xpLv(0.3), coins: 120, pot: 'mana' }); RPG.save();
+        return RPG.narrate(api.host, ['Der summende Stein', 'Du legst den Singstein vor das Loch. Eine kleine Schnauze schnuppert, dann zwei Pfötchen – und schon summt es unter der Erde aus vielen Kehlen. Der Maulwurfschor ist wieder vollständig!', r.join(' · ')]).then(() => null);
+      }
+      if (o.t === 'schilf') {
+        if (sd.k12_konzert !== 1) return null;
+        sd.k12_konzert = 2; RPG.save(); return 'Ein langes Schilfrohr mit roter Schleife – der Taktstock! Zurück zu Mücke.';
+      }
+      return null;
+    },
+  };
+  const draw = {
+    k12obj(c, o, t) {
+      const x = o.x, y = o.y, sd = side();
+      if (o.t === 'nest') {
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 14, 4, 0, 0, 7); c.fill();
+        c.fillStyle = '#8B5A2B'; c.beginPath(); c.ellipse(x, y - 6, 13, 6, 0, 0, 7); c.fill();
+        c.strokeStyle = '#5E3D20'; c.lineWidth = 1.2; for (let i = -10; i <= 10; i += 4) { c.beginPath(); c.moveTo(x + i, y - 10); c.lineTo(x + i + 3, y - 2); c.stroke(); }
+        c.fillStyle = '#FA5252'; c.fillRect(x - 8, y - 12, 6, 3); c.fillStyle = '#F8F9FA'; c.fillRect(x - 2, y - 12, 4, 3);
+        c.fillStyle = '#212529'; c.beginPath(); c.arc(x + 3, y - 13, 3, 0, 7); c.arc(x + 8, y - 12.5, 2.6, 0, 7); c.fill();
+        if ((sd.k12_elster || 0) >= 4) { c.fillStyle = '#74C0FC'; c.fillRect(x - 10, y - 11, 20, 3); }
+      } else if (o.t === 'spur') {
+        if (k12().got[o.id]) return;
+        c.fillStyle = 'rgba(160,180,200,.8)'; c.beginPath(); c.arc(x - 6, y - 3, 5, 0, 7); c.arc(x + 6, y + 2, 5, 0, 7); c.fill();
+        c.fillStyle = `rgba(255,255,255,${0.4 + Math.sin(t * 3 + x) * 0.3})`; c.beginPath(); c.arc(x, y - 10, 2, 0, 7); c.fill();
+      } else if (o.t === 'echo') {
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, 13, 4, 0, 0, 7); c.fill();
+        c.fillStyle = '#868E96'; c.beginPath(); c.moveTo(x - 12, y); c.lineTo(x - 8, y - 16); c.lineTo(x + 4, y - 20); c.lineTo(x + 12, y); c.closePath(); c.fill();
+        if (!k12().got[o.id]) { c.fillStyle = `rgba(190,170,255,${0.5 + Math.sin(t * 4 + x) * 0.35})`; c.beginPath(); c.arc(x + 2, y - 12, 2.5, 0, 7); c.arc(x - 4, y - 7, 1.6, 0, 7); c.fill(); }
+      } else if (o.t === 'loch') {
+        c.fillStyle = '#6B4F33'; c.beginPath(); c.ellipse(x, y - 3, 14, 7, 0, 0, 7); c.fill();
+        c.fillStyle = '#2B1D12'; c.beginPath(); c.ellipse(x, y - 3, 7, 4, 0, 0, 7); c.fill();
+        if ((sd.k12_summ || 0) >= 4) { c.fillStyle = '#B197FC'; c.beginPath(); c.arc(x + 10, y - 6, 3, 0, 7); c.fill(); }
+      } else if (o.t === 'schilf') {
+        if ((sd.k12_konzert || 0) !== 1) return;
+        c.strokeStyle = '#94D82D'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 10, y - 2); c.lineTo(x + 10, y - 6); c.stroke();
+        c.fillStyle = '#E03131'; c.beginPath(); c.arc(x + 9, y - 6, 2.6, 0, 7); c.fill();
+        c.fillStyle = `rgba(255,236,153,${0.25 + Math.sin(t * 4) * 0.2})`; c.beginPath(); c.arc(x, y - 4, 12, 0, 7); c.fill();
+      } else if (o.t === 'paar') {
+        const sm = RPG.chDraw('k10schneemann');
+        if (sm) { sm(c, { x: x - 18, y }); sm(c, { x: x + 18, y }); }
+        c.fillStyle = '#E64980'; c.fillRect(x + 9, y - 44, 18, 4); c.fillRect(x + 22, y - 44, 4, 12);
+      }
+    },
+  };
+  function marks(region) {
+    const sd = side(), K = k12(), out = [], v = k => sd[k] || 0, P0 = POS[region] || {};
+    if (region === 'heimat' && (v('k12_elster') === 1 || v('k12_elster') === 3) && P0.nest) out.push(P0.nest);
+    if (region === 'nord' && v('k12_frost') === 1) for (let i = 0; i < 3; i++) if (!K.got['fs' + i] && P0['fs' + i]) { out.push(P0['fs' + i]); break; }
+    if (region === 'pass' && v('k12_summ') === 3 && P0.loch) out.push(P0.loch);
+    if (region === 'moor' && v('k12_konzert') === 1 && P0.schilf) out.push(P0.schilf);
+    return out;
+  }
+  const POS = {};
+  const put = (W, region, id, x, y, props) => { const p = W.at(x, y, 6); (POS[region] = POS[region] || {})[id] = [p[0], p[1]]; W.push(Object.assign({ k: 'k12obj', id, x: p[0] * 32, y: p[1] * 32, ev: 'k12ev', evr: 30 }, props)); return p; };
+
+  RPG.chapter({
+    id: 'k12', n: 12,
+    done: () => true,
+    hero, speed, ride, fightEnd, hud, hudTap,
+    sideLines, marks, evs, draw,
+    when(c) {
+      if (c === 'k12frostda') { const sd = side(); return st().story === 'frei' && sd.k10_schnee === 3 && !((sd.k12_frost || 0) >= 1); }
+      if (c === 'k12paar') return st().story === 'frei' && (side().k12_frost || 0) >= 2;
+      return undefined;
+    },
+    build: {
+      heimat(W) { put(W, 'heimat', 'nest', 46, 40, { t: 'nest', when: 'frei' }); },
+      nord(W) {
+        const sm = W.objs().find(o => o.k === 'k10schneemann'); if (sm) sm.when = 'k12frostda';
+        [[68, 64], [74, 70], [80, 74]].forEach(([x, y], i) => put(W, 'nord', 'fs' + i, x, y, { t: 'spur', when: 'side:k12_frost:1' }));
+        const p = W.at(84, 77, 6); W.push({ k: 'k12obj', t: 'paar', x: p[0] * 32, y: p[1] * 32, r: 14, when: 'k12paar' });   // erst da, wenn Frostbeule umgezogen ist
+      },
+      pass(W) {
+        [[60, 48], [80, 60], [70, 42]].forEach(([x, y], i) => put(W, 'pass', 'ec' + i, x, y, { t: 'echo', r: 10, when: 'frei' }));
+        put(W, 'pass', 'loch', 77, 64, { t: 'loch', when: 'frei' });
+      },
+      moor(W) { put(W, 'moor', 'schilf', 56, 63, { t: 'schilf', when: 'side:k12_konzert:1' }); },
+    },
+  });
+  RPG.k12 = { effects, stats, POS };
 })();
 
 </script>
