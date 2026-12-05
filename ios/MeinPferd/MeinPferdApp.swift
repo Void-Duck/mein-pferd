@@ -6,8 +6,17 @@ import WebKit
 // als Datei im App-Ordner (Application Support/spielstand.json). Safari hat darauf keinen Zugriff,
 // der Spielstand bleibt also, bis die App gelöscht wird.
 
+// Erlaubte Ausrichtung: Hochformat oder (in den Einstellungen wählbar) Querformat
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    static var maske: UIInterfaceOrientationMask = .portrait
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        AppDelegate.maske
+    }
+}
+
 @main
 struct MeinPferdApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     var body: some Scene {
         WindowGroup {
             GameView()
@@ -45,6 +54,7 @@ struct GameView: UIViewRepresentable {
         let content = WKUserContentController()
         content.add(context.coordinator, name: "pferdSave")
         content.add(context.coordinator, name: "pferdHaptic")
+        content.add(context.coordinator, name: "pferdOrient")
         // Gespeicherten Spielstand vor dem Spiel bereitstellen
         var start = "window.__iosApp = true;"
         if let json = Spielstand.laden(),
@@ -79,6 +89,21 @@ struct GameView: UIViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         // Das Spiel schickt bei jeder Änderung den ganzen Spielstand; "pferdHaptic" löst ein Tipp-Gefühl aus
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            if message.name == "pferdOrient" {
+                let quer = (message.body as? String) == "quer"
+                AppDelegate.maske = quer ? .landscape : .portrait
+                if #available(iOS 16.0, *) {
+                    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                        scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                        scene.requestGeometryUpdate(.iOS(interfaceOrientations: AppDelegate.maske)) { _ in }
+                    }
+                } else {
+                    let ziel: UIInterfaceOrientation = quer ? .landscapeRight : .portrait
+                    UIDevice.current.setValue(ziel.rawValue, forKey: "orientation")
+                    UIViewController.attemptRotationToDeviceOrientation()
+                }
+                return
+            }
             if message.name == "pferdHaptic" {
                 let stil: UIImpactFeedbackGenerator.FeedbackStyle = (message.body as? String) == "light" ? .light : .medium
                 UIImpactFeedbackGenerator(style: stil).impactOccurred()

@@ -1417,7 +1417,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.24.1';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1425,6 +1425,7 @@ const APP_VERSION = '1.24.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.24.1', items: ['🐟 Der Alte Gustav ist jetzt leichter zu fangen', '🪨 Am Schmiede-Pass ist der dritte summende Stein wieder erreichbar – und das Maulwurfsloch auch', '🕹️ Neu in den Einstellungen: Laufknopf fest unten rechts'] },
   { v: '1.24.0', items: ['🎒 Neues Abenteuer-Inventar: breiter, fünf Gegenstände pro Reihe und Filter für Waffen, Rüstung, Hufe und Amulette', '🔍 Tipp auf einen Gegenstand: Du siehst alle Werte, wer ihn tragen kann und einen Vergleich mit dem, was dein Pony gerade trägt', '▲ Ein grüner Pfeil zeigt, was besser ist – ein rotes Kreuz, was nicht passt', '⚔️ Jedes Pony trägt nur, was zu seiner Klasse passt: kein Bogen für Krieger, kein Metall für Magier und Druiden, Plattenrüstung nur für Krieger und Barbaren', '🤝 Mit „Geben an …“ rüstest du deine Freunde direkt aus'] },
   { v: '1.23.1', items: ['⛏️ Erze abbauen ist leichter: Das grüne Feld ist größer, der gelbe Streifen ist weg', '🪓 Holz hacken, Nägel einschlagen und Schmieden reagieren jetzt sofort auf deinen Finger – richtig getippt zählt auch als richtig'] },
   { v: '1.23.0', items: ['♞ Fordere die Schach-Meister des Königreichs heraus! Opa Läufer wartet in Lindenau auf seiner Bank – und wer alle vier schlägt, spielt beim Großen Schachturnier im Finale gegen König Patrick', '🏆 Gewinne den Goldenen Schachpokal und werde Schach-Champion von Cockington', '🇫🇷 Madame Crinière prüft dein Französisch, Renn-Rudi will wissen, wie weit du im Barn Runner kommst, und der Hofnarr hat ein kniffliges Quiz', '🍎 Dein Pony nimmt seine Laune mit ins Abenteuer: satt, ausgeruht und sauber kämpft es besser. Tipp auf die kleinen Symbole!', '🌳 Hafer, Mira und Flitz haben jetzt eigene Fähigkeiten-Bäume', '🐸 Omi Wolle, Pelle, Flora und Mücke haben neue Geschichten – ein Froschkonzert dirigierst du selbst!', '🪙 Minispiel-Münzen sind sofort sicher im Geldbeutel, und nach einer Niederlage wachst du in deiner letzten Rast-Scheune auf', '🔧 Viele kleine Fehler sind repariert'] },
@@ -3802,6 +3803,27 @@ function haptic(kind) {
     else if (navigator.vibrate && S && S.haptics !== false) navigator.vibrate(kind === 'heavy' ? 18 : kind === 'medium' ? 12 : 6);
   } catch (e) { }
 }
+// ---------- Ausrichtung (Einstellungen: Hochformat / Querformat) ----------
+// App-Hüllen drehen wirklich (iPhone: pferdOrient, Android: PferdApp.setOrient); im Browser nur ein Versuch über screen.orientation.
+// Orient.force('hoch') kann ein Minispiel, das nur hochkant geht, kurz ins Hochformat holen; Orient.release() stellt die Einstellung wieder her.
+const QUER_READY = /baustelle/.test(location.search);   // Querformat erst freigeben, wenn alle Bildschirme angepasst sind
+const Orient = {
+  forced: null,
+  want() { return this.forced || (QUER_READY && S && S.orient === 'quer' ? 'quer' : 'hoch'); },
+  apply() {
+    const m = this.want();
+    try {
+      const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pferdOrient;
+      if (wk) wk.postMessage(m);
+      else if (window.PferdApp && window.PferdApp.setOrient) window.PferdApp.setOrient(m);
+      else if (screen.orientation && screen.orientation.lock) screen.orientation.lock(m === 'quer' ? 'landscape' : 'portrait').catch(() => {});
+    } catch (e) { }
+  },
+  native() { return !!((window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pferdOrient) || (window.PferdApp && window.PferdApp.setOrient)); },
+  force(m) { this.forced = m; this.apply(); },
+  release() { this.forced = null; this.apply(); },
+};
+window.Orient = Orient;
 // Schmetterling: fliegt tagsüber ab und zu übers Hauptbild; Antippen = ein paar Herzen (keine Belohnung)
 function butterfly() {
   const st = $('#centerStage');
@@ -4364,6 +4386,8 @@ async function openSettings() {
   m.innerHTML = `<div class="gbox" style="text-align:left"><h2 style="text-align:center">⚙️ Einstellungen</h2>
     <div class="setrow">🎵 Musik <span style="display:flex;align-items:center;gap:8px"><input type="range" id="sMusVol" min="0" max="1" step="0.05" value="${S.musicVol ?? 0.6}" style="width:90px"><button class="toggle ${S.musicOn !== false ? 'on' : ''}" id="sMusic"></button></span></div>
     <div class="setrow">🔊 Geräusche <span style="display:flex;align-items:center;gap:8px"><input type="range" id="sSfxVol" min="0" max="1" step="0.05" value="${S.sfxVol ?? 0.9}" style="width:90px"><button class="toggle ${S.sound ? 'on' : ''}" id="sSound"></button></span></div>
+    ${QUER_READY ? `<div class="setrow">📱 Querformat (Handy drehen) <button class="toggle ${S.orient === 'quer' ? 'on' : ''}" id="sOrient"></button></div>` : ''}
+    <div class="setrow">🕹️ Laufknopf fest unten rechts <button class="toggle ${S.fixJoy ? 'on' : ''}" id="sJoy"></button></div>
     <div class="setrow">Tag & Nacht nach Uhrzeit <button class="toggle ${S.dayNight ? 'on' : ''}" id="sDay"></button></div>
     <div class="setrow">Schlafenszeit 20–7 Uhr <button class="toggle ${S.sleepTime !== false ? 'on' : ''}" id="sSleep"></button></div>
     <div class="setrow">Dein Name <input id="sOwner" maxlength="14" value="${esc(S.owner)}"></div>
@@ -4377,6 +4401,8 @@ async function openSettings() {
     if (e.target.id === 'sSound') { S.sound = !S.sound; e.target.classList.toggle('on', S.sound); Snd.unlock(); Snd.applyVolumes(); Snd.play('pop'); save(); }
     if (e.target.id === 'sMusic') { S.musicOn = S.musicOn === false; e.target.classList.toggle('on', S.musicOn); Snd.unlock(); Snd.applyVolumes(); save(); }
     if (e.target.id === 'sSleep') { S.sleepTime = S.sleepTime === false; e.target.classList.toggle('on', S.sleepTime); Snd.play('pop'); save(); lastSleepKey = ''; sleepTick(); }
+    if (e.target.id === 'sOrient') { S.orient = S.orient === 'quer' ? 'hoch' : 'quer'; e.target.classList.toggle('on', S.orient === 'quer'); Snd.play('pop'); save(); Orient.apply(); if (!Orient.native()) toast(S.orient === 'quer' ? 'Dreh dein Handy einfach quer :)' : 'Dreh dein Handy wieder hochkant.'); }
+    if (e.target.id === 'sJoy') { S.fixJoy = !S.fixJoy; e.target.classList.toggle('on', !!S.fixJoy); Snd.play('pop'); save(); }
     if (e.target.id === 'sDay') { S.dayNight = !S.dayNight; e.target.classList.toggle('on', S.dayNight); applyPhase(); Snd.play('pop'); save(); }
     if (e.target.id === 'sOk') {
       const o = $('#sOwner').value.trim(), hn = $('#sHorse').value.trim();
@@ -4603,6 +4629,7 @@ function showInstall() {
   });
 }
 async function boot() {
+  Orient.apply();
   if (runMode() === 'browser' && isIOS()) await showInstall();
   if (Cloud.available()) {
     $('#loading').classList.remove('hidden');
@@ -10530,7 +10557,7 @@ const RPG = (() => {
   // welche Pflanze auf welchem Boden wächst (Kachelname aus welt.js)
   const HERB_BY = { wiese: ['kamille', 'kamille', 'salbei'], wald: ['heidelbeere', 'salbei'], schnee: ['schneerose'], berg: ['feuerblume'], moor: ['sumpfmoos'], strand: ['seetang'], feen: ['mondblume'], dunkel: ['nachtschatten'] };
   const FISH_BY = { heimat: [['forelle', 55], ['karpfen', 35], ['hecht', 10]], nord: [['eisfisch', 70], ['forelle', 30]], pass: [['forelle', 100]], moor: [['aal', 60], ['karpfen', 40]], kueste: [['makrele', 75], ['hecht', 25]], feen: [['karpfen', 60], ['hecht', 40]], burg: [['karpfen', 70], ['hecht', 30]] };
-  const FISH_HARD = { forelle: 1, karpfen: 2, hecht: 3, eisfisch: 2, makrele: 2, aal: 3, gustav: 5 };
+  const FISH_HARD = { forelle: 1, karpfen: 2, hecht: 3, eisfisch: 2, makrele: 2, aal: 3, gustav: 3 };
   function herbIcon(k, s = 40) {
     const m = MATS[k];
     return `<svg viewBox="0 0 40 40" width="${s}" height="${s}"><path d="M20 36 Q19 24 20 14" stroke="#2F9E44" stroke-width="2.5" fill="none"/><path d="M20 26 Q11 22 9 14 Q17 16 20 24 Z M20 22 Q29 18 31 10 Q23 12 20 20 Z" fill="#51CF66"/>${[[20, 11], [14, 15], [26, 13]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${m.c}" stroke="rgba(0,0,0,.2)"/>`).join('')}<circle cx="20" cy="11" r="1.6" fill="#FCC419"/></svg>`;
@@ -13887,6 +13914,7 @@ const WELT_PHASE = 'RPG 1';
       <div class="wl-say"></div><button class="wl-act"></button><div class="wl-cold"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="8" y="2" width="4" height="12" rx="2" fill="#fff"/><circle cx="10" cy="15" r="4" fill="#fff"/><circle cx="10" cy="15" r="2.6" fill="#4DABF7"/></svg><div class="wl-coldbar"><i></i></div></div><div class="wl-race"></div><div class="wl-title"></div><div class="wl-fade"></div><div class="wl-help">Daumen irgendwo hinlegen und ziehen · weit ziehen = Galopp</div>`);
     const miniC = a.querySelector('.wl-mini'), mctx = miniC.getContext('2d');
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
+    if (S.fixJoy) helpEl.textContent = 'Laufknopf unten rechts: ziehen zum Laufen · weit ziehen = Galopp';
     const L = horseLook();
     SPR = buildSprites(dpr); let sprCls = RPG.heroLook().outfit || '';
     Music.set(REGION.def.music || 'wander');
@@ -14124,11 +14152,16 @@ const WELT_PHASE = 'RPG 1';
     const dust = [];
     // Steuer-Knauf: erscheint, wo der Daumen hinfasst
     const JR = 56;
+    // Einstellung „Laufknopf fest unten rechts“: Knauf hat einen festen Platz, nur dort antippen
+    const fixJoy = () => !!S.fixJoy;
+    const fixPos = () => { const r = cv.getBoundingClientRect(); return [r.width - JR - 34, r.height - JR - 58]; };
     cv.addEventListener('pointerdown', e => {
+      const r = cv.getBoundingClientRect();
+      let ox = e.clientX - r.left, oy = e.clientY - r.top;
+      if (fixJoy()) { const [fx, fy] = fixPos(); if (Math.hypot(ox - fx, oy - fy) > JR * 1.7) return; ox = fx; oy = fy; }
       // ein neuer Finger übernimmt immer (kein „hängender“ Knauf mehr)
       if (joy && joy.id !== e.pointerId) { try { cv.releasePointerCapture(joy.id); } catch (_) {} }
-      const r = cv.getBoundingClientRect();
-      joy = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, dx: 0, dy: 0 };
+      joy = { id: e.pointerId, ox, oy, dx: e.clientX - r.left - ox, dy: e.clientY - r.top - oy };
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       helpEl.classList.add('hide');
     });
@@ -14137,7 +14170,7 @@ const WELT_PHASE = 'RPG 1';
       const r = cv.getBoundingClientRect();
       let dx = e.clientX - r.left - joy.ox, dy = e.clientY - r.top - joy.oy;
       const d = Math.hypot(dx, dy);
-      if (d > JR * 2.2) { joy.ox += dx * (1 - JR * 2.2 / d); joy.oy += dy * (1 - JR * 2.2 / d); dx = e.clientX - r.left - joy.ox; dy = e.clientY - r.top - joy.oy; }   // Knauf wandert erst sehr spät mit
+      if (d > JR * 2.2 && !fixJoy()) { joy.ox += dx * (1 - JR * 2.2 / d); joy.oy += dy * (1 - JR * 2.2 / d); dx = e.clientX - r.left - joy.ox; dy = e.clientY - r.top - joy.oy; }   // Knauf wandert erst sehr spät mit
       joy.dx = dx; joy.dy = dy; joy.seen = performance.now();
     });
     const up = e => { if (joy && e.pointerId === joy.id) joy = null; };
@@ -14474,7 +14507,14 @@ const WELT_PHASE = 'RPG 1';
       }
       if (REGION.def.tint) { c.fillStyle = REGION.def.tint; c.fillRect(0, 0, VW, VH); }
       drawDark(c, cx, cy, VW, VH, dpr, H, t, lights);
-      // Steuer-Knauf
+      // Steuer-Knauf (fest: immer sichtbar, unten rechts)
+      if (!joy && fixJoy() && !busy) {
+        const [fx, fy] = fixPos();
+        c.fillStyle = 'rgba(255,255,255,.16)'; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3;
+        c.beginPath(); c.arc(fx, fy, JR, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(fx, fy, 24, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,77,157,.7)'; c.beginPath(); c.arc(fx, fy, 9, 0, 7); c.fill();
+      }
       if (joy) {
         c.fillStyle = 'rgba(255,255,255,.22)'; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3;
         c.beginPath(); c.arc(joy.ox, joy.oy, JR, 0, 7); c.fill(); c.stroke();
@@ -17803,8 +17843,8 @@ const WELT_PHASE = 'RPG 1';
         const p = W.at(84, 77, 6); W.push({ k: 'k12obj', t: 'paar', x: p[0] * 32, y: p[1] * 32, r: 14, when: 'k12paar' });   // erst da, wenn Frostbeule umgezogen ist
       },
       pass(W) {
-        [[60, 48], [80, 60], [70, 42]].forEach(([x, y], i) => put(W, 'pass', 'ec' + i, x, y, { t: 'echo', r: 10, when: 'frei' }));
-        put(W, 'pass', 'loch', 77, 64, { t: 'loch', when: 'frei' });
+        [[60, 48], [78, 50], [70, 42]].forEach(([x, y], i) => put(W, 'pass', 'ec' + i, x, y, { t: 'echo', r: 10, when: 'frei' }));
+        put(W, 'pass', 'loch', 72, 68, { t: 'loch', when: 'frei' });
       },
       moor(W) { put(W, 'moor', 'schilf', 56, 63, { t: 'schilf', when: 'side:k12_konzert:1' }); },
     },
