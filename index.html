@@ -1263,6 +1263,51 @@ button:active { transition: transform .08s; }
   .bg-pic { width: 110px; height: 82px; }
 }
 
+/* ===== Inventar 1.24: Pferd oben, breites Taschenraster, Filter, Kontextfenster ===== */
+.eq.eq2 { flex-direction: column; gap: 10px; }
+.eq2 .eq-horse { width: 100%; max-width: 360px; margin: 0 auto; }
+.eq2 .eq-stage { margin: 0 auto; }
+.eq2 .eq-bag { width: 100%; }
+.eq-bh { display: flex; align-items: baseline; justify-content: space-between; }
+.eq-cnt { font-size: 13px; font-weight: 900; color: #B9AEEA; }
+.eq-filt { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.eq-filt::-webkit-scrollbar { display: none; }
+.eq-filt button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 2px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: #E5DBFF; font: 800 13px/1 -apple-system, system-ui, sans-serif; }
+.eq-filt button.on { background: #E5B22B; border-color: #E5B22B; color: #3B2414; }
+.eq2 .eq-grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.eq2 .eq-cell { width: auto; height: auto; aspect-ratio: 1; position: relative; border-radius: 14px; }
+.eq2 .eq-cell.full { border-color: var(--rc, #8C7BD6); }
+.eq2 .eq-cell svg, .eq2 .eq-cell .ii { transform: scale(1.12); }
+.eq-cell.no > :not(i) { opacity: .38; filter: grayscale(.7); }
+.eq-cell i { position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; border-radius: 50%; font: 900 11px/20px -apple-system, system-ui, sans-serif; font-style: normal; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.5); pointer-events: none; }
+.eq-cell i.eq-up { background: #40C057; color: #fff; }
+.eq-cell i.eq-no { background: #E03131; color: #fff; }
+.eqs-bg { position: absolute; inset: 0; z-index: 20; background: rgba(10,6,24,.55); display: flex; align-items: flex-end; animation: eqsfade .15s ease-out; }
+.eqs { width: 100%; max-height: 82%; overflow: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; padding: 16px 16px calc(14px + var(--sab)); border-radius: 24px 24px 0 0; background: linear-gradient(180deg, #4A3C8F, #2D2460); border-top: 2px solid rgba(255,232,163,.5); box-shadow: 0 -8px 24px rgba(0,0,0,.45); animation: wlsheet .2s cubic-bezier(.2,.9,.3,1); color: #fff; }
+@keyframes eqsfade { from { opacity: 0; } to { opacity: 1; } }
+.eqs-head { display: flex; gap: 12px; align-items: center; }
+.eqs-head > :first-child { flex: none; }
+.eqs-head b { display: block; font-size: 18px; line-height: 1.2; }
+.eqs-head small { display: block; font-size: 13px; color: #C9BFF2; font-weight: 700; margin-top: 2px; }
+.eqs-stats, .eqs-cmp { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 12px; }
+.eqs-stats span, .eqs-cmp span { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,.22); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 700; color: #E5DEFF; }
+.eqs-stats b { color: #FFE8A3; font-size: 15px; }
+.eqs-cmp span.up b { color: #69DB7C; } .eqs-cmp span.down b { color: #FF8787; } .eqs-cmp b { font-size: 15px; }
+.eqs-cmp span.free { grid-column: 1 / -1; justify-content: center; color: #B2F2BB; }
+.eqs-h { margin: 14px 0 0; font-size: 12px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #FFD43B; }
+.eqs-who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.eqs-who span { padding: 6px 10px; border-radius: 14px; font-size: 13px; font-weight: 800; }
+.eqs-who .ok { background: rgba(64,192,87,.22); color: #B2F2BB; } .eqs-who .no { background: rgba(224,49,49,.2); color: #FFA8A8; }
+.eqs-cls { margin-top: 6px; font-size: 13px; color: #C9BFF2; font-weight: 700; }
+.eqs-desc { font-size: 14px; color: #E5DEFF; margin: 12px 0 0; line-height: 1.4; }
+.eqs-why { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(224,49,49,.18); color: #FFC9C9; font-size: 14px; font-weight: 800; text-align: center; }
+.eqs-go, .eqs-x, .eqs-give button { display: block; width: 100%; min-height: 50px; margin-top: 14px; border: 0; border-radius: 16px; font: 900 17px/1 -apple-system, system-ui, sans-serif; background: linear-gradient(#FFD43B, #F59F00); color: #3B2414; box-shadow: 0 3px 0 #B8860B; }
+.eqs-go.off { background: linear-gradient(#ADB5BD, #868E96); color: #fff; box-shadow: 0 3px 0 #495057; }
+.eqs-give { display: flex; gap: 8px; flex-wrap: wrap; }
+.eqs-give button { flex: 1 1 40%; min-height: 44px; margin-top: 8px; font-size: 14px; background: rgba(255,255,255,.12); color: #FFE8A3; box-shadow: none; border: 2px solid rgba(255,232,163,.35); }
+.eqs-x { min-height: 44px; margin-top: 10px; background: transparent; color: #C9BFF2; box-shadow: none; font-size: 15px; }
+.eqs-go:active, .eqs-x:active, .eqs-give button:active, .eq-filt button:active { transform: scale(.96); }
+
 </style>
 </head>
 <body>
@@ -1372,7 +1417,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.23.1';
+const APP_VERSION = '1.24.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1380,6 +1425,7 @@ const APP_VERSION = '1.23.1';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.24.0', items: ['🎒 Neues Abenteuer-Inventar: breiter, fünf Gegenstände pro Reihe und Filter für Waffen, Rüstung, Hufe und Amulette', '🔍 Tipp auf einen Gegenstand: Du siehst alle Werte, wer ihn tragen kann und einen Vergleich mit dem, was dein Pony gerade trägt', '▲ Ein grüner Pfeil zeigt, was besser ist – ein rotes Kreuz, was nicht passt', '⚔️ Jedes Pony trägt nur, was zu seiner Klasse passt: kein Bogen für Krieger, kein Metall für Magier und Druiden, Plattenrüstung nur für Krieger und Barbaren', '🤝 Mit „Geben an …“ rüstest du deine Freunde direkt aus'] },
   { v: '1.23.1', items: ['⛏️ Erze abbauen ist leichter: Das grüne Feld ist größer, der gelbe Streifen ist weg', '🪓 Holz hacken, Nägel einschlagen und Schmieden reagieren jetzt sofort auf deinen Finger – richtig getippt zählt auch als richtig'] },
   { v: '1.23.0', items: ['♞ Fordere die Schach-Meister des Königreichs heraus! Opa Läufer wartet in Lindenau auf seiner Bank – und wer alle vier schlägt, spielt beim Großen Schachturnier im Finale gegen König Patrick', '🏆 Gewinne den Goldenen Schachpokal und werde Schach-Champion von Cockington', '🇫🇷 Madame Crinière prüft dein Französisch, Renn-Rudi will wissen, wie weit du im Barn Runner kommst, und der Hofnarr hat ein kniffliges Quiz', '🍎 Dein Pony nimmt seine Laune mit ins Abenteuer: satt, ausgeruht und sauber kämpft es besser. Tipp auf die kleinen Symbole!', '🌳 Hafer, Mira und Flitz haben jetzt eigene Fähigkeiten-Bäume', '🐸 Omi Wolle, Pelle, Flora und Mücke haben neue Geschichten – ein Froschkonzert dirigierst du selbst!', '🪙 Minispiel-Münzen sind sofort sicher im Geldbeutel, und nach einer Niederlage wachst du in deiner letzten Rast-Scheune auf', '🔧 Viele kleine Fehler sind repariert'] },
   { v: '1.22.0', items: ['📱 Alles passt jetzt perfekt auf dein iPhone: größere Knöpfe, nichts mehr hinter der Kamera-Insel', '⚔️ Nach dem Kampf ist der Weiter-Knopf immer gut zu erreichen', '🗺️ Die Welt im Vollbild, Fenster gleiten sanft von unten herein', '🐸 Fünf neue kleine Nebenaufgaben im Königreich – findest du Omi Wolles Socken?', '🦋 Auf dem Hof flattert manchmal ein Schmetterling vorbei'] },
@@ -10108,10 +10154,15 @@ const RPG = (() => {
     const pool = Math.random() < 0.7 ? own : keys; return pool[Math.floor(Math.random() * pool.length)];
   }
   const gearOf = uid => (st().gear || []).find(g => g.uid === uid);
+  // Wer darf was tragen: Waffen nach Klasse; Rüstungen: Magier und Druiden kein Metall, Plattenrüstung nur Krieger und Barbaren
+  const ARM_CLS = { kette: ['krieger', 'barbar', 'bogen', 'abenteurer'], platte: ['krieger', 'barbar', 'abenteurer'] };
+  function wearCls(b) { const B = BASES[b]; return B.slot === 'waffe' ? (B.cls || null) : ARM_CLS[b] || null; }
   function canWear(it, cls) {
     const B = BASES[it.b];
-    if (B.slot === 'waffe' && cls && B.cls && !B.cls.includes(cls)) return `Passt nicht zur Klasse ${CLS[cls].n}.`;
-    if (B.metal && (cls === 'magier')) return 'Magier tragen kein Metall.';
+    if (!B || !cls) return '';
+    if (B.slot === 'waffe' && B.cls && !B.cls.includes(cls)) return `${B.n}: passt nicht zur Klasse ${CLS[cls].n}.`;
+    if (B.metal && (cls === 'magier' || cls === 'druide')) return `${CLS[cls].n} tragen kein Metall.`;
+    if (ARM_CLS[it.b] && !ARM_CLS[it.b].includes(cls)) return `${B.n} ist zu schwer für ${CLS[cls].n}.`;
     return '';
   }
   function gearStats(it) { return [it.atk && `Angriff +${it.atk}`, it.arm && `Rüstung +${it.arm}`, it.hp && `Leben +${it.hp}`, it.crit && `Kritisch +${it.crit} %`, it.mp && `Mana/Ausdauer +${it.mp}`, it.heal && `Heilung +${it.heal} %`].filter(Boolean).join(' · '); }
@@ -11383,7 +11434,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { mine, chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { wearCls, mine, chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt: Königreich Cockington (RPG) – Welt + Herumreiten mit Steuer-Knauf =====
@@ -13846,10 +13897,25 @@ const WELT_PHASE = 'RPG 1';
     const renderTp = () => { tpEl.innerHTML = '<div class="wl-tpbox"><b>🧭 Wohin?</b>' + tpList().map(id => `<button data-tp="${id}"><span>${REG[id].icon || '📍'}</span>${REG[id].name}</button>`).join('') + '</div>'; };
     a.querySelector('.wl-tpbtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (RPG.st().story !== 'frei' && !RPG.st().god) { say('Erst einmal ankommen …'); return; } renderTp(); tpEl.classList.toggle('show'); Snd.play('click'); });
     // Pony-Fenster: Charakter · Ausrüstung (mit Taschen, Ziehen aufs Pferd) · Baum
-    const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '', invWho = 'held';
+    const invEl = a.querySelector('.wl-inv'); let invTab = 'ausr', invInfo = '', invWho = 'held', invFilt = 'alle', invSheet = null;
     const compDef = id => RPG.COMPANIONS_DEF().find(c => c.id === id);
     const compLook = c => ({ name: c.name, breed: c.breed, coat: c.coat, mane: c.mane || 'natur', maneStyle: 'offen', face: 'stern', legs: 'keine', eye: 'braun', equip: {}, outfit: c.cls });
-    const whoEq = () => { const R = rpg(); if (invWho === 'held') return R.equip; R.cequip = R.cequip || {}; return (R.cequip[invWho] = R.cequip[invWho] || {}); };
+    const whoEqOf = w => { const R = rpg(); if (w === 'held') return (R.equip = R.equip || {}); R.cequip = R.cequip || {}; return (R.cequip[w] = R.cequip[w] || {}); };
+    const whoEq = () => whoEqOf(invWho);
+    const whoCls = w => w === 'held' ? RPG.st().cls : (compDef(w) || {}).cls;
+    const whoName = w => w === 'held' ? (S.horse.name || 'Held') : (compDef(w) || {}).name || w;
+    const party = () => ['held'].concat((RPG.st().companions || []).filter(id => compDef(id)));
+    // Wertung eines Gegenstands (für Pfeil „besser“ und Vergleich)
+    const gScore = g => g ? (g.atk || 0) + (g.arm || 0) * 1.2 + (g.hp || 0) * 0.2 + (g.crit || 0) * 2 + (g.mp || 0) * 0.5 + (g.heal || 0) : 0;
+    const wornGear = (w, sl) => { const id = whoEqOf(w)[sl]; return id ? RPG.gearOf(id) : null; };
+    // Alte Spielstände: Ausrüstung, die nach den Klassenregeln nicht mehr passt, wandert zurück in die Taschen
+    function fixWorn() {
+      let ch = false;
+      for (const w of party()) { const eq = whoEqOf(w), cls = whoCls(w); for (const sl of Object.keys(eq)) { const g = RPG.gearOf(eq[sl]); if (g && RPG.canWear(g, cls)) { delete eq[sl]; ch = true; } } }
+      if (ch) save();
+    }
+    const FILT = [['alle', 'Alle'], ['waffe', 'Waffen'], ['ruestung', 'Rüstung'], ['hufe', 'Hufe'], ['amulett', 'Amulett'], ['sonst', 'Sonstiges']];
+    const filtOk = it => invFilt === 'alle' || (invFilt === 'sonst' ? !['waffe', 'ruestung', 'hufe', 'amulett'].includes(it.slot) : it.slot === invFilt);
     const SLOTPOS = { sattel: [37, 45], ruestung: [57, 66], amulett: [70, 49], hufe: [52, 91], waffe: [24, 67] };
     const bagItems = () => {
       const R = rpg(), eq = S.horse.equip || {}, list = [];
@@ -13867,7 +13933,6 @@ const WELT_PHASE = 'RPG 1';
       const d = itemDef(id) || {}; return { kind: 'item', id, name: d.name || id, icon: d.icon };
     };
     const itemIcon = (it, w) => it.kind === 'sattel' ? saddleIcon(it.sd, w) : it.kind === 'gear' ? RPG.gearIcon(it.g, w) : it.kind === 'mat' ? `<span class="ii-mat">${RPG.matIcon(it.id, w)}<b>${it.n}</b></span>` : `<span class="ii">${it.icon || '❔'}</span>`;
-    const gearInfo = g => `<b style="color:${RPG.RAR[g.r].c}">${g.name}</b> · ${RPG.RAR[g.r].n} · Stufe ${g.L}<br>${RPG.gearStats(g)}`;
     function bar(lbl, v, max, col) { return `<div class="pc-bar"><div class="pc-bl"><span>${lbl}</span><b>${v}${max ? ' / ' + max : ''}</b></div><div class="pc-bt"><i style="width:${max ? Math.round(v / max * 100) : 0}%;background:${col}"></i></div></div>`; }
     // Auswahl Held/Begleiter (Ausrüstung und Baum, Runde 3)
     function whoRowHTML() {
@@ -13894,22 +13959,56 @@ const WELT_PHASE = 'RPG 1';
           <div class="pc-h">Rast-Scheunen</div><div class="pc-rast">${rast.map(id => `<span class="${R.rast[id] ? 'on' : ''}" title="${REG[id].name}"><svg viewBox="0 0 24 24"><path d="M3 11 L12 4 L21 11 V20 H3 Z" fill="currentColor"/><rect x="9" y="13" width="6" height="7" fill="rgba(0,0,0,.3)"/></svg><small>${({ scheune: 'Heimat', nord: 'Norden', pass: 'Pass', moor: 'Moor', kueste: 'Küste', feenwald: 'Feenwald', burg: 'Burg' })[id]}</small></span>`).join('')}</div>
           ${G.cls ? '' : '<p class="pc-note">Die echte Klasse wählst du nach dem Prolog in der Scheune.</p>'}`;
       } else if (invTab === 'ausr') {
-        const bag = bagItems(), cells = Math.max(10, Math.ceil(bag.length / 2) * 2);
-        const whoRow = whoRowHTML();
+        fixWorn();
+        const bag = bagItems(), shown = bag.map((it, i) => [it, i]).filter(([it]) => filtOk(it)), cells = Math.max(15, Math.ceil(shown.length / 5) * 5);
+        const whoRow = whoRowHTML(), wcls = whoCls(invWho);
+        const badge = it => { if (it.kind !== 'gear') return ''; if (RPG.canWear(it.g, wcls)) return '<i class="eq-no">✕</i>'; return gScore(it.g) > gScore(wornGear(invWho, it.slot)) ? '<i class="eq-up">▲</i>' : ''; };
         const who = invWho === 'held' ? null : compDef(invWho), look = who ? compLook(who) : RPG.heroLook(), slots = who ? SLOTS.filter(x => x.id !== 'sattel') : SLOTS;
         // Runde 3: Werte des gewählten Begleiters (mit Ausrüstung) sichtbar
         const cu = who ? RPG.companionUnits({ full: true }).find(u => u.id === who.id) : null;
         const cStats = cu ? `<div class="pc-two eq-cst"><span>Leben <b>${cu.hpMax}</b></span><span>Angriff <b>${Math.round(cu.atk)}</b></span><span>Rüstung <b>${Math.round(cu.arm)}</b></span><span>Kritisch <b>${Math.round(cu.crit)} %</b></span></div>` : '';
-        body = whoRow + cStats + `<div class="eq"><div class="eq-bag"><div class="pc-h">Taschen</div><div class="eq-grid">${Array.from({ length: cells }, (_, i) => { const it = bag[i]; return it ? `<div class="eq-cell full" data-bag="${i}">${itemIcon(it, 40)}</div>` : '<div class="eq-cell"></div>'; }).join('')}</div></div>
-          <div class="eq-horse"><div class="eq-stage">${horseSVG(look, { anim: false, mood: 'happy' })}
-          ${slots.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div></div>
-          <div class="eq-info">${invInfo || 'Zieh einen Gegenstand aus den Taschen auf den passenden Platz am Pferd. Antippen zeigt, was es ist.'}</div>`;
+        body = whoRow + cStats + `<div class="eq eq2"><div class="eq-horse"><div class="eq-stage">${horseSVG(look, { anim: false, mood: 'happy' })}
+          ${slots.map(sl => { const it = slotItem(sl.id), [px, py] = SLOTPOS[sl.id]; return `<div class="eq-slot ${it ? 'full' : ''}" data-slot="${sl.id}" style="left:${px}%;top:${py}%">${it ? itemIcon(it, 34) : `<span class="ii dim">${sl.icon}</span>`}<small>${sl.name}</small></div>`; }).join('')}</div></div>
+          <div class="eq-bag"><div class="eq-bh"><span class="pc-h">Taschen</span><span class="eq-cnt">${bag.length}</span></div><div class="eq-filt">${FILT.map(([id, n]) => `<button data-filt="${id}" class="${invFilt === id ? 'on' : ''}">${n}</button>`).join('')}</div>
+          <div class="eq-grid">${Array.from({ length: cells }, (_, k) => { const e2 = shown[k]; if (!e2) return '<div class="eq-cell"></div>'; const [it, i] = e2; const no = it.kind === 'gear' && RPG.canWear(it.g, wcls); return `<div class="eq-cell full ${no ? 'no' : ''}" data-bag="${i}" ${it.kind === 'gear' ? `style="--rc:${RPG.RAR[it.g.r].c}"` : ''}>${itemIcon(it, 40)}${badge(it)}</div>`; }).join('')}</div></div></div>
+          <div class="eq-info">${invInfo || 'Tipp auf einen Gegenstand: Werte, Vergleich und Anlegen. Oder zieh ihn direkt auf den passenden Platz am Pferd.'}</div>`;
       } else {
         body = whoRowHTML() + `<div class="tz">${RPG.treeHTML(invWho)}</div>`;
       }
       setTimeout(fitStage, 0);
-      invEl.innerHTML = `<div class="wl-invbox"><div class="wl-invhead"><b>Abenteuer</b><button class="wl-invclose" aria-label="Schließen">✕</button></div><div class="wl-invtabs">${tabs}</div><div class="wl-invbody">${body}</div></div>`;
+      const keep = invEl.querySelector('.wl-invbody'), sc = keep ? keep.scrollTop : 0;
+      invEl.innerHTML = `<div class="wl-invbox"><div class="wl-invhead"><b>Abenteuer</b><button class="wl-invclose" aria-label="Schließen">✕</button></div><div class="wl-invtabs">${tabs}</div><div class="wl-invbody">${body}</div>${invTab === 'ausr' && invSheet ? sheetHTML() : ''}</div>`;
+      const nb = invEl.querySelector('.wl-invbody'); if (nb && sc) nb.scrollTop = sc;
     }
+    // Kontextfenster zu einem Gegenstand: Werte, wer ihn tragen kann, Vergleich mit dem Angelegten, Anlegen/Ablegen
+    const STATN = [['atk', 'Angriff', ''], ['arm', 'Rüstung', ''], ['hp', 'Leben', ''], ['crit', 'Kritisch', ' %'], ['mp', 'Mana/Ausdauer', ''], ['heal', 'Heilung', ' %']];
+    const sheetItem = () => { if (!invSheet) return null; if (invSheet.slot) return slotItem(invSheet.slot); const it = bagItems().find(x => x.kind === invSheet.kind && x.id === invSheet.id); return it || null; };
+    function sheetHTML() {
+      const it = sheetItem(); if (!it) { invSheet = null; return ''; }
+      const g = it.kind === 'gear' ? it.g : null, B = g ? RPG.BASES[g.b] : null, slotN = it.slot ? (SLOTS.find(x => x.id === it.slot) || {}).name : '';
+      let h = `<div class="eqs-head">${itemIcon(it, 56)}<div><b style="color:${g ? RPG.RAR[g.r].c : '#FFE8A3'}">${esc(it.name)}</b><small>${g ? `${RPG.RAR[g.r].n} · Stufe ${g.L} · ${B.n}` : slotN ? slotN : it.kind === 'mat' ? 'Material' : 'Gegenstand'}</small></div></div>`;
+      if (g) {
+        h += `<div class="eqs-stats">${STATN.filter(([k]) => g[k]).map(([k, n, u]) => `<span>${n}<b>+${g[k]}${u}</b></span>`).join('')}</div>`;
+        const wc = RPG.wearCls(g.b);
+        h += `<div class="eqs-h">Wer kann es tragen?</div><div class="eqs-who">${party().map(w => { const why = RPG.canWear(g, whoCls(w)); return `<span class="${why ? 'no' : 'ok'}">${why ? '✕' : '✓'} ${esc(whoName(w))}</span>`; }).join('')}</div>`;
+        h += `<div class="eqs-cls">${wc ? 'Für ' + wc.filter(c => RPG.CLS[c]).map(c => RPG.CLS[c].n).join(', ') : 'Für alle Klassen'}${B.metal ? ' · Metall' : ''}</div>`;
+        if (!invSheet.slot) {
+          const cur = wornGear(invWho, it.slot), why = RPG.canWear(g, whoCls(invWho));
+          h += `<div class="eqs-h">Vergleich mit ${esc(whoName(invWho))}${cur ? ': ' + esc(cur.name) : ''}</div>`;
+          if (!cur) h += `<div class="eqs-cmp"><span class="free">Platz „${slotN}“ ist noch frei.</span></div>`;
+          else h += `<div class="eqs-cmp">${STATN.filter(([k]) => g[k] || cur[k]).map(([k, n, u]) => { const d = (g[k] || 0) - (cur[k] || 0); return `<span class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${n}<b>${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)}${u}</b></span>`; }).join('')}</div>`;
+          h += why ? `<div class="eqs-why">${esc(why)}</div>` : `<button class="eqs-go" data-sact="equip" data-to="${invWho}">Anlegen bei ${esc(whoName(invWho))}</button>`;
+          const others = party().filter(w => w !== invWho && !RPG.canWear(g, whoCls(w)));
+          if (others.length) h += `<div class="eqs-give">${others.map(w => `<button data-sact="equip" data-to="${w}">Geben an ${esc(whoName(w))}</button>`).join('')}</div>`;
+        } else h += `<button class="eqs-go off" data-sact="unequip">Ablegen</button>`;
+      } else {
+        if (it.desc) h += `<p class="eqs-desc">${esc(it.desc)}</p>`;
+        if (invSheet.slot) h += `<button class="eqs-go off" data-sact="unequip">Ablegen</button>`;
+        else if (it.slot && (it.kind === 'sattel' || it.kind === 'item')) h += invWho === 'held' ? `<button class="eqs-go" data-sact="equip" data-to="held">Anlegen</button>` : `<div class="eqs-why">Nur dein eigenes Pony kann das tragen.</div>`;
+      }
+      return `<div class="eqs-bg"><div class="eqs">${h}<button class="eqs-x" data-sact="close">Schließen</button></div></div>`;
+    }
+    const equipTo = (it, w) => { const old = invWho; invWho = w; equip(it, it.slot); invWho = old; };
     // Pferd eng einpassen (gleich groß für Mini-Shetty bis Kaltblut), damit die Plätze immer auf dem Pferd liegen
     function fitStage() {
       const st = invEl.querySelector('.eq-stage'), sv = st && st.querySelector('svg'); if (!sv) return;
@@ -13918,6 +14017,7 @@ const WELT_PHASE = 'RPG 1';
         const pad = b.width * 0.04;
         sv.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
         st.style.aspectRatio = `${b.width + pad * 2} / ${b.height + pad * 2}`;
+        if (st.closest('.eq2')) st.style.maxWidth = `calc(38vh * ${((b.width + pad * 2) / (b.height + pad * 2)).toFixed(3)})`;
       } catch (e) { }
     }
     const equip = (it, sl) => {
@@ -13937,7 +14037,14 @@ const WELT_PHASE = 'RPG 1';
     a.querySelector('.wl-invbtn').addEventListener('pointerdown', e => { e.stopPropagation(); invTab = 'ausr'; invInfo = ''; renderInv(); invEl.classList.add('show'); tpEl.classList.remove('show'); Snd.play('click'); });
     invEl.addEventListener('pointerdown', e => {
       e.stopPropagation();
-      const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; invInfo = ''; renderInv(); Snd.play('click'); return; }
+      if (invSheet && e.target.closest('.eqs-bg')) {
+        const sb = e.target.closest('[data-sact]');
+        if (sb) { const it = sheetItem(); if (sb.dataset.sact === 'equip' && it) equipTo(it, sb.dataset.to); else if (sb.dataset.sact === 'unequip' && invSheet.slot) unequip(invSheet.slot); else Snd.play('click'); invSheet = null; renderInv(); }
+        else if (!e.target.closest('.eqs')) { invSheet = null; renderInv(); }
+        return;
+      }
+      const fb = e.target.closest('[data-filt]'); if (fb) { invFilt = fb.dataset.filt; renderInv(); Snd.play('click'); return; }
+      const t2 = e.target.closest('[data-tab]'); if (t2) { invTab = t2.dataset.tab; invInfo = ''; invSheet = null; renderInv(); Snd.play('click'); return; }
       const wb = e.target.closest('[data-who]'); if (wb) { invWho = wb.dataset.who; invInfo = ''; renderInv(); Snd.play('click'); return; }
       if (e.target === invEl || e.target.closest('.wl-invclose')) { invEl.classList.remove('show'); return; }
       if (invTab === 'baum' && RPG.treeClick(e, invWho)) { renderInv(); return; }
@@ -13958,7 +14065,7 @@ const WELT_PHASE = 'RPG 1';
       if (e.target.closest('[data-coins]')) { S.coins = (S.coins || 0) + 10000; save(); Snd.play('coin'); renderInv(); return; }
       const lvb = e.target.closest('[data-lv]'); if (lvb) { const G = RPG.st(), d = +lvb.dataset.lv; G.lvl = d === 50 ? 50 : Math.max(1, Math.min(50, G.lvl + d)); G.xp = 0; save(); Snd.play('click'); renderInv(); return; }
       const tn = e.target.closest('.tn'); if (tn) { invInfo = tn.dataset.info; invEl.querySelector('.tr-info').textContent = invInfo; Snd.play('click'); return; }
-      const slot = e.target.closest('.eq-slot.full'); if (slot) { unequip(slot.dataset.slot); renderInv(); return; }
+      const slot = e.target.closest('.eq-slot.full'); if (slot) { invSheet = { slot: slot.dataset.slot }; Snd.play('click'); renderInv(); return; }
       const cell = e.target.closest('[data-bag]'); if (!cell) return;
       const it = bagItems()[+cell.dataset.bag]; if (!it) return;
       const g = document.createElement('div'); g.className = 'eq-ghost'; g.innerHTML = itemIcon(it, 46); invEl.appendChild(g);
@@ -13980,8 +14087,7 @@ const WELT_PHASE = 'RPG 1';
     const endDrag = e => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null; d.g.remove();
-      if (!d.moved && d.it.kind === 'gear') { invInfo = gearInfo(d.it.g); Snd.play('click'); renderInv(); return; }
-      if (!d.moved) { invInfo = `${d.it.name}${d.it.desc ? ' – ' + d.it.desc : d.it.slot ? ' – gehört auf den Platz „' + SLOTS.find(x => x.id === d.it.slot).name + '“.' : ''}`; Snd.play('click'); renderInv(); return; }
+      if (!d.moved) { invSheet = { kind: d.it.kind, id: d.it.id }; Snd.play('click'); renderInv(); return; }
       const under = document.elementFromPoint(e.clientX, e.clientY), sl = under && under.closest('.eq-slot');
       if (sl) equip(d.it, sl.dataset.slot);
       renderInv();
