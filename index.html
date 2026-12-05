@@ -1372,7 +1372,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.23.1';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1380,6 +1380,7 @@ const APP_VERSION = '1.23.0';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.23.1', items: ['⛏️ Erze abbauen ist leichter: Das grüne Feld ist größer, der gelbe Streifen ist weg', '🪓 Holz hacken, Nägel einschlagen und Schmieden reagieren jetzt sofort auf deinen Finger – richtig getippt zählt auch als richtig'] },
   { v: '1.23.0', items: ['♞ Fordere die Schach-Meister des Königreichs heraus! Opa Läufer wartet in Lindenau auf seiner Bank – und wer alle vier schlägt, spielt beim Großen Schachturnier im Finale gegen König Patrick', '🏆 Gewinne den Goldenen Schachpokal und werde Schach-Champion von Cockington', '🇫🇷 Madame Crinière prüft dein Französisch, Renn-Rudi will wissen, wie weit du im Barn Runner kommst, und der Hofnarr hat ein kniffliges Quiz', '🍎 Dein Pony nimmt seine Laune mit ins Abenteuer: satt, ausgeruht und sauber kämpft es besser. Tipp auf die kleinen Symbole!', '🌳 Hafer, Mira und Flitz haben jetzt eigene Fähigkeiten-Bäume', '🐸 Omi Wolle, Pelle, Flora und Mücke haben neue Geschichten – ein Froschkonzert dirigierst du selbst!', '🪙 Minispiel-Münzen sind sofort sicher im Geldbeutel, und nach einer Niederlage wachst du in deiner letzten Rast-Scheune auf', '🔧 Viele kleine Fehler sind repariert'] },
   { v: '1.22.0', items: ['📱 Alles passt jetzt perfekt auf dein iPhone: größere Knöpfe, nichts mehr hinter der Kamera-Insel', '⚔️ Nach dem Kampf ist der Weiter-Knopf immer gut zu erreichen', '🗺️ Die Welt im Vollbild, Fenster gleiten sanft von unten herein', '🐸 Fünf neue kleine Nebenaufgaben im Königreich – findest du Omi Wolles Socken?', '🦋 Auf dem Hof flattert manchmal ein Schmetterling vorbei'] },
   { v: '1.21.0', items: ['👑 Ein wunderschönes neues RPG, nur für meine kleine Prinzessin!', '🗺️ Unten gibt es jetzt den Reiter „Welt“: Reite mit deinem Pferd durch das Königreich Cockington', '⚔️ Wähle deine Klasse, finde Freunde, kämpfe gegen die Esel-Armee und erlebe neun Kapitel voller Abenteuer', '🧭 Mit dem Teleport reist du zu allen Orten, an denen du schon warst'] },
@@ -10217,22 +10218,28 @@ const RPG = (() => {
     if (kind === 'eisen') { const n = Object.entries(R.mined).filter(([k, d]) => d === today() && k.endsWith(':eisen')).length; if (n >= 3 && !R.god) return 'Für heute hast du genug Eisen abgebaut (3 Vorkommen am Tag).'; }
     return '';
   }
+  // Tippen ohne Verzögerung: pointerdown zählt sofort; das nachfolgende click desselben Tipps wird ignoriert (click allein, z. B. Tastatur, geht weiter)
+  function onTap(btn, fn) {
+    let pd = 0;
+    btn.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); pd = performance.now(); fn(); });
+    btn.addEventListener('click', () => { if (performance.now() - pd < 700) return; fn(); });
+  }
   function mine(host, kind) {
     return new Promise(res => {
       const hard = HARD[kind] || 2, el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
       let ang = 0, hits = 0, tries = 5, perfect = 0, zone = 0, done = false, last = performance.now();
-      const width = 70 - hard * 9, speed = 150 + hard * 32;
+      const width = 96 - hard * 8, speed = 150 + hard * 32;
       const newZone = () => { zone = 40 + Math.random() * 280; };
       newZone();
       const m = MATS[kind];
       el.innerHTML = `<div class="km-box"><h2>${m.n} abbauen</h2><p class="km-sub">Tippe, wenn der Zeiger im grünen Feld ist. 3 Treffer brechen das Gestein.</p>
-        <svg viewBox="-110 -110 220 220" class="km-dial"><circle r="96" fill="#2B2340" stroke="#4B3C8A" stroke-width="6"/><path class="km-zone" fill="none" stroke="#51CF66" stroke-width="22"/><path class="km-best" fill="none" stroke="#FFD43B" stroke-width="22"/>
+        <svg viewBox="-110 -110 220 220" class="km-dial"><circle r="96" fill="#2B2340" stroke="#4B3C8A" stroke-width="6"/><path class="km-zone" fill="none" stroke="#51CF66" stroke-width="22"/>
         <g class="km-rock"><path d="M-46 22 L-34 -26 L6 -40 L42 -18 L46 20 L14 40 L-28 40 Z" fill="#6E6650"/><path d="M-20 -6 L-4 -24 L18 -14 L14 10 L-10 14 Z" fill="${m.c}" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path class="km-crack" d="" stroke="#1A120C" stroke-width="3" fill="none"/></g>
         <line class="km-needle" x1="0" y1="0" x2="0" y2="-92" stroke="#FFE8A3" stroke-width="5" stroke-linecap="round"/><circle r="8" fill="#FFE8A3"/></svg>
         <div class="km-stat"><span>Treffer <b class="km-h">0</b>/3</span><span>Versuche <b class="km-t">5</b></span></div><button class="km-tap">Schlagen!</button></div>`;
       const $ = q => el.querySelector(q);
       const arc = (a0, a1, r = 96) => { const p = a => [Math.sin(a * Math.PI / 180) * r, -Math.cos(a * Math.PI / 180) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
-      const drawZone = () => { $('.km-zone').setAttribute('d', arc(zone - width / 2, zone + width / 2)); $('.km-best').setAttribute('d', arc(zone - width / 7, zone + width / 7)); };
+      const drawZone = () => { $('.km-zone').setAttribute('d', arc(zone - width / 2, zone + width / 2)); };
       drawZone();
       const loop = now => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; ang = (ang + speed * (1 + hits * 0.25) * dt) % 360; $('.km-needle').setAttribute('transform', `rotate(${ang})`); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
@@ -10244,10 +10251,12 @@ const RPG = (() => {
         const bonus = ok && Math.random() < 0.01 ? 'diamant' : null;
         setTimeout(() => { el.querySelector('.km-box').innerHTML = `<h2>${ok ? 'Geschafft!' : 'Zu hart …'}</h2><div class="km-res">${ok ? matIcon(kind, 70) : ''}</div><p class="km-sub">${ok ? `+${n} ${m.n}${bonus ? ' und ein Diamant!' : ''}` : 'Das Gestein hält. Versuch es morgen wieder.'}</p><button class="km-tap km-ok">Weiter</button>`; el.querySelector('.km-ok').onclick = () => { el.remove(); res({ n, bonus }); }; }, 500);
       };
-      $('.km-tap').addEventListener('click', () => {
+      // pointerdown statt click: auf dem Handy kommt click spürbar später (Zeiger schon weiter) und schnelle Doppeltipps gehen verloren
+      onTap($('.km-tap'), () => {
         if (done) return;
-        let d = Math.abs(((ang - zone) % 360 + 540) % 360 - 180);
-        if (d <= width / 2) { hits++; if (d <= width / 7) perfect++; Snd.play('knock'); $('.km-crack').setAttribute('d', cracks[Math.min(2, hits - 1)]); el.querySelector('.km-rock').animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 160 }); newZone(); drawZone(); }
+        const now = Math.max(last, performance.now()), a = (ang + speed * (1 + hits * 0.25) * Math.min(0.05, (now - last) / 1000)) % 360;
+        let d = Math.abs(((a - zone) % 360 + 540) % 360 - 180);
+        if (d <= width / 2 + 5) { hits++; if (d <= width / 7) perfect++; Snd.play('knock'); $('.km-crack').setAttribute('d', cracks[Math.min(2, hits - 1)]); el.querySelector('.km-rock').animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 160 }); newZone(); drawZone(); }
         else { tries--; Snd.play('nope'); }
         if (hits < 3) tries = hits >= 3 ? tries : tries;
         $('.km-h').textContent = hits; $('.km-t').textContent = tries;
@@ -10713,9 +10722,13 @@ const RPG = (() => {
       const loop = now => { if (done) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; pos += dir * (70 + hits * 18) * o.speed * dt; if (pos > 100) { pos = 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } $('.bg-mark').style.left = pos + '%'; requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       const fin = ok => { done = true; setTimeout(() => { el.remove(); res(ok); }, ok ? 650 : 500); };
-      $('.km-tap').addEventListener('click', () => {
+      // pointerdown statt click (Verzögerung auf dem Handy), Stellung genau zum Tippzeitpunkt, etwas Toleranz für die Zeigerbreite
+      let lockT = 0;
+      onTap($('.km-tap'), () => {
         if (done) return;
-        if (pos >= zone && pos <= zone + zw) {
+        const now = Math.max(last, performance.now()); if (now < lockT) return;
+        let p = pos + dir * (70 + hits * 18) * o.speed * Math.min(0.05, (now - last) / 1000); p = Math.max(0, Math.min(100, p));
+        if (p >= zone - 3.5 && p <= zone + zw + 3.5) { lockT = now + 220;
           hits++; Snd.play(o.kind === 'axt' ? 'knock' : 'clop');
           if (o.kind === 'axt') { $('.bg-cut').setAttribute('opacity', '1'); $('.bg-cut').setAttribute('d', `M44 50 L${44 + hits * 10} ${46 - hits}`); }
           else if ($('.bg-nail')) { $('.bg-nail').setAttribute('y', 26 + hits * 7); $('.bg-head').setAttribute('y', 22 + hits * 7); } else if ($('.bg-glow')) { $('.bg-glow').setAttribute('r', 6 + hits * 4); $('.bg-glow').setAttribute('fill', ['#FF922B', '#FF6B6B', '#FAB005', '#FFD43B', '#FFF3BF'][Math.min(4, hits)]); }
@@ -11370,7 +11383,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { mine, chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt: Königreich Cockington (RPG) – Welt + Herumreiten mit Steuer-Knauf =====
