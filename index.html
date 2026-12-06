@@ -1773,7 +1773,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.25.1';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -13893,13 +13893,15 @@ const WELT_PHASE = 'RPG 1';
     }
     return cv;
   }
+  // Kachel-Speicher: mindestens alles Sichtbare + Rand, sonst werden sichtbare Kacheln laufend verdrängt und neu gemalt (Flackern auf großen Bildschirmen)
+  let chunkMax = 60;
   function chunk(bx, by, allowNew) {
     const key = bx + ',' + by;
     let cv = chunks.get(key);
     if (cv) { chunks.delete(key); chunks.set(key, cv); return cv; }
     if (!allowNew) return null;
     cv = renderChunk(bx, by); chunks.set(key, cv);
-    if (chunks.size > 60) chunks.delete(chunks.keys().next().value);
+    if (chunks.size > chunkMax) chunks.delete(chunks.keys().next().value);
     return cv;
   }
 
@@ -14336,9 +14338,17 @@ const WELT_PHASE = 'RPG 1';
     let dpr = Math.min(2, window.devicePixelRatio || 1);
     // schwächere Geräte: etwas geringere Auflösung von Anfang an
     if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3) dpr = Math.min(dpr, 1.5);
-    CS = dpr;
+    // Große Bildschirme (Desktop, Tablet): Welt vergrößern statt die halbe Karte zu zeigen – sieht aus wie auf dem Handy und braucht viel weniger Kacheln
+    let Z = 1, CW = a.clientWidth, CHh = a.clientHeight;
+    const zoomOf = (w, h) => Math.max(1, Math.min(w / 700, h / 520));
+    const effK = () => Math.min(2.5, dpr * Z);
+    CS = effK();
     let VW = a.clientWidth, VH = a.clientHeight;
-    const fit = () => { VW = a.clientWidth; VH = a.clientHeight; cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; };
+    const fit = () => {
+      CW = a.clientWidth; CHh = a.clientHeight; const z = zoomOf(CW, CHh);
+      VW = CW / z; VH = CHh / z; cv.width = Math.round(CW * dpr); cv.height = Math.round(CHh * dpr); cv.style.width = CW + 'px'; cv.style.height = CHh + 'px';
+      if (Math.abs(z - Z) > 0.01) { Z = z; const k = effK(); if (Math.abs(k - CS) > 0.01) { CS = k; chunks.clear(); SPRC.clear(); if (SPR) SPR = buildSprites(CS); } }
+    };
     fit();
     const ctx = cv.getContext('2d');
     a.insertAdjacentHTML('beforeend', `<div class="wl-hud">${WELT_TEST ? `<span class="wl-badge">Test · ${WELT_PHASE}</span>` : ''}<span class="wl-reg"></span><span class="wl-btns"><button class="wl-invbtn">🎒 Pony</button><button class="wl-tpbtn">🧭 Teleport</button></span><button class="wl-prolog" style="display:none">Prolog starten</button><div class="wl-quest"></div><div class="wl-mood"></div></div><div class="wl-tp"></div><div class="wl-inv"></div>
@@ -14348,7 +14358,7 @@ const WELT_PHASE = 'RPG 1';
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     if (S.fixJoy) helpEl.textContent = 'Laufknopf unten rechts: ziehen zum Laufen · weit ziehen = Galopp';
     const L = horseLook();
-    SPR = buildSprites(dpr); let sprCls = RPG.heroLook().outfit || '';
+    SPR = buildSprites(CS); let sprCls = RPG.heroLook().outfit || '';
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
@@ -14486,12 +14496,12 @@ const WELT_PHASE = 'RPG 1';
       if (invWho !== 'held' && it.kind !== 'gear') { invInfo = 'Begleiter tragen nur Ausrüstung (Waffen, Rüstungen, Hufeisen, Amulette).'; Snd.play('nope'); return; }
       if (it.kind === 'gear') { const why = RPG.canWear(it.g, cls); if (why) { invInfo = why; Snd.play('nope'); return; } }
       if (it.kind === 'sattel') { S.horse.equip = S.horse.equip || {}; S.horse.equip.sattel = it.id; } else whoEq()[sl] = it.id;
-      save(); SPR = buildSprites(dpr); invInfo = `${it.name} angelegt.`; Snd.play('sparkle');
+      save(); SPR = buildSprites(CS); invInfo = `${it.name} angelegt.`; Snd.play('sparkle');
     };
     const unequip = sl => {
       const it = slotItem(sl); if (!it) return;
       if (sl === 'sattel') delete S.horse.equip.sattel; else delete whoEq()[sl];
-      save(); SPR = buildSprites(dpr); invInfo = `${it.name} abgelegt – liegt wieder in den Taschen.`; Snd.play('click');
+      save(); SPR = buildSprites(CS); invInfo = `${it.name} abgelegt – liegt wieder in den Taschen.`; Snd.play('click');
     };
     let drag = null, godTaps = [];
     a.querySelector('.wl-invbtn').addEventListener('pointerdown', e => { e.stopPropagation(); invTab = 'ausr'; invInfo = ''; renderInv(); invEl.classList.add('show'); tpEl.classList.remove('show'); Snd.play('click'); });
@@ -14590,23 +14600,23 @@ const WELT_PHASE = 'RPG 1';
     let safeR = 0; const readSafe = () => { const pr = document.createElement('div'); pr.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding-right:var(--sar,0px)'; a.appendChild(pr); safeR = parseFloat(getComputedStyle(pr).paddingRight) || 0; pr.remove(); };
     const readSafeL = () => setTimeout(readSafe, 350);   // Handy um 180° gedreht: gleiche Größe (kein resize), aber die Insel wechselt die Seite
     readSafe(); window.addEventListener('resize', readSafe); window.addEventListener('orientationchange', readSafeL);
-    const fixPos = () => { const r = cv.getBoundingClientRect(); return [r.width - JR - 34 - safeR, r.height - JR - (r.width > r.height ? 24 : 58)]; };
+    const fixPos = () => [VW - JR - 34 - safeR / Z, VH - JR - (VW > VH ? 24 : 58)];
     cv.addEventListener('pointerdown', e => {
       const r = cv.getBoundingClientRect();
-      let ox = e.clientX - r.left, oy = e.clientY - r.top;
+      let ox = (e.clientX - r.left) / Z, oy = (e.clientY - r.top) / Z;
       if (fixJoy()) { const [fx, fy] = fixPos(); if (Math.hypot(ox - fx, oy - fy) > JR * 1.7) return; ox = fx; oy = fy; }
       // ein neuer Finger übernimmt immer (kein „hängender“ Knauf mehr)
       if (joy && joy.id !== e.pointerId) { try { cv.releasePointerCapture(joy.id); } catch (_) {} }
-      joy = { id: e.pointerId, ox, oy, dx: e.clientX - r.left - ox, dy: e.clientY - r.top - oy };
+      joy = { id: e.pointerId, ox, oy, dx: (e.clientX - r.left) / Z - ox, dy: (e.clientY - r.top) / Z - oy };
       try { cv.setPointerCapture(e.pointerId); } catch (_) {}
       helpEl.classList.add('hide');
     });
     cv.addEventListener('pointermove', e => {
       if (!joy || e.pointerId !== joy.id) return;
       const r = cv.getBoundingClientRect();
-      let dx = e.clientX - r.left - joy.ox, dy = e.clientY - r.top - joy.oy;
+      let dx = (e.clientX - r.left) / Z - joy.ox, dy = (e.clientY - r.top) / Z - joy.oy;
       const d = Math.hypot(dx, dy);
-      if (d > JR * 2.2 && !fixJoy()) { joy.ox += dx * (1 - JR * 2.2 / d); joy.oy += dy * (1 - JR * 2.2 / d); dx = e.clientX - r.left - joy.ox; dy = e.clientY - r.top - joy.oy; }   // Knauf wandert erst sehr spät mit
+      if (d > JR * 2.2 && !fixJoy()) { joy.ox += dx * (1 - JR * 2.2 / d); joy.oy += dy * (1 - JR * 2.2 / d); dx = (e.clientX - r.left) / Z - joy.ox; dy = (e.clientY - r.top) / Z - joy.oy; }   // Knauf wandert erst sehr spät mit
       joy.dx = dx; joy.dy = dy; joy.seen = performance.now();
     });
     const up = e => { if (joy && e.pointerId === joy.id) joy = null; };
@@ -14621,7 +14631,7 @@ const WELT_PHASE = 'RPG 1';
     miniC.onclick = () => { big = !big; miniC.classList.toggle('big', big); Snd.play('click'); };
     const onRs = () => fitIfNeeded(); window.addEventListener('resize', onRs);
     // Vollbild-Welt (ui-welt.css): die Kopfzeile wird erst mit dem HUD ausgeblendet, danach ist #garea größer → Leinwand anpassen
-    const fitIfNeeded = () => { if (!a.isConnected || !a.clientWidth || !a.clientHeight) return; if (a.clientWidth !== VW || a.clientHeight !== VH) fit(); };   // ausgehängt (Games.play) → Größe 0 ignorieren
+    const fitIfNeeded = () => { if (!a.isConnected || !a.clientWidth || !a.clientHeight) return; if (a.clientWidth !== CW || a.clientHeight !== CHh) fit(); };   // ausgehängt (Games.play) → Größe 0 ignorieren
     requestAnimationFrame(fitIfNeeded); setTimeout(fitIfNeeded, 300);
     const ro = window.ResizeObserver ? new ResizeObserver(fitIfNeeded) : null; if (ro) ro.observe(a);
 
@@ -14751,7 +14761,7 @@ const WELT_PHASE = 'RPG 1';
       if (busy || first) { perfN = 0; perfT = 0; return; }
       perfN++; perfT += dt;
       if (perfN >= 120) { const avg = perfT / perfN; perfN = 0; perfT = 0;
-        if (avg > 0.027 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); CS = dpr; fit(); chunks.clear(); SPRC.clear(); SPR = buildSprites(dpr); } }
+        if (avg > 0.027 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); fit(); CS = effK(); chunks.clear(); SPRC.clear(); SPR = buildSprites(CS); } }
     }
     let lastGait = '', lastCoord = '';
     let rideT = 0;
@@ -14771,7 +14781,7 @@ const WELT_PHASE = 'RPG 1';
       const [ctx0, cty0] = tileAt(H.x, H.y), ground = T(ctx0, cty0);
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
-      { const oc = RPG.heroLook().outfit || ''; if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(dpr); } }
+      { const oc = RPG.heroLook().outfit || ''; if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(CS); } }
       const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0)) * RPG.chSpeed();
       if (gait && !busy) { rideT += dt; if (rideT >= 10) { rideT = 0; RPG.chRide(10); } }   // Runde 3: Reiten verbraucht ein wenig Pony-Werte (kapitel12)
       // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
@@ -14877,16 +14887,17 @@ const WELT_PHASE = 'RPG 1';
     }
     let first = true;
     function draw() {
-      const c = ctx, cx = Math.round(camX * dpr) / dpr, cy = Math.round(camY * dpr) / dpr;
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const kk = dpr * Z, c = ctx, cx = Math.round(camX * kk) / kk, cy = Math.round(camY * kk) / kk;
+      c.setTransform(cv.width / VW, 0, 0, cv.height / VH, 0, 0);
       c.fillStyle = REGION.def.cave ? '#1E1814' : REGION.def.inside ? '#2B1D12' : colOf(DEEP); c.fillRect(0, 0, VW, VH);
       c.save(); c.translate(-cx, -cy);
       // Boden
       const S0 = CH * TS, bx0 = Math.floor(cx / S0), by0 = Math.floor(cy / S0), bx1 = Math.floor((cx + VW) / S0), by1 = Math.floor((cy + VH) / S0);
-      let made = 0;
+      chunkMax = Math.max(60, (bx1 - bx0 + 3) * (by1 - by0 + 3) + 12);
+      let made = 0, budget = 1 + Math.floor((bx1 - bx0 + 1) * (by1 - by0 + 1) / 12);
       for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
         if (bx < 0 || by < 0 || bx * CH >= MW || by * CH >= MH) continue;
-        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < 1 || first);
+        const had = chunks.has(bx + ',' + by), ch = chunk(bx, by, had || made < budget || first);
         if (!ch) { c.fillStyle = colOf(GRASS); c.fillRect(bx * S0, by * S0, S0, S0); continue; }
         if (!had) made++;
         c.drawImage(ch, bx * S0, by * S0, S0, S0);
@@ -14942,7 +14953,7 @@ const WELT_PHASE = 'RPG 1';
         c.fillStyle = REGION.id === 'festungswald' ? 'rgba(170,150,200,.10)' : 'rgba(230,235,225,.13)'; c.beginPath(); c.ellipse(fx, fy, 220, 70, 0, 0, 7); c.fill();
       }
       if (REGION.def.tint) { c.fillStyle = REGION.def.tint; c.fillRect(0, 0, VW, VH); }
-      drawDark(c, cx, cy, VW, VH, dpr, H, t, lights);
+      drawDark(c, cx, cy, VW, VH, cv.width / VW, H, t, lights);
       // Steuer-Knauf (fest: immer sichtbar, unten rechts)
       if (!joy && fixJoy() && !busy) {
         const [fx, fy] = fixPos();
