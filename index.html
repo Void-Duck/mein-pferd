@@ -837,6 +837,18 @@ body.indoor[data-phase=night] .horsebox { filter: brightness(.92); }
 .kd-opts button:active { transform: translateY(2px); box-shadow: none; background: #F3F0FF; }
 .kd-ask .kd-box { cursor: default; }
 
+.kd-box.k13-amu .kd-txt{color:#5B21B6;font-style:italic}
+.kd-box.k13-amu{border-color:#8B3DFF;box-shadow:0 0 14px rgba(139,61,255,.45)}
+.k13-fl{color:#6D28D9;font-style:italic}
+.k13-pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px auto;max-width:240px}
+.k13-pad{height:70px;border-radius:14px;border:3px solid rgba(0,0,0,.25);background:var(--c);opacity:.55}
+.k13-pad.on{opacity:1;transform:scale(1.06)}
+.k13-title{display:inline-block;margin:2px 4px;padding:2px 8px;border-radius:10px;font-size:.75em;background:#444;color:#fff}
+.k13-title.dark{background:#4B2A7F;color:#E5D4FF}
+.k13-title.light{background:#C99A1E;color:#fff}
+.k13-title.both{background:linear-gradient(90deg,#4B2A7F,#C99A1E);color:#fff}
+.k13-whisper{color:#7C3AED;font-style:italic;margin:6px 0 0}
+
 /* Kapitel 5: Leuchtfeuer-Rätsel */
 .k5-lens { display: flex; gap: 8px; justify-content: center; margin: 10px 0 6px; }
 .k5-disc { border: 0; background: none; padding: 0; width: 30%; touch-action: manipulation; }
@@ -1773,7 +1785,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.26.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1781,6 +1793,7 @@ const APP_VERSION = '1.25.1';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.26.0', items: ['💎 Kapitel 13: Die Scherben des Amuletts! Das Amulett ist nicht ganz zerstört – bring die Scherben in die Ur-Schmiede', '🌗 Das Amulett flüstert dir Angebote zu. Wirst du ihm widerstehen? Deine Entscheidungen bestimmen das Ende: Licht oder Schatten', '🔁 Am Ahnenstein in Lindenau kannst du danach zur Esse zurückkehren und das andere Ende erleben', '🐴 Neue Nebenaufgaben – und ein Pony, das sich mit deinen Taten verändert'] },
   { v: '1.25.0', items: ['📱 Du kannst jetzt quer spielen! Schalte es in den Einstellungen ein – dann hat dein Pferd viel mehr Platz', '⚔️ Auch in der Welt und im Kampf geht es quer: deine Ponys links, die Gegner rechts', '🎮 Alle Minispiele funktionieren hochkant und quer', '🎀 Mähne flechten und Futter merken: einen kleinen Fehler gefunden und repariert'] },
   { v: '1.24.1', items: ['🐟 Der Alte Gustav ist jetzt leichter zu fangen', '🪨 Am Schmiede-Pass ist der dritte summende Stein wieder erreichbar – und das Maulwurfsloch auch', '🕹️ Neu in den Einstellungen: Laufknopf fest unten rechts'] },
   { v: '1.24.0', items: ['🎒 Neues Abenteuer-Inventar: breiter, fünf Gegenstände pro Reihe und Filter für Waffen, Rüstung, Hufe und Amulette', '🔍 Tipp auf einen Gegenstand: Du siehst alle Werte, wer ihn tragen kann und einen Vergleich mit dem, was dein Pony gerade trägt', '▲ Ein grüner Pfeil zeigt, was besser ist – ein rotes Kreuz, was nicht passt', '⚔️ Jedes Pony trägt nur, was zu seiner Klasse passt: kein Bogen für Krieger, kein Metall für Magier und Druiden, Plattenrüstung nur für Krieger und Barbaren', '🤝 Mit „Geben an …“ rüstest du deine Freunde direkt aus'] },
@@ -2127,7 +2140,7 @@ const HORSE_HD = typeof location !== 'undefined' && /baustelle|hdpferd/.test(loc
 function horseSVG(horse, opts = {}) {
   const id = 'h' + (++_hid);
   const B = byId(BREEDS, horse.breed);
-  const C = byId(COATS, horse.coat);
+  const C = horse.coatObj || byId(COATS, horse.coat);   // coatObj: Kapitel 13 (eigener Fellton nur für die Welt)
   const mood = opts.mood || 'happy';
   const clean = opts.clean == null ? 100 : opts.clean;
   const pose = opts.pose || 'stand';
@@ -2141,10 +2154,10 @@ function horseSVG(horse, opts = {}) {
   const bodyShade = shade(body, -0.18);
   const bodyLight = shade(body, 0.12);
   const maneSel = byId(MANE_COLORS, horse.mane || 'natur');
-  const maneCol = maneSel.color && maneSel.color !== 'rainbow' ? maneSel.color : C.mane;
-  const rainbow = maneSel.color === 'rainbow';
+  const maneCol = horse.maneCol || (maneSel.color && maneSel.color !== 'rainbow' ? maneSel.color : C.mane);
+  const rainbow = !horse.maneCol && maneSel.color === 'rainbow';
   const maneDark = shade(maneCol, lum(maneCol) > 0.7 ? -0.12 : -0.22);
-  const eyeCol = byId(EYE_COLORS, horse.eye || 'braun').color;
+  const eyeCol = horse.eyeCol || byId(EYE_COLORS, horse.eye || 'braun').color;
   const muzzle = C.muzzle || shade(body, -0.1);
 
   // --- Geometrie ---
@@ -2758,6 +2771,11 @@ function horseSVG(horse, opts = {}) {
       pts.forEach(([x, y], i) => {
         s += `<g class="${anim ? 'twinkle' : ''}" style="animation-delay:${(i * 0.37).toFixed(2)}s"><path d="${starPath(x, y, 7 + (i % 3) * 2, 2)}" fill="${['#FFF59D', '#FFFFFF', '#FFD1EC'][i % 3]}"/></g>`;
       });
+    }
+    if (horse.glow13) {   // Kapitel 13: Schimmer (violett = Amulett, gold = Licht-Ende); Zahl der Funken wächst mit der Stufe
+      const g = horse.glow13, gold = g === 'gold', n = gold ? 8 : g === 'v3' ? 8 : g === 'v2' ? 5 : 3, cols = gold ? ['#FFE066', '#FFFFFF', '#FFD43B'] : ['#B26BFF', '#E9D2FF', '#8A4DE0'];
+      const pts = [[70, 120], [250, 40], [300, 170], [45, 220], [190, 60], [120, 70], [270, 250], [210, 150]];
+      for (let i = 0; i < n; i++) s += `<g class="${anim ? 'twinkle' : ''}" style="animation-delay:${(i * 0.37).toFixed(2)}s"><path d="${starPath(pts[i][0], pts[i][1], 6 + (i % 3) * 2, 2)}" fill="${cols[i % 3]}" opacity=".85"/></g>`;
     }
     if (it && it.id === 'aura_herzen') {
       const pts = [[60, 170], [290, 120], [110, 60], [250, 220], [200, 30]];
@@ -9870,8 +9888,8 @@ const RPG = (() => {
   }
   const IMG = {};
   function img(key, svg) { if (!IMG[key]) IMG[key] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return IMG[key]; }
-  const ponyImg = look => img('p' + JSON.stringify([look.breed, look.coat, look.mane, look.equip, look.outfit, look.maneStyle, look.face]), horseSVG(look, { anim: false, mood: 'happy' }));
-  const heroLook = () => { const R = st(); return R.story === 'frei' && R.cls ? Object.assign({}, S.horse, { outfit: R.cls }) : S.horse; };
+  const ponyImg = look => img('p' + JSON.stringify([look.breed, look.coat, look.mane, look.equip, look.outfit, look.maneStyle, look.face, look.k13]), horseSVG(look, { anim: false, mood: 'happy' }));
+  const heroLook = () => { const R = st(); let l = R.story === 'frei' && R.cls ? Object.assign({}, S.horse, { outfit: R.cls }) : S.horse; for (const d of CH) if (d.look) { const x = chTry(d, () => d.look(l)); if (x) l = x; } return l; };   // def.look(l): Kapitel dürfen das Aussehen in der Welt/Dialogen/Kampf ändern (K13)
   const unitImg = u => u.look ? ponyImg(u.look) : img(u.art + u.v, artSVG(u.art, u.v));
   // kleine Symbole für Arten (statt Emojis)
   const ICO = {
@@ -10138,6 +10156,7 @@ const RPG = (() => {
         if (a.cd) u.cd[r.id] = a.cd + 1;
         if (a.potion && !R.god) R.potions[a.potion] = Math.max(0, R.potions[a.potion] - 1);
         lunge(u); say(`${u.name}: ${a.n}`);
+        if (a.onUse) { try { a.onUse(u, a); } catch (err) { console.error('Fähigkeit', r.id, err); } }   // K13: Amulett-Kraft kostet Schatten
         let targets = a.t === 'e' || a.t === 'a' || a.t === 'dead' ? [target] : a.t === 'ae' ? living(enemiesOf(u)) : a.t === 'aa' ? (fx.revive ? friendsOf(u).filter(x => !x.summon) : living(friendsOf(u))) : [u];
         await sleep(180);
         Snd.play(SND[a.sch] || 'slash');
@@ -10336,7 +10355,7 @@ const RPG = (() => {
       let i = 0;
       const show = () => {
         const l = lines[i];
-        el.innerHTML = `<div class="kd-box">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(heroLook()) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
+        el.innerHTML = `<div class="kd-box${l.cls ? ' ' + l.cls : ''}">${l.look ? `<div class="kd-pic"><img src="${l.look === 'held' ? ponyImg(heroLook()) : l.look.art ? img(l.look.art + (l.look.v || 0), artSVG(l.look.art, l.look.v)) : ponyImg(l.look)}"></div>` : ''}<div class="kd-txt">${l.who ? `<b>${l.who}</b>` : ''}<p>${l.t}</p></div><small class="kd-next">antippen zum Weiterlesen · ${i + 1}/${lines.length}</small></div>`;
         Snd.play('pop'); shownAt = performance.now();
       };
       let shownAt = 0;   // schnelles Doppeltippen soll keine Zeile überspringen
@@ -10933,6 +10952,7 @@ const RPG = (() => {
   }
   async function sideTalk(api, id) {
     const R = st(); if (R.story !== 'frei') return; const sd = side(), s0 = sd[id] || 0, host = api.host;
+    if (await chTalkPre(id, api)) return;   // K13: Gespräche vor allen anderen abfangen
     for (const d of CH) if (d.talk && d.talk[id]) return d.talk[id](api);
     if (id === 'bjoerna' && sd.haldor === 1 && R.items.some(i => i.id === 'brief')) {
       await talk(host, [{ who: 'Björna', look: BJOERNA, t: 'Ein Brief? Von … Haldor? Mein kleiner Bruder lebt noch!' }, { who: 'Björna', look: BJOERNA, t: 'Warte, ich schreibe ihm sofort zurück. Und nimm diesen Schal mit – er friert doch immer so schnell.' }]);
@@ -11558,7 +11578,7 @@ const RPG = (() => {
     return new Promise(res => {
       const el = document.createElement('div'); el.className = 'kd kd-ask'; host.appendChild(el);
       const pic = q.look ? `<div class="kd-pic"><img src="${q.look === 'held' ? ponyImg(heroLook()) : q.look.art ? img(q.look.art + (q.look.v || 0), artSVG(q.look.art, q.look.v)) : ponyImg(q.look)}"></div>` : '';
-      el.innerHTML = `<div class="kd-box">${pic}<div class="kd-txt">${q.who ? `<b>${q.who}</b>` : ''}<p>${q.t}</p></div><div class="kd-opts">${q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join('')}</div></div>`;
+      el.innerHTML = `<div class="kd-box${q.cls ? ' ' + q.cls : ''}">${pic}<div class="kd-txt">${q.who ? `<b>${q.who}</b>` : ''}<p>${q.t}</p></div><div class="kd-opts">${q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join('')}</div></div>`;
       Snd.play('pop');
       const shownAt = performance.now();
       el.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b || performance.now() - shownAt < TAP_GUARD * 1.6) return; Snd.play('click'); el.remove(); res(+b.dataset.o); });   // kein versehentliches Antworten durch Doppeltippen
@@ -11768,7 +11788,7 @@ const RPG = (() => {
     if (sd.plowN >= total) { sd.pflug = 2; save(); return 'Fertig gepflügt! Sag Anton Bescheid.'; }
     return null;
   }
-  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; for (const d of CH) if (d.mark) { const m = d.mark(id); if (m !== undefined) return m || ''; } if (id === 'bjoerna' && side().haldor === 1) return '?'; if (id === 'bjoerna' || NQ[id]) return nordMark(id); if (['melis', 'gorm', 'liora', 'exil'].includes(id) || MQ[id]) return moorMark(id); if (id === 'brandt' || PQ[id]) return passMark(id); if (id === 'pflug' && side().funke === 2) return '?'; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
+  const npcMark = id => { const R = st(); if (R.story !== 'frei') return ''; for (const d of CH) if (d.markPre) { const m = d.markPre(id); if (m !== undefined) return m || ''; } for (const d of CH) if (d.mark) { const m = d.mark(id); if (m !== undefined) return m || ''; } if (id === 'bjoerna' && side().haldor === 1) return '?'; if (id === 'bjoerna' || NQ[id]) return nordMark(id); if (['melis', 'gorm', 'liora', 'exil'].includes(id) || MQ[id]) return moorMark(id); if (id === 'brandt' || PQ[id]) return passMark(id); if (id === 'pflug' && side().funke === 2) return '?'; if (id === 'elder') { const s0 = k1().step; return s0 === 0 ? '!' : s0 === 5 || (s0 === 1 && cnt('a') >= 8 && cnt('g') >= 6) ? '?' : ''; } if (!(R.k1 && k1().step >= 6) && id === 'pflug') return ''; const v = side()[id] || 0; if (id === 'fischer') return v === 0 ? '!' : v === 3 ? '?' : ''; return v === 0 ? '!' : v === 2 ? '?' : ''; };
   const sideLines = () => { const R = st(), sd = side(), out = []; if (R.story !== 'frei') return out; if (sd.fohlen === 1) out.push(['Der verlorene Ball', 'Finde den Ball des Fohlens.']); if (sd.fohlen === 2) out.push(['Der verlorene Ball', 'Bring den Ball zum Fohlen.']); if (sd.pflug === 1) out.push(['Ein neues Feld', `Pflüge das abgesteckte Feld: ${Math.round((sd.plowN || 0) / (sd.plowAll || 1) * 100)} %`]); if (sd.pflug === 2) out.push(['Ein neues Feld', 'Sag Anton, dass das Feld fertig ist.']); if (sd.fischer === 1) out.push(['Der Alte Gustav', `Fang 3 Fische: ${sd.fishN || 0}/3`]); if (sd.fischer === 2) out.push(['Der Alte Gustav', 'Fang den Riesenwels im Waldsee.']); if (sd.fischer === 3) out.push(['Der Alte Gustav', 'Bring Gustav zu Ole.']); return out.concat(sideLines2(), sideLines3(), sideLines4(), ...CH.map(d => (d.sideLines && d.sideLines()) || [])); };
   // nach einem gewonnenen Kampf: Fortschritt im Kapitel
   async function questFoe(id, api) {
@@ -11881,6 +11901,15 @@ const RPG = (() => {
   const chHud = kind => CH.map(d => d.hud ? chTry(d, () => d.hud(kind)) || '' : '').join('');
   const chHudTap = (host, kind) => { for (const d of CH) if (d.hudTap) return chTry(d, () => d.hudTap(host, kind)); };
   const chSpeed = () => CH.reduce((f, d) => f * (d.speed ? (chTry(d, () => d.speed()) || 1) : 1), 1);
+  //   def.look(l)   → Aussehen des Helden (Welt, Dialoge, Kampf) ändern, gibt neues Objekt zurück (K13)
+  //   def.talkPre(id, api) → true = Gespräch abgefangen (läuft vor allen alten); def.markPre(id) → Zeichen über NPC (vor allen alten)
+  //   def.tint(region) → rgba-Farbton über der Welt; def.peace(sp) → Text: dieser Gegner greift nicht an (grüßt); def.npcText(o) → Ersatztext für Deko-NPCs
+  //   def.badges() → HTML-Schnipsel (Titel) im Pony-Tab; Fähigkeit mit onUse(u, a) wird beim Einsatz im Kampf gerufen
+  const chTalkPre = async (id, api) => { for (const d of CH) if (d.talkPre) { try { if (await d.talkPre(id, api)) return true; } catch (err) { console.error('Kapitel', d.id, err); } } return false; };
+  const chTint = region => { for (const d of CH) if (d.tint) { const t = chTry(d, () => d.tint(region)); if (t) return t; } return ''; };
+  const chPeace = sp => { for (const d of CH) if (d.peace) { const t = chTry(d, () => d.peace(sp)); if (t) return t; } return ''; };
+  const chText = o => { for (const d of CH) if (d.npcText) { const t = chTry(d, () => d.npcText(o)); if (t) return t; } return ''; };
+  const chBadges = () => CH.map(d => d.badges ? chTry(d, () => d.badges()) || '' : '').join('');
   const chRide = secs => { for (const d of CH) if (d.ride) chTry(d, () => d.ride(secs)); };
   // Quest-Belohnung in Erfahrung relativ zur aktuellen Stufe (f = Anteil einer Stufe)
   const xpLv = f => Math.round(xpNeed(st().lvl) * f);
@@ -11893,7 +11922,7 @@ const RPG = (() => {
   }
   function toggleGod() { const R = st(); R.god = !R.god; if (R.god) { R.lvlBeforeGod = R.lvl; } save(); return R.god; }
 
-  return { wearCls, mine, chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
+  return { wearCls, mine, chapter, chapters, chapterOf, questSpawns, regionOpen, chLockText, chAct, chEv, chDraw, xpLv, hasIt, takeIt, give, reward, makeGear, LOOK, RESC, save, today2, beatGame, fishGame, guestUnit, fightMusic, HILDE, BRANDT, BJOERNA, MELIS, GORM, LIORA, VOLK, k1, k2, k3, k4, GOLDHUF, GH_ALL, ghCount, heroLook, K4, moorEvent, torf, ask, K3, esse, amboss, pickHacke, passEvent, rubble, rubbleOpen, K2, onEnter, lightFire, fireLit, chop, build, beacon, nordEvent, runeLit, raceLeft, fish, gather, gathered, chest, chestOpen, HERB_BY, wornAll, COMPANIONS_DEF: () => COMPANIONS, sideTalk, plow, side, npcMark, sideLines, gearOf, gearIcon, matIcon, gearStats, canWear, RAR, MATS, BASES, SHOPS, shop, mineOre, oreState, K1, when, questLine, questMarks, pick, elder, questFoe, STAGES, setStage, prologB, ITEMS: () => ITEMS_RPG, st, CLS, CLASS_IDS, TREES, ROOTS, A, E, SPAWNS, COMPANIONS, heroUnit, companionUnits, fight, talk, narrate, pickClass, mirror, treeHTML, treeClick, compManual, chHud, chHudTap, chSpeed, chRide, chTint, chPeace, chText, chBadges, ZONE, pointsLeft, pointsFor, xpNeed, artSVG, img, ponyImg, unitImg, prolog, encounter, toggleGod, icon };
 })();
 
 // ===== Ausreit-Welt: Königreich Cockington (RPG) – Welt + Herumreiten mit Steuer-Knauf =====
@@ -12848,7 +12877,7 @@ const WELT_PHASE = 'RPG 1';
   REG.burg.exits.push({ to: 'thronsaal', x0: 79, x1: 82, y0: 66, y1: 66, in: [80.5, 68.6] });
   // Werkzeugkasten für Kapitel-Dateien (kapitel5.js …): Bauen im aktuellen Gebiet, Zeichnen, Kacheln
   const WAPI = {
-    REG, TS, T: { DEEP, SHALLOW, SAND, GRASS, MEADOW, FOREST, FARM, PATH, STONE, BRIDGE, MOUNT, SNOW, RAMP, ICE, MUD, BOG, CAVE, ROCK, DARK, CASTLE, WALL, FAIRY, RAIL, CARPET, FENCE, HIWALL },
+    REG, TS, newMap, caveGeneric, wallSpots, T: { DEEP, SHALLOW, SAND, GRASS, MEADOW, FOREST, FARM, PATH, STONE, BRIDGE, MOUNT, SNOW, RAMP, ICE, MUD, BOG, CAVE, ROCK, DARK, CASTLE, WALL, FAIRY, RAIL, CARPET, FENCE, HIWALL },
     tile: (x, y) => T(x, y), put, blob, carve, each, fbm, hash, polyDist, blk,
     addO, addB, placeB, npc, findSpot, findArea, scatter, restBarn, shopHouse, fairyTree, treeVillage, fencePath, tower, gate, ring, hiwall, spr,
     objs: () => objs, push: o => { objs.push(o); return o; }, region: () => REGION && REGION.id, size: () => [MW, MH], time: () => WT,
@@ -13069,7 +13098,7 @@ const WELT_PHASE = 'RPG 1';
           c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x + ox, y + oy, 24 * sc / 0.55, 6, 0, 0, 7); c.fill();
           if (im.complete) c.drawImage(im, x + ox - 60 * sc, y + oy - 96 * sc + (k ? 0 : bob), 120 * sc, 100 * sc);
         }
-        c.fillStyle = '#E03131'; rr(c, x - 22, y - 74, 44, 15, 7); c.fill(); c.fillStyle = '#fff'; c.font = '900 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('Stufe ' + o.sp.lvl, x, y - 63);
+        if (!RPG.chPeace(o.sp)) { c.fillStyle = '#E03131'; rr(c, x - 22, y - 74, 44, 15, 7); c.fill(); c.fillStyle = '#fff'; c.font = '900 10px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('Stufe ' + o.sp.lvl, x, y - 63); }   // friedliche Gruppen (K13) ohne rotes Stufen-Schild
         return true;
       }
       case 'pickup': {
@@ -13727,7 +13756,8 @@ const WELT_PHASE = 'RPG 1';
       for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
         const n = T(x + dx, y + dy); if (n < 0) continue;
         if (WATERT(t) && !WATERT(n) && n !== BRIDGE && n !== ICE) {
-          c.strokeStyle = t === BOG ? 'rgba(190,210,150,.45)' : 'rgba(255,255,255,.6)'; c.lineWidth = 2.2; c.lineCap = 'round'; c.setLineDash([7, 5]); c.lineDashOffset = (x * 7 + y * 3) % 12; c.beginPath();
+          // Gebiete dürfen eine eigene Uferlinie haben (def.shore/shoreW/shoreDash, z. B. Lava-Kruste in der Ur-Schmiede, K13) – im Block-Zwischenspeicher, kostet nichts pro Bild
+          c.strokeStyle = t === BOG ? 'rgba(190,210,150,.45)' : REGION.def.shore || 'rgba(255,255,255,.6)'; c.lineWidth = REGION.def.shoreW || 2.2; c.lineCap = 'round'; c.setLineDash(REGION.def.shoreDash || [7, 5]); c.lineDashOffset = (x * 7 + y * 3) % 12; c.beginPath();
           const ph = Math.sin((x * 3 + y * 5)) * 2;
           if (dy) { const yy = dy < 0 ? Y + 9 : Y + TS - 9; c.moveTo(X + 2, yy); c.quadraticCurveTo(X + 16, yy + ph - dy * 2, X + TS - 2, yy); }
           else { const xx = dx < 0 ? X + 9 : X + TS - 9; c.moveTo(xx, Y + 2); c.quadraticCurveTo(xx + ph - dx * 2, Y + 16, xx, Y + TS - 2); }
@@ -14358,7 +14388,7 @@ const WELT_PHASE = 'RPG 1';
     const regEl = a.querySelector('.wl-reg'), gaitEl = a.querySelector('.wl-gait'), coordEl = a.querySelector('.wl-coord'), helpEl = a.querySelector('.wl-help');
     if (S.fixJoy) helpEl.textContent = 'Laufknopf unten rechts: ziehen zum Laufen · weit ziehen = Galopp';
     const L = horseLook();
-    SPR = buildSprites(CS); let sprCls = RPG.heroLook().outfit || '';
+    SPR = buildSprites(CS); let sprCls = (RPG.heroLook().outfit || '') + '|' + (RPG.heroLook().k13 || '');
     Music.set(REGION.def.music || 'wander');
     // 🧭 Teleport (nur Baustelle/Test – kommt vor der Veröffentlichung wieder raus)
     const tpEl = a.querySelector('.wl-tp');
@@ -14418,7 +14448,7 @@ const WELT_PHASE = 'RPG 1';
         const rast = ['scheune', 'nord', 'pass', 'moor', 'kueste', 'feenwald', 'burg'], G = RPG.st(), h = RPG.heroUnit(), cn = G.cls ? RPG.CLS[G.cls].n : 'Abenteurer';
         const comps = RPG.companionUnits();
         body = `<div class="pc-top"><div class="pc-portrait" data-god="1">${horseSVG(RPG.heroLook(), { anim: false, mood: 'happy' })}</div><div class="pc-id"><div class="pc-name">${esc(S.horse.name || 'Pony')}</div><div class="pc-sub">${br.name} · ${co.name}</div>
-          <div class="pc-badges"><span>Pferde-Level ${lv.level}</span><span>${cn} · Stufe ${G.lvl}</span><span>Goldene Hufeisen ${RPG.ghCount()}/${RPG.GH_ALL}</span>${G.god ? '<span class="god">Gott-Modus</span>' : ''}</div></div></div>
+          <div class="pc-badges"><span>Pferde-Level ${lv.level}</span><span>${cn} · Stufe ${G.lvl}</span><span>Goldene Hufeisen ${RPG.ghCount()}/${RPG.GH_ALL}</span>${G.god ? '<span class="god">Gott-Modus</span>' : ''}${RPG.chBadges()}</div></div></div>
           ${G.god ? `<div class="pc-h">Kapitel springen</div><div class="pc-stages">${RPG.STAGES.map(([id, n]) => `<button data-stage="${id}">${n}</button>`).join('')}</div>` : ''}
           ${G.god ? `<div class="pc-god">Stufe wählen <button data-lv="-5">−5</button><button data-lv="-1">−1</button><b>${G.lvl}</b><button data-lv="1">+1</button><button data-lv="5">+5</button><button data-lv="50">50</button></div><div class="pc-god">Münzen <b>${(S.coins || 0).toLocaleString('de-DE')}</b> <button data-coins="1">+10.000</button></div>` : ''}
           ${bar('Leben', h.hp, h.hpMax, 'linear-gradient(90deg,#FA5252,#FF8787)')}${h.mpMax ? bar('Mana', h.mpMax, h.mpMax, 'linear-gradient(90deg,#4C6EF5,#91A7FF)') : ''}${h.spMax ? bar('Ausdauer', h.spMax, h.spMax, 'linear-gradient(90deg,#40C057,#8CE99A)') : ''}
@@ -14781,7 +14811,7 @@ const WELT_PHASE = 'RPG 1';
       const [ctx0, cty0] = tileAt(H.x, H.y), ground = T(ctx0, cty0);
       H.wade = ground === SHALLOW || ground === BOG;
       const slow = H.wade ? 0.55 : ground === SAND ? 0.85 : ground === FOREST || ground === DARK || ground === FAIRY ? 0.92 : ground === SNOW ? 0.8 : ground === MUD ? 0.8 : 1;
-      { const oc = RPG.heroLook().outfit || ''; if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(CS); } }
+      { const hl = RPG.heroLook(), oc = (hl.outfit || '') + '|' + (hl.k13 || ''); if (oc !== sprCls) { sprCls = oc; SPR = buildSprites(CS); } }
       const vmax = [0, 62, 118, 200][gait] * slow * (cold <= 0 ? 0.5 : 1) * (1 + 0.08 * ((RPG.st().roots || {}).reisen || 0)) * RPG.chSpeed();
       if (gait && !busy) { rideT += dt; if (rideT >= 10) { rideT = 0; RPG.chRide(10); } }   // Runde 3: Reiten verbraucht ein wenig Pony-Werte (kapitel12)
       // Lenken: Richtung folgt dem Daumen schnell, Tempo baut sich weich auf
@@ -14829,12 +14859,13 @@ const WELT_PHASE = 'RPG 1';
       { const now = Date.now(); for (const o of REGCACHE[REGION.id].talk) if ((!o.when || RPG.when(o.when)) && Math.hypot(H.x - o.x, H.y - o.y) < 70 && !(o.said > now - 9000)) {
           o.said = now;
           if (o.give && !hasItem(o.give)) { rpg().items.push({ id: o.give }); save(); say(o.giveTalk); Snd.play('sparkle'); setTimeout(() => { if (!busy) say(`${ITEMS[o.give].name} – liegt jetzt in deinen Taschen.`); }, 5200); }
-          else { say(o.give ? o.afterTalk : o.talk); Snd.play('pop'); }
+          else { say(RPG.chText(o) || (o.give ? o.afterTalk : o.talk)); Snd.play('pop'); }
         }
         for (const e of locked()) { const cx2 = ((e.x0 + e.x1) / 2 + 0.5) * TS, cy2 = (e.y1 + 1) * TS; if (Math.hypot(H.x - cx2, H.y - cy2) < 70 && !(e.said > now - 6000)) { e.said = now; say(e.need && !hasItem(e.need) ? e.lockMsg : STORY_OPEN.has(e.to) || RPG.regionOpen(e.to) ? 'Verschlossen.' : RPG.chLockText(e.to) || lockText(e.to)); Snd.play('nope'); } }
         if (RPG.st().story === 'frei' && !busy) for (const o of REGCACHE[REGION.id].foes) {
           // Tiere und Esel jagen dich in ihrem Revier
           const G = RPG.st(); if (G.defeated[o.sp.id] || (o.when && !RPG.when(o.when))) continue;
+          { const pc = RPG.chPeace(o.sp); if (pc) { o.hunt = false; const nw = Date.now(); if (Math.hypot(H.x - o.x, H.y - o.y) < 64 && !(o.said > nw - 14000)) { o.said = nw; say(pc); Snd.play('pop'); } continue; } }   // K13: Esel dienen dem Schattenkönig
           if (o.hx === undefined) { o.hx = o.x; o.hy = o.y; }
           if (o.deadUntil && o.deadUntil > Date.now()) { o.x = o.hx; o.y = o.hy; o.hunt = false; continue; }
           const dh = Math.hypot(H.x - o.x, H.y - o.y), dHome = Math.hypot(H.x - o.hx, H.y - o.hy);
@@ -14846,7 +14877,7 @@ const WELT_PHASE = 'RPG 1';
             if (Math.abs(ddx) > 2) o.face = ddx < 0 ? -1 : 1; }
         }
         if (RPG.st().story === 'frei') for (const o of REGCACHE[REGION.id].foes) {
-          const G = RPG.st(); if (G.defeated[o.sp.id] || (o.deadUntil && o.deadUntil > Date.now()) || (o.when && !RPG.when(o.when))) continue;
+          const G = RPG.st(); if (G.defeated[o.sp.id] || (o.deadUntil && o.deadUntil > Date.now()) || (o.when && !RPG.when(o.when)) || RPG.chPeace(o.sp)) continue;
           const d = Math.hypot(H.x - o.x, H.y - o.y); if (d < 38 && !o.near) { o.near = true; startFight(o); break; } else if (d > 80) o.near = false;
         }
         for (const o of REGCACHE[REGION.id].pickups) if (RPG.when(o.when) && Math.hypot(H.x - o.x, H.y - (o.y - 6)) < 30) { const m = RPG.pick(o.id); if (m) { say(m); Snd.play('coin'); } }
@@ -14953,6 +14984,7 @@ const WELT_PHASE = 'RPG 1';
         c.fillStyle = REGION.id === 'festungswald' ? 'rgba(170,150,200,.10)' : 'rgba(230,235,225,.13)'; c.beginPath(); c.ellipse(fx, fy, 220, 70, 0, 0, 7); c.fill();
       }
       if (REGION.def.tint) { c.fillStyle = REGION.def.tint; c.fillRect(0, 0, VW, VH); }
+      { const tn = RPG.chTint(REGION.id); if (tn) { c.fillStyle = tn; c.fillRect(0, 0, VW, VH); } }   // K13: dauerhafter Farbton nach dem Schatten-Ende
       drawDark(c, cx, cy, VW, VH, cv.width / VW, H, t, lights);
       // Steuer-Knauf (fest: immer sichtbar, unten rechts)
       if (!joy && fixJoy() && !busy) {
@@ -18297,6 +18329,940 @@ const WELT_PHASE = 'RPG 1';
     },
   });
   RPG.k12 = { effects, stats, POS };
+})();
+
+// Kapitel 13: Die Scherben des Amuletts – Versuchung, Entscheidungen, zwei Enden (Licht / Schatten), Speicherpunkt an der Esse
+// Neues Gebiet: urschmiede (Zugang aus der Eishöhle). Zustand: RPG.st().k13 (Schattenleiste K.s, Schritt K.step, Ende K.ende),
+// RPG.side().k13* (Nebenaufgaben), S.k13save (Speicherpunkt), S.k13seen (Andenken). Siehe kapitel13-NOTIZEN.md.
+(() => {
+  const st = () => RPG.st(), side = () => RPG.side(), save = () => RPG.save();
+  const K = () => st().k13;   // nur lesen: undefined, solange das Kapitel nicht begonnen hat
+  const kk = () => { const R = st(); R.k13 = R.k13 || { step: 0 }; const k = R.k13; k.s = k.s || 0; k.h = k.h || {}; k.got = k.got || {}; k.said = k.said || {}; k.cool = k.cool || {}; if (k.fr == null) k.fr = 3; return k; };
+  const on = () => { const R = st(); return R.story === 'frei' && !!R.k13; };
+  const L = RPG.LOOK;
+  const OST = L('Ostwind', 'friese', 'schimmel', 'weiss', 'stern');
+  const NW = L('Nachtwind', 'friese', 'rappe', 'natur', 'keins');
+  const LUM = L('Lumina', 'araber', 'schimmel', 'lila', 'stern');
+  const ILV = L('Ilvana', 'araber', 'cremello', 'mint', 'stern');
+  const KIES = { art: 'esel', v: 0 }, ZIT = { art: 'esel', v: 5 }, AMUART = { art: 'amulett', v: 0 }, WART = { art: 'schmiedegeist', v: 0 };
+  const BOLZ = L('Bolzen', 'kaltblut', 'fuchs', 'blond', 'blesse'), TILD = L('Tilde', 'pony', 'brauner', 'braun', 'blesse'), LINC = L('Linchen', 'shetty', 'schecke', 'natur', 'stern');
+  const QUAK = L('Quaki', 'pony', 'apfelschimmel', 'mint', 'keins'), TORF = L('Torfi', 'shetty', 'falbe', 'natur', 'blesse');
+  const AHN1 = L('Morgenrot', 'araber', 'palomino', 'gold', 'stern'), AHN2 = L('Eisenbart', 'kaltblut', 'schimmel', 'weiss', 'blesse');
+  const O = t => ({ who: 'Ostwind', look: OST, t });
+  const NWL = t => ({ who: 'Nachtwind', look: NW, t });
+  const LU = t => ({ who: 'Erzmagierin Lumina', look: LUM, t });
+  const KI = t => ({ who: 'Kiesel', look: KIES, t });
+  const HERO = t => ({ who: S.horse.name || 'Du', look: 'held', t });
+  const AM = t => ({ who: 'Das Amulett', look: AMUART, cls: 'k13-amu', t });
+  const N = t => ({ who: '', t });
+  const FL = t => `<span class="k13-fl">${t}</span>`;   // Antwort, die das Amulett einflüstert
+  const xl = f => RPG.xpLv(f);
+  const D = id => !!st().defeated[id];
+  const tk = (api, l) => RPG.talk(api.host, l);
+  const POS = {};
+  const REC = RPG.RESC;
+  const HA = t => ({ who: 'Hafer', look: REC.hafer, t }), MI = t => ({ who: 'Mira', look: REC.mira, t }), FLI = t => ({ who: 'Flitz', look: REC.flitz, t });
+
+  // ---------- Schattenleiste ----------
+  const sch = () => { const k = K(); return k && k.ende !== 'licht' ? (k.s || 0) : 0; };
+  const band = s => s >= 70 ? 3 : s >= 45 ? 2 : s >= 20 ? 1 : 0;
+  function add(d) { const k = kk(); k.s = Math.max(0, Math.min(100, (k.s || 0) + d)); if (k.s > (k.max || 0)) k.max = k.s; save(); return d > 0 ? 'Das Flüstern wird lauter.' : d < 0 ? 'Das Flüstern wird leiser.' : ''; }
+  const friend = () => { const k = kk(); k.fr = Math.min(3, (k.fr == null ? 3 : k.fr) + 1); };
+  const gutTat = host => RPG.narrate(host, ['Das Flüstern wird leiser.']);
+  // Wer steht beim Wegwerfen hinter dir?
+  function helpers() {
+    const k = K() || {}, h = [];
+    if (k.kOk) h.push('Kiesel'); if (k.ostOk) h.push('Ostwind'); if ((k.fr == null ? 3 : k.fr) >= 2) h.push('Hafer, Mira und Flitz'); if (k.d1 === 'rescue') h.push('Hüter Hammerhuf');
+    return h;
+  }
+  const flüstern = [
+    'Das Amulett flüstert: „Du brauchst sie nicht. Du hast ja mich.“',
+    'Das Amulett flüstert: „Wie schön wir leuchten, wenn wir zusammen sind.“',
+    'Das Amulett flüstert: „Sie reden über dich. Hörst du es?“',
+    'Das Amulett flüstert: „Noch ein Kampf. Nur einer. Dann lasse ich dich in Ruhe.“',
+  ];
+
+  // ---------- Gegner, Fähigkeiten, Bilder, Gegenstände ----------
+  const enemies = {
+    hammerwaechter: { n: 'Hüter Hammerhuf', art: 'schmiedegeist', v: 0, hp: 5.2, atk: 1.45, arm: 2.1, ab: ['stampfen', 'eisfaust', 'feuerspucke'], boss: 1 },
+    schlackengolem: { n: 'Schlackengolem', art: 'golem', v: 0, hp: 2.6, atk: 1.3, arm: 2.4, ab: ['stampfen', 'feuerspucke'] },
+    glutgeist: { n: 'Glutgeist', art: 'geist', v: 0, hp: 1.1, atk: 1.35, arm: 0.6, ab: ['feuerspucke', 'dunkelblitz'] },
+    nachtwind13: { n: 'Nachtwind', look: NW, hp: 7.2, atk: 1.6, arm: 1.8, ab: ['ansturm', 'schildhieb', 'kriegsruf'], boss: 1 },
+    ostwind13: { n: 'Ostwind', look: OST, hp: 5.8, atk: 1.35, arm: 1.4, ab: ['k13blitz', 'k13sturm', 'k13segen'], boss: 1 },
+  };
+  const abilities = {
+    amulettkraft: { vfx: 'big', n: 'Amulett-Kraft', t: 'e', p: 3.4, sch: 'dark', cd: 2, fx: { lifesteal: 0.15 }, onUse: (u) => kraftUsed(u) },
+    k13blitz: { n: 'Sturmblitz', t: 'e', p: 1.4, sch: 'storm' },
+    k13sturm: { vfx: 'wave', wind: 1, n: 'Sturmböe', t: 'ae', p: 0.7, sch: 'storm', fx: { slow: 2 } },
+    k13segen: { n: 'Windsegen', t: 'a', sch: 'heal', fx: { heal: 1.5 } },
+  };
+  const arts = {
+    schmiedegeist: () => `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="95" rx="40" ry="5" fill="rgba(0,0,0,.28)"/>
+      <rect x="40" y="62" width="14" height="30" rx="4" fill="#3B3F4C"/><rect x="66" y="62" width="14" height="30" rx="4" fill="#3B3F4C"/>
+      <path d="M34 66 Q30 30 46 20 L74 20 Q90 30 86 66 Z" fill="#555B6B" stroke="#2A2D36" stroke-width="3"/><path d="M42 40 L78 40 L74 58 L46 58 Z" fill="#E8590C" opacity=".85"/><path d="M48 44 L72 44 L69 54 L51 54 Z" fill="#FFC078"/>
+      <rect x="48" y="4" width="24" height="22" rx="6" fill="#6B7285" stroke="#2A2D36" stroke-width="3"/><rect x="52" y="12" width="16" height="5" rx="2" fill="#FFA94D"/>
+      <rect x="2" y="28" width="12" height="52" rx="3" fill="#7A5A3A" transform="rotate(-14 8 54)"/><rect x="-6" y="16" width="30" height="20" rx="4" fill="#4A4F5C" stroke="#2A2D36" stroke-width="3" transform="rotate(-14 8 26)"/>
+      <circle cx="30" cy="26" r="5" fill="#FF922B" opacity=".7"/><circle cx="92" cy="30" r="3.5" fill="#FFC078" opacity=".8"/></svg>`,
+  };
+  const items = {
+    scherben: { name: 'Die Scherben des Amuletts', icon: '🔮', slot: null, desc: 'Violett schimmernde Splitter, die sich langsam wieder zusammenziehen. Sie flüstern. Bring sie zur Ur-Schmiede.' },
+    k13_hammer: { name: 'Hammerzeichen', icon: '🔨', slot: null, desc: 'Von Brandt auf den Scherben geschlagen. Eines von drei Zeichen für das Eis-Siegel.' },
+    k13_mond: { name: 'Ruhestein der Druiden', icon: '🌙', slot: null, desc: 'Melis hat ihn für dich gesegnet. Er ist kühl und still. Eines von drei Zeichen für das Eis-Siegel.' },
+    k13_lied: { name: 'Elfenlied', icon: '🎵', slot: null, desc: 'Eine kleine Melodie, die Ilvana dir beigebracht hat. Eines von drei Zeichen für das Eis-Siegel.' },
+    ahnensegen: { name: 'Ahnen-Segen', icon: '✨', slot: null, desc: 'Die Ahnen haben dich gesegnet: etwas mehr Leben, Kraft und Schutz. Deine Mähne schimmert golden.' },
+    schattenmacht: { name: 'Schatten-Macht', icon: '🌑', slot: null, desc: 'Das Amulett gehört jetzt zu dir. Die Amulett-Kraft im Kampf bleibt dir für immer.' },
+  };
+
+  // ---------- Aussehen des Helden (Welt, Dialoge, Kampf) ----------
+  function look13(l) {
+    const R = st(), k = R.k13; if (!k || R.story !== 'frei') return null;
+    const maneOf = () => { const co = byId(COATS, l.coat) || COATS[0], ms = byId(MANE_COLORS, l.mane || 'natur'); return ms.color && ms.color !== 'rainbow' ? ms.color : co.mane; };
+    if (k.ende === 'licht') return Object.assign({}, l, { mane: 'gold', glow13: 'gold', k13: 'L' });
+    if (k.ende === 'schatten') {
+      const co = byId(COATS, l.coat) || COATS[0];
+      return Object.assign({}, l, { coat: 'k13vio_' + co.id, coatObj: Object.assign({}, co, { id: 'k13vio_' + co.id, body: '#6A3FA3', mane: '#2A1646', legs: '#2A1646', muzzle: '#4F2C7E', pattern: undefined }), maneCol: '#2E1A52', eyeCol: '#9B4DFF', glow13: 'v3', k13: 'S',
+        equip: Object.assign({}, l.equip, { kopf: 'krone', ruecken: 'schab_sterne' }) });
+    }
+    const v = band(k.s || 0); if (!v) return null;
+    // Violetter Schimmer im Fell: Fellfarbe je Stufe etwas violetter (einmal pro Stufe gezeichnet, danach im Bild-Zwischenspeicher)
+    const co = l.coatObj || byId(COATS, l.coat) || COATS[0], f = [0, 0.16, 0.27, 0.38][v], VIO = '#7B3FD0';
+    const o = { glow13: 'v' + v, k13: 'v' + v, coatObj: Object.assign({}, co, { id: 'k13v' + v + '_' + co.id, body: mix(co.body, VIO, f), muzzle: co.muzzle && mix(co.muzzle, VIO, f * 0.8), legs: co.legs && mix(co.legs, VIO, f * 0.6) }) };
+    if (v >= 2) o.eye = 'dunkel';
+    if (v >= 3) { o.maneCol = mix(maneOf(), '#2A1646', 0.55); o.eyeCol = '#3B1B66'; }
+    return Object.assign({}, l, o);
+  }
+  function kraftUsed(u) {
+    if (!u || u.id !== 'held') return;
+    const k = K(); if (!k || k.ende) return;   // nach dem Schatten-Ende kostet die Kraft nichts mehr
+    add(4);
+    setTimeout(() => { const m = document.querySelector('.kf-msg'); if (m) { m.textContent = flüstern[Math.floor(Math.random() * flüstern.length)]; m.classList.add('show'); setTimeout(() => m.classList.remove('show'), 1700); } }, 700);
+  }
+
+  // ---------- Zeichnen ----------
+  const eselImgs = {};
+  const eselImg = v => { if (!eselImgs[v]) { const im = new Image(); im.src = RPG.img('esel' + v, RPG.artSVG('esel', v)); eselImgs[v] = im; } return eselImgs[v]; };
+  const markAbove = (c, o, t) => { const mk = o.quest && RPG.npcMark(o.quest); if (!mk) return; const y = o.y - 76 + Math.sin(t * 4) * 2; c.fillStyle = '#FFD43B'; c.strokeStyle = '#7A4B00'; c.lineWidth = 2; c.beginPath(); c.arc(o.x, y, 9, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#7A4B00'; c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.fillText(mk, o.x, y + 5); };
+  const glowDot = (c, x, y, r, col, a) => { c.fillStyle = col; c.globalAlpha = a; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = 1; };
+  const draw = {
+    k13leer: () => { },
+    k13esel: (c, o, t) => {
+      const im = eselImg(o.ev9 == null ? 0 : o.ev9); if (!im.complete) return;
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(o.x, o.y, 22, 7, 0, 0, 7); c.fill();
+      c.save(); c.translate(o.x, o.y - 2 + Math.sin(t * 2 + o.x) * 0.8); if (o.face > 0) c.scale(-1, 1); c.drawImage(im, -36, -62, 72, 60); c.restore(); markAbove(c, o, t);
+    },
+    k13esse: (c, o, t) => {
+      const x = o.x, y = o.y, f = Math.sin(t * 7) * 3, g = Math.sin(t * 5 + 1) * 3;
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y, 70, 14, 0, 0, 7); c.fill();
+      c.fillStyle = '#4A3F46'; c.fillRect(x - 56, y - 38, 112, 38); c.fillStyle = '#6B5A62'; c.fillRect(x - 60, y - 44, 120, 9);
+      c.fillStyle = '#1B1014'; c.fillRect(x - 42, y - 34, 84, 26);
+      glowDot(c, x, y - 22, 52, '#FF6B1A', 0.28 + Math.sin(t * 4) * 0.05);
+      const fl = (dx, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x + dx - 14, y - 10); c.quadraticCurveTo(x + dx - 8 + f, y - h * 0.6, x + dx + g * 0.5, y - h); c.quadraticCurveTo(x + dx + 8 - f, y - h * 0.6, x + dx + 14, y - 10); c.closePath(); c.fill(); };
+      fl(-24, 64 + f, '#E8590C'); fl(22, 58 + g, '#E8590C'); fl(0, 86 + f * 1.4, '#FF922B'); fl(-10, 56 + g, '#FFC078'); fl(10, 62 + f, '#FFD8A8');
+      for (let k = 0; k < 6; k++) { const ph = (t * 0.7 + k * 0.37) % 1; glowDot(c, x - 30 + k * 12 + Math.sin(t * 3 + k) * 6, y - 40 - ph * 90, 2.4 * (1 - ph) + 0.6, '#FFD43B', 1 - ph); }
+      // Amboss-Sockel und Hammerzeichen
+      c.fillStyle = '#3B3F4C'; c.fillRect(x - 74, y - 16, 14, 16); c.fillRect(x + 60, y - 16, 14, 16);
+    },
+    k13flamme: (c, o, t) => {
+      if (st().k13 && st().k13.kuehl) return;
+      const h = 74, n = 5;
+      for (let i = 0; i < n; i++) { const x = o.x - 40 + i * 20, ph = Math.sin(t * 8 + i * 1.7) * 6, hh = h + ph; c.fillStyle = i % 2 ? '#E8590C' : '#FF922B'; c.beginPath(); c.moveTo(x - 12, o.y + 24); c.quadraticCurveTo(x - 6 + ph * 0.3, o.y - hh * 0.5, x, o.y - hh); c.quadraticCurveTo(x + 6 - ph * 0.3, o.y - hh * 0.5, x + 12, o.y + 24); c.closePath(); c.fill(); c.fillStyle = '#FFD8A8'; c.beginPath(); c.moveTo(x - 5, o.y + 24); c.quadraticCurveTo(x, o.y - hh * 0.4, x + 1, o.y - hh * 0.55); c.quadraticCurveTo(x + 4, o.y - hh * 0.3, x + 5, o.y + 24); c.closePath(); c.fill(); }
+    },
+    k13hebel: (c, o, t) => {
+      const x = o.x, y = o.y, done = st().k13 && st().k13.kuehl;
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, 22, 6, 0, 0, 7); c.fill();
+      c.fillStyle = '#5B6070'; c.fillRect(x - 14, y - 16, 28, 16); c.fillStyle = '#7A5A3A'; c.beginPath(); c.moveTo(x - 20, y - 18); c.lineTo(x + 6, y - 40); c.lineTo(x + 22, y - 28); c.lineTo(x + 2, y - 14); c.closePath(); c.fill();
+      c.fillStyle = '#C9A27E'; c.fillRect(x + 14, y - 34, 10, 6); c.strokeStyle = done ? '#74C0FC' : '#FF922B'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 4, y - 16); c.lineTo(x - 4, y - 52 + (done ? 10 : 0)); c.stroke(); glowDot(c, x - 4, y - 54 + (done ? 10 : 0), 6, done ? '#A5D8FF' : '#FFD43B', 0.9);
+    },
+    k13kris: (c, o, t) => {
+      if (!st().k13 || st().k13.got[o.id]) return; const x = o.x, y = o.y;
+      glowDot(c, x, y - 14, 26 + Math.sin(t * 3 + x) * 3, '#9B4DFF', 0.18);
+      for (const [dx, h] of [[-8, 22], [0, 34], [9, 18]]) { c.fillStyle = dx ? '#7B2FD6' : '#B26BFF'; c.beginPath(); c.moveTo(x + dx - 6, y); c.lineTo(x + dx, y - h); c.lineTo(x + dx + 6, y); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x + dx - 1, y - 4); c.lineTo(x + dx, y - h + 4); c.lineTo(x + dx + 2, y - 4); c.closePath(); c.fill(); }
+    },
+    k13bild: (c, o, t) => {
+      const x = o.x, y = o.y; c.fillStyle = '#2C2830'; c.fillRect(x - 22, y - 54, 44, 54); c.strokeStyle = '#8A7A6A'; c.lineWidth = 3; c.strokeRect(x - 22, y - 54, 44, 54);
+      c.fillStyle = ['#FFC078', '#74C0FC', '#B26BFF'][o.v % 3]; c.globalAlpha = 0.8; c.beginPath(); c.arc(x, y - 36, 9, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = '#9A8A7A'; c.fillRect(x - 12, y - 24, 24, 5); c.fillRect(x - 8, y - 16, 16, 5);
+    },
+    k13truhe: (c, o, t) => {
+      const got = st().k13 && st().k13.got.truhe; const x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(x, y, 22, 6, 0, 0, 7); c.fill(); c.fillStyle = '#6B4320'; c.fillRect(x - 18, y - 20, 36, 20); c.fillStyle = '#8B5A2B'; if (got) c.fillRect(x - 18, y - 34, 36, 8); else { c.beginPath(); c.moveTo(x - 18, y - 20); c.quadraticCurveTo(x, y - 38, x + 18, y - 20); c.fill(); }
+      c.fillStyle = '#C9A227'; c.fillRect(x - 18, y - 12, 36, 3); c.fillRect(x - 3, y - 20, 6, 10); if (!got) glowDot(c, x, y - 18, 22, '#FFE066', 0.2 + Math.sin(t * 4) * 0.1);
+    },
+    k13beutel: (c, o, t) => {
+      if (side().k13tilde !== 1 || (st().k13 && st().k13.got.beutel)) return; const x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, 11, 4, 0, 0, 7); c.fill(); c.fillStyle = '#8B5A2B'; c.beginPath(); c.moveTo(x - 9, y); c.quadraticCurveTo(x - 12, y - 14, x - 4, y - 18); c.lineTo(x + 4, y - 18); c.quadraticCurveTo(x + 12, y - 14, x + 9, y); c.closePath(); c.fill(); c.fillStyle = '#C9A227'; c.fillRect(x - 5, y - 20, 10, 3); glowDot(c, x, y - 10, 15, '#FFE066', 0.18 + Math.sin(t * 4) * 0.08);
+    },
+    k13stein: (c, o, t) => {
+      const e = st().k13 && st().k13.ende; const col = e === 'schatten' ? '#9B4DFF' : '#FFD43B'; const x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x, y, 30, 8, 0, 0, 7); c.fill();
+      c.fillStyle = '#6E6A72'; c.beginPath(); c.moveTo(x - 20, y); c.lineTo(x - 15, y - 62); c.quadraticCurveTo(x, y - 76, x + 15, y - 62); c.lineTo(x + 20, y); c.closePath(); c.fill();
+      c.fillStyle = '#8E8A92'; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 2, y - 66); c.lineTo(x + 8, y - 60); c.lineTo(x + 12, y); c.closePath(); c.fill();
+      c.strokeStyle = col; c.lineWidth = 2.5; c.globalAlpha = 0.55 + Math.sin(t * 2) * 0.3; c.beginPath(); c.arc(x, y - 38, 10, 0, 7); c.moveTo(x - 7, y - 24); c.lineTo(x + 7, y - 24); c.moveTo(x, y - 28); c.lineTo(x, y - 18); c.stroke(); c.globalAlpha = 1;
+      glowDot(c, x, y - 38, 34, col, 0.12 + Math.sin(t * 2) * 0.05);
+    },
+    k13tor: (c, o, t) => {
+      const k = st().k13, open = !!k && k.step >= 3, x = o.x, y = o.y;
+      c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(x, y, 40, 9, 0, 0, 7); c.fill();
+      if (!open) {
+        c.fillStyle = 'rgba(190,225,245,.95)'; c.beginPath(); c.moveTo(x - 36, y); c.lineTo(x - 36, y - 70); c.quadraticCurveTo(x, y - 104, x + 36, y - 70); c.lineTo(x + 36, y); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; for (let q = 0; q < 4; q++) { c.beginPath(); c.moveTo(x - 24 + q * 16, y - 80 + Math.abs(q - 1.5) * 8); c.lineTo(x - 26 + q * 16, y - 4); c.stroke(); }
+        const n = k ? ((k.h.b ? 1 : 0) + (k.h.m ? 1 : 0) + (k.h.i ? 1 : 0)) : 0; for (let q = 0; q < 3; q++) { c.fillStyle = q < n ? '#FFD43B' : '#5C7A92'; c.beginPath(); c.arc(x - 16 + q * 16, y - 44, 5.5, 0, 7); c.fill(); }
+      } else {
+        c.fillStyle = '#C9DCEA'; c.fillRect(x - 40, y - 74, 12, 74); c.fillRect(x + 28, y - 74, 12, 74); c.beginPath(); c.moveTo(x - 40, y - 74); c.quadraticCurveTo(x, y - 112, x + 40, y - 74); c.lineTo(x + 28, y - 70); c.quadraticCurveTo(x, y - 96, x - 28, y - 70); c.closePath(); c.fill();
+        c.fillStyle = '#2A1410'; c.beginPath(); c.moveTo(x - 28, y); c.lineTo(x - 28, y - 70); c.quadraticCurveTo(x, y - 96, x + 28, y - 70); c.lineTo(x + 28, y); c.closePath(); c.fill();
+        glowDot(c, x, y - 34, 34 + Math.sin(t * 4) * 3, '#FF6B1A', 0.35);
+      }
+    },
+  };
+
+  // ---------- Minispiel: das Lied der Elfen (Tonfolge nachspielen) ----------
+  function liedGame(host) {
+    return new Promise(res => {
+      const el = document.createElement('div'); el.className = 'km'; host.appendChild(el);
+      const COL = ['#FF8787', '#FFD43B', '#69DB7C', '#74C0FC'], NM = ['Rot', 'Gelb', 'Grün', 'Blau'];
+      el.innerHTML = `<div class="km-box"><h2>Das Lied der Elfen</h2><p class="km-sub">Hör gut zu und spiele die Tonfolge nach. Drei Runden, jede ein bisschen länger.</p><div class="k13-pads">${COL.map((c, i) => `<button class="k13-pad" data-p="${i}" style="--c:${c}" aria-label="${NM[i]}"></button>`).join('')}</div><div class="km-stat"><span>Runde <b class="k13-n">0</b>/3</span></div><button class="km-tap k13-go">Los!</button>${st().god ? '<br><button class="k8-skip k13-skip">Überspringen</button>' : ''}</div>`;
+      const pads = [...el.querySelectorAll('.k13-pad')], nEl = el.querySelector('.k13-n'); let seq = [], pos = 0, round = 0, listen = false, dead = false;
+      const flash = async i => { pads[i].classList.add('on'); Snd.play('pop'); await new Promise(r => setTimeout(r, 380)); pads[i].classList.remove('on'); await new Promise(r => setTimeout(r, 180)); };
+      const play = async () => { listen = false; await new Promise(r => setTimeout(r, 500)); for (const i of seq) { if (dead) return; await flash(i); } pos = 0; listen = true; };
+      const finish = () => { if (dead) return; dead = true; Snd.play('win'); el.querySelector('.km-box').innerHTML = `<h2>Das Lied gehört dir!</h2><p class="km-sub">Die Melodie bleibt in deinem Kopf. Und ein kleines bisschen im Herzen.</p><button class="km-tap k13-ok">Weiter</button>`; el.querySelector('.k13-ok').addEventListener('click', () => { el.remove(); res(true); }); };
+      const next = () => { round++; nEl.textContent = round - 1; if (round > 3) { nEl.textContent = 3; finish(); return; } seq = []; for (let q = 0; q < 2 + round; q++) seq.push(Math.floor(Math.random() * 4)); play(); };
+      pads.forEach((b, i) => b.addEventListener('pointerdown', async e => { e.stopPropagation(); if (!listen || dead) return; b.classList.add('on'); Snd.play('pop'); setTimeout(() => b.classList.remove('on'), 160); if (seq[pos] !== i) { listen = false; Snd.play('nope'); el.querySelector('.km-sub').textContent = 'Nicht ganz. Hör noch einmal zu.'; play(); return; } pos++; if (pos >= seq.length) { listen = false; setTimeout(next, 500); } }));
+      el.querySelector('.k13-go').addEventListener('click', e => { e.target.remove(); next(); });
+      const sk = el.querySelector('.k13-skip'); if (sk) sk.addEventListener('click', () => { nEl.textContent = 3; finish(); });
+    });
+  }
+  if (WELT_TEST) (RPG.dbgGames = RPG.dbgGames || {}).liedGame = liedGame;
+
+  // ---------- Hilfen für Gespräche ----------
+  // Das Amulett macht ein Angebot: true = angenommen
+  async function angebot(host, lines, yes, no, dPlus, dMinus) {
+    const a = await RPG.ask(host, Object.assign({ cls: 'k13-amu', opts: [FL(yes), no] }, lines));
+    if (a === 0) { add(dPlus); return true; }
+    add(-dMinus); return false;
+  }
+  async function milestone(host) {
+    const R = st(), k = R.k13; if (!k || R.story !== 'frei' || k.ende) return;
+    const s = k.s || 0;
+    if (s >= 30 && !k.said.m30) { k.said.m30 = 1; save(); await RPG.talk(host, [HA('Du bist so anders in letzter Zeit … Alles in Ordnung?'), MI('Dein Fell schimmert so komisch. Violett. Ist das normal?'), HERO('Alles gut. Ich bin nur müde.')]); }
+    if (s >= 55 && !k.said.m55) { k.said.m55 = 1; k.fr = Math.max(0, (k.fr == null ? 3 : k.fr) - 1); save(); await RPG.talk(host, [FLI('Früher hast du gelacht, wenn ich Quatsch gemacht habe. Jetzt schaust du einfach durch mich hindurch.'), HA('Wir machen uns Sorgen um dich. Wirklich.')]); await RPG.narrate(host, ['Hafer, Mira und Flitz halten ein Stück mehr Abstand.']); }
+    if (s >= 80 && !k.said.m80) { k.said.m80 = 1; k.fr = Math.max(0, (k.fr == null ? 3 : k.fr) - 1); save(); await RPG.talk(host, [MI('Deine Augen sind so dunkel geworden.'), HA('Ich erkenne dich kaum wieder. Ich weiß nicht, ob wir dir weiter folgen können, wenn das so weitergeht.')]); await RPG.narrate(host, ['Etwas ist zerbrochen – leise, aber du hast es gespürt.']); }
+  }
+
+  // ---------- Auftakt (Schritt 0) ----------
+  async function kieselStart(api) {
+    const host = api.host, R = st(); if (R.k13 && R.k13.step >= 1) return kieselTalk(api);   // step 0 = nur angelegt (z. B. alter Stand), Auftakt trotzdem zeigen
+    const k = kk();
+    await RPG.narrate(host, ['Kapitel 13: Die Scherben des Amuletts', 'Ein paar Tage nach dem Fest. Lindenau ist ruhig geworden – fast zu ruhig.']);
+    await RPG.talk(host, [KI('Da bist du! Ich habe beim Aufräumen der Festung etwas gefunden. Hinter dem Thron, in einem Kehrbesen-Haufen.'), N('Kiesel öffnet ein kleines Säckchen. Darin liegen sieben Splitter, violett wie ein Gewitterhimmel. Sie zittern leise – und rutschen langsam aufeinander zu.'), KI('Ich hab versucht, sie wegzukehren. Sie kommen immer wieder zurück.'), LU('Zeig her … Das ist das Amulett. Nachtwinds Amulett. Es hat sich nicht zerstört. Es hat sich nur verteilt.'), LU('So ein Ding kann man nicht zerschlagen. Es wurde in der Ur-Schmiede geschmiedet, tief unter der Eishöhle im Norden. Nur dort kann man es für immer zur Ruhe bringen.')]);
+    const a = await RPG.ask(host, { who: S.horse.name || 'Du', look: 'held', t: 'Und wer bringt die Scherben dorthin?', opts: ['Ich trage sie. Ich war dabei, ich mache es zu Ende.', 'Können wir sie nicht einfach in den Fluss werfen?', 'Ist das nicht gefährlich?'] });
+    await RPG.talk(host, [LU(['Mutig. Aber du musst wissen: Das Amulett spricht. Es sucht sich jemanden, der zuhört.', 'Der Fluss würde sie nur tragen – bis sie ein anderer findet. Nein: zurück zur Esse. Aber bedenk: Das Amulett spricht.', 'Das ist es. Es flüstert, und es ist gut darin, Wünsche zu erfüllen. Das ist die Gefahr.'][a])]);
+    RPG.give('scherben');
+    await RPG.talk(host, [N('Du nimmst das Säckchen. Es ist warm.'), AM('… Endlich wieder ein Huf, der mich trägt.'), HERO('Da hat etwas geflüstert!'), LU('Du hörst es also schon. Hör nicht auf alles, was es sagt. Und sprich mit jemandem, wenn es zu laut wird.')]);
+    const yes = await angebot(host, { who: 'Das Amulett', look: AMUART, t: 'Ich will dir nur helfen. Im Kampf. Kein Wolf, kein Golem, keine Wache hält dich auf. Ein Wort von dir, und ich leihe dir meine Kraft.' }, 'Ja, zeig mir deine Kraft.', 'Nein. Ich brauche dich nicht.', 8, 0);
+    k.kraft = yes ? 1 : 0; save();
+    if (yes) await RPG.narrate(host, ['Neue Fähigkeit: Amulett-Kraft', 'Im Kampf, kostet nichts, ist sehr stark – aber jedes Mal wird das Flüstern lauter.', 'Etwas Violettes kribbelt in deinen Hufen.']);
+    else await RPG.talk(host, [AM('Wie du willst. Ich warte. Ich bin sehr geduldig.')]);
+    k.step = 1; const rw = RPG.reward({ xp: xl(0.4), coins: 100 }); save();
+    await RPG.talk(host, [LU('Ich habe in meinen Büchern gelesen: Die Ur-Schmiede ist mit einem Eis-Siegel verschlossen. Drei Zeichen öffnen es – Hammer, Mond und Lied.'), LU('Brandt am Schmiede-Pass kennt das Hammerzeichen. Melis im Moor das Mondzeichen. Und die Elfen im Elfenhain das Lied.'), KI('Und ich? Ich koche! Ich packe dir Hafersuppe ein, falls du Hunger bekommst.')]);
+    await RPG.narrate(host, ['Die Suche beginnt.', rw.join(' · ')]);
+  }
+  async function kieselTalk(api) {
+    const k = K(), host = api.host; if (!k) return;
+    if (k.ende === 'schatten') return RPG.talk(host, [KI('M-Majestät … Möchtet Ihr Hafersuppe? Ich habe sie extra heiß gemacht. Ihr müsst sie nicht essen!')]);
+    if (k.ende === 'licht') return RPG.talk(host, [KI('Das Amulett ist weg und die Suppe schmeckt endlich wieder nach Suppe! Ich bin der glücklichste Esel der Welt.')]);
+    if (!k.kOk && k.step >= 5 && k.d2 === 'nahm') return RPG.talk(host, [KI('Schon gut. Ich … bleibe lieber hinten. Ich bin nur ein Küchenesel.')]);
+    if (k.step <= 1) return RPG.talk(host, [KI('Ich habe Hafersuppe eingepackt. Und eine Ersatzkelle. Man kann nie wissen!')]);
+    return RPG.talk(host, [KI('Viel Glück! Und iss was zwischendurch.')]);
+  }
+
+  // ---------- Hinweise (Schritt 1): Brandt, Melis, Ilvana ----------
+  async function hinweis(api, who) {
+    const k = kk(), host = api.host, hs = k.h;
+    const done = () => { const n = (hs.b ? 1 : 0) + (hs.m ? 1 : 0) + (hs.i ? 1 : 0); if (n >= 3) { k.step = 2; const r = RPG.reward({ xp: xl(0.5), coins: 100 }); save(); return RPG.narrate(host, ['Alle drei Zeichen gesammelt!', 'Hammer, Mond und Lied. Jetzt zum Eisfall in der Eishöhle im Kalten Norden.', r.join(' · ')]); } return RPG.narrate(host, [`Zeichen gesammelt: ${n}/3`]); };
+    const mean = async (name, look, answers, reply) => {   // gemeine Antwort vom Amulett einflüstern lassen
+      const a = await RPG.ask(host, { who: name, look, t: reply, opts: answers });
+      return a;
+    };
+    if (who === 'b') {
+      await RPG.talk(host, [HERO('Brandt, ich brauche deine Hilfe. Das hier habe ich in der Festung gefunden.'), { who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Bei allen Amboss-Funken … Das ist Ur-Schmiede-Stahl. Meine Urgroßmutter hat Geschichten davon erzählt.' }, { who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Die erste Esse brannte unter dem Eis. Wer etwas dorthin bringt, muss das Hammerzeichen tragen – geschlagen auf dem Metall selbst.' }]);
+      const a = await mean('Schmied Brandt', RPG.BRANDT, ['Gern. Zeig mir, wie es geht.', FL('Mach schon, alter Mann. Ich hab keine Zeit.'), 'Du siehst müde aus. Soll ich dir einen Tee holen?'], 'Ich helfe dir. Aber du musst mit anpacken: Schlag im Takt auf den Amboss, wenn das Eisen glüht.');
+      if (a === 1) { add(8); await RPG.talk(host, [{ who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Wie bitte? … Na gut. Ich merke schon: Dieses Zeug da in deinem Säckchen hat Haare auf den Zähnen.' }]); }
+      else if (a === 2) { add(-6); await RPG.talk(host, [{ who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Tee? Hahaha! Du bist ein guter Kerl. Das vergesse ich nicht.' }]); } else add(-2);
+      let ok = false; for (let i = 0; i < 3 && !ok; i++) { ok = await RPG.beatGame(host, { title: 'Das Hammerzeichen', sub: 'Schlag im Takt: Tippe im grünen Feld!', hits: 3, speed: 1.0, kind: 'amboss' }); if (!ok) await RPG.talk(host, [{ who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Nicht so hastig! Nochmal. Das Eisen wird nicht kalt.' }]); }
+      if (!ok) { await RPG.talk(host, [{ who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Komm wieder, wenn du ausgeruht bist. Das Eisen läuft nicht weg.' }]); return; }
+      hs.b = 1; RPG.give('k13_hammer'); save();
+      await RPG.talk(host, [{ who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Da! Das Hammerzeichen. Es brennt sich in die Scherben ein und öffnet das Siegel. Und noch etwas: Ein Schmied gibt, was er hat, nicht, was er sich nimmt. Denk daran.' }]);
+      await done(); return;
+    }
+    if (who === 'm') {
+      await RPG.talk(host, [HERO('Melis, die Scherben flüstern. Ich weiß nicht, was ich tun soll.'), { who: 'Druidin Melis', look: RPG.MELIS, t: 'Ich höre es, sogar von hier. Das Amulett nährt sich von Wut, von Gier und von Lügen.' }, { who: 'Druidin Melis', look: RPG.MELIS, t: 'Aber es wird leiser, wenn du Gutes tust: ehrlich bist, teilst, anderen hilfst. Je lauter es wird, desto mehr trägt es dich – und desto weniger du dich selbst.' }, { who: 'Druidin Melis', look: RPG.MELIS, t: 'Dein Pony wird es dir zeigen: ein violetter Schimmer im Fell, dunkle Augen. Achte darauf. Und auf deine Freunde. Sie sehen es zuerst.' }]);
+      const a = await mean('Druidin Melis', RPG.MELIS, ['Ich werde ehrlich sein. Auch zu mir selbst.', FL('Das Amulett macht mich stark. Ich brauche keinen Rat.'), 'Und wenn ich es nicht schaffe?'], 'Für das Mondzeichen musst du ruhig werden. Atme mit dem Moor – langsam, im Takt.');
+      if (a === 1) { add(8); await RPG.talk(host, [{ who: 'Druidin Melis', look: RPG.MELIS, t: 'So spricht es aus dir, nicht du. … Hör mir zu, bevor das Moor dich nicht mehr erreicht.' }]); }
+      else if (a === 0) add(-6); else { add(-3); await RPG.talk(host, [{ who: 'Druidin Melis', look: RPG.MELIS, t: 'Dann hast du Freunde. Ruf sie. Das ist keine Schwäche – das ist die einzige Art, wie es geht.' }]); }
+      let ok = false; for (let i = 0; i < 3 && !ok; i++) { ok = await RPG.beatGame(host, { title: 'Das Mondzeichen', sub: 'Atme mit dem Moor: Tippe im grünen Feld!', hits: 3, speed: 0.9, kind: 'balg' }); if (!ok) await RPG.talk(host, [{ who: 'Druidin Melis', look: RPG.MELIS, t: 'Langsamer. Atme ein … und aus. Noch einmal.' }]); }
+      if (!ok) { await RPG.talk(host, [{ who: 'Druidin Melis', look: RPG.MELIS, t: 'Komm wieder, wenn der Wind ruhiger ist. Das Moor wartet.' }]); return; }
+      hs.m = 1; RPG.give('k13_mond'); save();
+      await RPG.talk(host, [{ who: 'Druidin Melis', look: RPG.MELIS, t: 'Hier, der Ruhestein. Er ist kühl. Wenn das Flüstern zu laut wird, halte ihn fest.' }]);
+      await done(); return;
+    }
+    if (who === 'i') {
+      const IL = t => ({ who: 'Königin Ilvana', look: ILV, t });
+      await RPG.talk(host, [IL('Ein Pony mit einem Stück vom Schattenglanz … Ich spüre es bis in die Wurzeln des Mutterbaums.'), IL('Das Lied der Ur-Schmiede kennen nur wir. Die Ahnen haben es den Elfen anvertraut: Es hält das Eis des Siegels still, wenn man es singt.')]);
+      const a = await mean('Königin Ilvana', ILV, ['Ich höre zu. Ich will es richtig lernen.', FL('Elfen reden immer so geschwollen. Sing einfach.'), 'Danke, dass ihr uns helft.'], 'Du musst es nur nachspielen, Ton für Ton. Hör genau hin: Vier Töne, drei Runden.');
+      if (a === 1) { add(8); await RPG.talk(host, [IL('Hm. Das war nicht deine Stimme. Ich will sie zurückhören, bevor du gehst.')]); } else if (a === 0) add(-4); else add(-3);
+      const ok = await liedGame(host); if (!ok) return;
+      hs.i = 1; RPG.give('k13_lied'); save();
+      await RPG.talk(host, [IL('Das war schön. Behalte es im Herzen. Und denk daran: Elfen vergessen nichts – weder eine Freundlichkeit noch eine Grobheit.')]);
+      await done(); return;
+    }
+  }
+  // Abkürzung: das Amulett schlägt vor, sich die Zeichen zu sparen
+  async function kurzerWeg(host) {
+    const k = kk(); if (k.kurz != null) return;
+    const yes = await angebot(host, { who: 'Das Amulett', look: AMUART, t: 'Das dauert viel zu lange. Ich bin dort entstanden – ich kenne den Weg. Ich zeige dir den kurzen. Keine Zeichen, keine Fragerei.' }, 'Ja, zeig mir den kurzen Weg.', 'Nein. Wir machen es richtig.', 22, 4);
+    k.kurz = yes ? 1 : 0;
+    if (yes) { k.h.b = k.h.m = k.h.i = 1; k.step = 2; save(); await RPG.narrate(host, ['Das Amulett nimmt dir die Arbeit ab.', 'Du spürst, wie es sich irgendwo im Norden an das Eis wendet.', 'Das Flüstern wird lauter.']); }
+    else { save(); await gutTat(host); }
+  }
+
+  // ---------- Siegel am Eisfall (Schritt 2) ----------
+  async function siegel(api) {
+    const k = K(); if (!k || k.step !== 2) return null; const host = api.host;
+    if (k.kurz) {
+      await RPG.talk(host, [N('Du stehst vor einer Wand aus uraltem Eis. Drei Mulden sind darin – leer.'), AM('Zeichen? Pah. Ich bin älter als dieses Eis.'), N('Das Eis beginnt zu schwitzen. Dann schmilzt es, Tropfen für Tropfen, bis ein dunkler Torbogen offen vor dir liegt. Dahinter glimmt Hitze.')]);
+    } else {
+      await RPG.talk(host, [N('Vor dir eine Wand aus uraltem Eis. Drei Mulden sind darin: eine Hammerform, ein Halbmond und eine kleine Note.'), N('Du legst das Hammerzeichen ein. Dann den Ruhestein. Zuletzt summst du das Elfenlied.'), N('Das Eis seufzt. Es wird klar wie Glas – und dann schmilzt es lautlos weg. Ein Torbogen aus Eis und alter Glut liegt offen.')]);
+      for (const id of ['k13_hammer', 'k13_mond', 'k13_lied']) RPG.takeIt(id);
+    }
+    k.step = 3; const r = RPG.reward({ xp: xl(0.4), coins: 80 }); save();
+    await RPG.narrate(host, ['Das Tor zur Ur-Schmiede ist offen.', r.join(' · '), 'Ab hier gibt es keine Rast-Scheune mehr. Ruh dich vorher aus.']);
+    return null;
+  }
+
+  // ---------- Entscheidung 1: besiegter Gegner ----------
+  async function entscheidung1(api) {
+    const k = kk(), host = api.host;
+    await RPG.talk(host, [N('Der Hüter sinkt auf ein Knie. Das Feuer in seinem Visier flackert.'), { who: 'Hüter Hammerhuf', look: WART, t: 'Gut gekämpft. Ich bewache diese Halle seit tausend Wintern. Und niemand hat mir je … zugehört.' }, AM('Sein Funke. Nimm ihn dir. Das ist mehr Kraft, als zehn Tränke dir geben könnten. Er braucht ihn doch nicht mehr.')]);
+    const a = await RPG.ask(host, { who: 'Hüter Hammerhuf', look: WART, cls: 'k13-amu', t: 'Mein Funke wird schwächer. Entweder du hilfst mir, oder du nimmst ihn dir …', opts: ['Ihm einen Funken Mut geben und ihn weiterziehen lassen', FL('Seine Kraft dem Amulett geben')] });
+    if (a === 0) {
+      k.d1 = 'rescue'; const h = add(-10); const r = RPG.reward({ xp: xl(0.3), pot: 'heil' }); save();
+      await RPG.talk(host, [N('Du gibst Hammerhuf, was du hast: ein ruhiges Wort und einen Schluck Wasser aus deiner Tasche. Das Feuer in seinem Visier wird wieder warm und gleichmäßig.'), { who: 'Hüter Hammerhuf', look: WART, t: 'Danke. Ich gehe zur Esse und hüte sie, wie früher. Wenn du sie brauchst … ich bin da.' }, AM('Dummer Hüter. Dummer … Pony.')]);
+      await RPG.narrate(host, [h, r.join(' · ')]);
+    } else {
+      k.d1 = 'absorb'; const h = add(18); k.macht = (k.macht || 0) + 1; const r = RPG.reward({ xp: xl(0.45), coins: k.got.d1c ? 0 : 120, gear: ['amulett', 3, 'boese'] }); k.got.d1c = 1; save();
+      await RPG.talk(host, [N('Du hältst die Scherben hoch. Ein Strom aus Glut fließt aus dem Hüter in das Amulett. Das Licht in seinem Visier erlischt. Die Rüstung steht still, leer und kalt.'), AM('Ahh … besser. Viel besser. Siehst du? So einfach ist das.')]);
+      await RPG.narrate(host, [h, 'Du fühlst dich stärker. Die Rüstung des Hüters bleibt hier, einsam und still.', r.join(' · ')]);
+    }
+    k.step = 4; save();
+  }
+
+  // ---------- Das Treffen im Eisgang (Schritt 4): Entscheidungen 2 und 3 ----------
+  async function treff(api) {
+    const k = K(); if (!k || k.step !== 4 || k.treff) return null; k.treff = 1; save(); const host = api.host;
+    await RPG.narrate(host, ['Hufe im Eisgang.', 'Jemand ist dir gefolgt.']);
+    await RPG.talk(host, [O('Du dachtest, du gehst allein? Lumina hat mir alles erzählt. Und eine Spur im Schnee ist leicht zu finden.'), KI('Ich auch! Ich habe Hafersuppe dabei. In einem Glas. Falls die Ur-Schmiede kalt ist.'), O('Ich bleibe bei dir. Egal, was das Amulett sagt.')]);
+    // Entscheidung 2: Kiesel und die Scherbe
+    await RPG.talk(host, [N('Kiesel stolpert auf dem Eis. Das Säckchen rutscht dir aus dem Huf, und eine einzelne Scherbe schliddert über den Boden – direkt vor Kiesels Hufe.'), N('Er hebt sie auf. Violettes Licht huscht über sein Gesicht.'), AM('Kleiner Esel. Wie stark du sein könntest. Niemand würde dich je wieder „nur den Küchenesel“ nennen.'), KI('Sie … singt. Sie sagt, ich könnte … ich könnte …')]);
+    const b = await RPG.ask(host, { who: 'Kiesel', look: KIES, t: 'Ich glaube, ich will sie behalten. Nur kurz. Gibst du … gibst du sie mir?', opts: ['Kiesel, ich vertraue dir. Behalte sie, solange du brauchst, und lass sie los, wenn du kannst.', FL('Gib sie sofort her!')] });
+    if (b === 0) {
+      k.kOk = 1; k.d2 = 'liess'; const h = add(-6); save();
+      await RPG.talk(host, [N('Kiesel zittert. Er hält die Scherbe fest und starrt sie an. Eine Weile ist es ganz still.'), KI('Ich lege sie zurück. Weil du … weil du mir vertraut hast. Das ist stärker als das Lied.'), N('Er legt die Scherbe behutsam in das Säckchen und atmet aus.'), O('Gut gemacht, Kiesel.')]);
+      await RPG.narrate(host, [h]);
+    } else {
+      k.kOk = 0; k.d2 = 'nahm'; const h = add(15); save();
+      await RPG.talk(host, [N('Du drängst Kiesel zur Seite, und die Scherbe springt in deine Hufe. Kiesel setzt sich auf das kalte Eis. Er sagt nichts.'), KI('Schon gut. Ich … bleibe lieber hinten. Ich bin ja nur ein Küchenesel.'), O('Das war nicht nötig. Er hätte sie dir gegeben.'), AM('Siehst du? Es geht auch ohne all die Worte.')]);
+      await RPG.narrate(host, [h]);
+    }
+    // Entscheidung 3: Ostwind ehrlich?
+    await RPG.talk(host, [O('Komm mal kurz. Nur wir zwei.'), N('Ostwind führt dich ein Stück den Gang entlang. Ihr Atem steigt in kleinen Wolken auf.')]);
+    const c = await RPG.ask(host, { who: 'Ostwind', look: OST, t: 'Ich muss es wissen. Mein Bruder hat damals genauso angefangen: erst ein Flüstern, dann Schweigen. Ruft das Amulett dich?', opts: ['Ja. Es ruft mich, auch jetzt. Bleib bitte bei mir.', 'Nein, alles gut. Mach dir keine Sorgen.', FL('Das geht dich nichts an.')] });
+    if (c === 0) { k.ostOk = 1; k.d3 = 'ehrlich'; const h = add(-10); save(); await RPG.talk(host, [O('Danke. Danke, dass du es sagst. Du bist nicht allein damit. Wir halten dich fest – wenn du uns lässt.'), N('Ostwind legt kurz die Stirn an deine.')]); await RPG.narrate(host, [h]); }
+    else if (c === 1) { k.ostOk = 0; k.d3 = 'luege'; const h = add(8); save(); await RPG.talk(host, [O('Okay.'), N('Ostwind sieht dich lange an. Ihre Augen sagen etwas anderes als ihr Mund.')]); await RPG.narrate(host, [h]); }
+    else { k.ostOk = 0; k.d3 = 'grob'; const h = add(12); save(); await RPG.talk(host, [O('… Gut.'), N('Ostwind dreht sich um und geht zurück zu Kiesel. Sie schaut nicht mehr nach dir.')]); await RPG.narrate(host, [h]); }
+    k.step = 5; const r = RPG.reward({ xp: xl(0.35) }); save();
+    await RPG.narrate(host, ['Weiter nach Süden: Eine Brücke über einen Lavastrom.', r.join(' · ')]);
+    return null;
+  }
+
+  // ---------- Lavabrücke (Schritt 5) ----------
+  async function hebel(api) {
+    const k = K(); if (!k || k.step < 5 || k.kuehl) return null; const host = api.host;
+    await RPG.talk(host, [N('Ein alter Blasebalg aus Eisen, an einem Hebel. Von hier aus lässt sich kalte Luft in den Lavagang leiten. Das Feuer auf der Brücke würde sich legen.')]);
+    const yes = await angebot(host, { who: 'Das Amulett', look: AMUART, t: 'Blasebalg? Mühsam! Ich schütze dich vor der Glut. Lauf einfach durch die Flammen. Ich halte sie von dir fern.' }, 'Ja, schütz mich. Das geht schneller.', 'Nein. Wir machen es richtig.', 12, 3);
+    if (yes) { k.kuehl = 1; save(); await RPG.narrate(host, ['Die Flammen weichen vor dir zurück – aber nur vor dir. Hinter dir züngeln sie weiter.', 'Das Flüstern wird lauter.']); return checkBruecke(api); }
+    await gutTat(host);
+    let ok = false; for (let i = 0; i < 3 && !ok; i++) { ok = await RPG.beatGame(host, { title: 'Der Eis-Blasebalg', sub: 'Pump im Takt: Tippe im grünen Feld!', hits: 4, speed: 1.1, kind: 'balg' }); if (!ok) await RPG.talk(host, [O('Nicht aufgeben! Nochmal, im Takt!')]); }
+    if (!ok) return 'Der Blasebalg klemmt. Versuch es später noch einmal.';
+    k.kuehl = 1; save(); await RPG.narrate(host, ['Ein Schwall kalter Luft fegt durch den Gang.', 'Dampf zischt – und die Flammen auf der Brücke erlöschen, eine nach der anderen.']);
+    return checkBruecke(api);
+  }
+  async function checkBruecke(api) {
+    const k = K(); if (!k || k.step !== 5 || !k.kuehl || !D('k13w2')) return null;
+    k.step = 6; const r = RPG.reward({ xp: xl(0.4), coins: 80 }); save();
+    await RPG.narrate(api.host, ['Der Weg über die Brücke ist frei.', r.join(' · '), 'Dahinter liegt die große Schmiedehalle.']);
+    return null;
+  }
+
+  // ---------- Die Esse (Schritt 7) – Speicherpunkt, Entscheidung 4 ----------
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const seen = e => { S.k13seen = S.k13seen && typeof S.k13seen === 'object' ? S.k13seen : {}; if (!S.k13seen[e]) S.k13seen[e] = Date.now(); };
+  async function esseScene(api) {
+    const R = st(), k = kk(), host = api.host; if (k.step !== 7) return null;
+    if (k.dec === 'schatten') return finaleSchatten(api);
+    await RPG.narrate(host, ['Die Esse der Ur-Schmiede', 'Eine Flamme so hoch wie ein Stall. Rund um die Glut liegen uralte Hammerzeichen im Boden.', 'Hier wurde das Amulett geschmiedet. Hier endet es.']);
+    await milestone(host);   // Freunde reagieren auf den aktuellen Stand der Schattenleiste, bevor gezählt wird, wer hinter dir steht
+    S.k13save = clone(st()); save();   // SPEICHERPUNKT: kompletter Abenteuer-Zustand (Münzen und Tamagotchi-Werte liegen außerhalb)
+    await RPG.narrate(host, ['Dein Weg bis hierher ist festgehalten.', 'Später kannst du am Ahnenstein in Lindenau hierher zurückkehren und das andere Ende erleben.']);
+    const hp = helpers(), high = sch() >= 70, can = !high || hp.length >= 2;
+    const L1 = [];
+    if (k.ostOk) L1.push(O('Ich bin hier. Egal, was du entscheidest – ich halte deinen Huf.')); else if (k.d3) L1.push(O('Ich bin hier. Auch wenn du mir nicht alles gesagt hast.'));
+    if (k.kOk) L1.push(KI('Und ich! Ich zittere zwar. Aber ich bin da.')); else L1.push(KI('… Ich stehe hier hinten. Nur zur Sicherheit.'));
+    if ((k.fr == null ? 3 : k.fr) >= 2) L1.push(HA('Wir drei sind auch da. Wir lassen dich nicht allein.'), FLI('Ich hab sogar Quatsch mitgebracht, falls es zu ernst wird.')); else L1.push(N('Hafer, Mira und Flitz stehen etwas abseits. Sie schauen dich nicht an.'));
+    if (k.d1 === 'rescue') L1.push({ who: 'Hüter Hammerhuf', look: WART, t: 'Die Esse kennt mich. Wenn du das Amulett hineinlegst, helfe ich ihr, richtig zu brennen.' });
+    await RPG.talk(host, L1);
+    if (high && !can) await RPG.narrate(host, ['Deine Hufe zittern.', 'Hinter dir ist es ziemlich still.']);
+    else if (high) await RPG.narrate(host, ['Deine Hufe zittern.', 'Aber hinter dir stehen Freunde. Das gibt dir Kraft.']);
+    await RPG.talk(host, [AM('Leg mich an. Nur ein Mal. Dann muss sich nie wieder jemand fürchten – weil alle uns fürchten. Das ist dasselbe.')]);
+    const a = await RPG.ask(host, { who: 'Die Esse', t: 'Das Amulett zittert in deinen Hufen, Splitter an Splitter. Vor dir glüht die Esse. Was tust du?', opts: ['Das Amulett ins Feuer werfen', FL('Das Amulett anlegen')] });
+    if (a === 1) { k.dec = 'schatten'; save(); return anlegen(api); }
+    if (!can) {
+      k.dec = 'schatten'; k.zwang = 1; save();
+      await RPG.talk(host, [N('Du hebst die Scherben, um sie in die Flammen zu werfen. Deine Hufe gehorchen nicht. Sie ziehen sich an deine Brust.'), AM('Siehst du? Niemand hält dich. Es bleibt nur ein Weg.'), N('Deine Beine bewegen sich von selbst. Das Violett steigt dir ins Gesicht.')]);
+      return anlegen(api, true);
+    }
+    return werfen(api, hp);
+  }
+  async function werfen(api, hp) {
+    const k = kk(), host = api.host, R = st();
+    await RPG.talk(host, [AM('Nein! Tu es nicht! Ich bin doch dein Freund! Ich habe dir nie wehgetan!'), N(hp.length ? `${hp.join(', ')} legen die Hufe auf deine Schulter. Du holst Luft.` : 'Du holst tief Luft. Ganz allein.')]);
+    let ok = false; const easy = hp.length >= 2; for (let i = 0; i < 6 && !ok; i++) { ok = await RPG.beatGame(host, { title: 'Die Esse anfachen', sub: 'Pump die Glut an, bis sie weiß glüht: Tippe im grünen Feld!', hits: easy ? 3 : 4, speed: easy ? 0.95 : 1.1, kind: 'balg' }); if (!ok) await RPG.talk(host, [AM('Hör auf. Du schaffst es nicht.'), O('Doch. Nochmal. Ich bin hier.')]); }
+    if (!ok) return 'Die Esse ist noch nicht heiß genug. Versuch es noch einmal.';
+    await RPG.narrate(host, ['Die Flamme wird weiß.', 'Du wirfst die Scherben hinein.']);
+    await RPG.talk(host, [AM('… Ich war doch nur ein Wunsch. Ein Wunsch, stark zu sein. Warum ist das so schlimm?'), HERO('Es ist nicht schlimm, stark sein zu wollen. Aber nicht so.'), AM('… Dann … leb wohl.'), N('Das Violett wird weiß, dann golden. Das Amulett verglüht, Splitter für Splitter, und nichts bleibt zurück als Wärme.')]);
+    await RPG.talk(host, [N('Aus dem Feuer steigen sanfte Gestalten auf. Ponys aus Licht, mit Mähnen wie Glut. Die Ahnen.'), { who: 'Ahnin Morgenrot', look: AHN1, t: 'Wir haben dieses Feuer vor langer Zeit entzündet, um das Amulett zu halten. Es hat zu lange gebrannt.' }, { who: 'Ahn Eisenbart', look: AHN2, t: 'Du hast es losgelassen, obwohl es dir Macht angeboten hat. Das kann nicht jeder.' }, { who: 'Ahnin Morgenrot', look: AHN1, t: 'Nimm unseren Segen. Er macht dich nicht unbesiegbar – nur ein kleines bisschen mutiger. Und deine Mähne soll leuchten, wie das Licht, das du gewählt hast.' }]);
+    k.ende = 'licht'; k.step = 8; RPG.takeIt('scherben'); RPG.give('ahnensegen'); seen('licht');
+    const first = !k.got.coinsL; k.got.coinsL = 1;
+    const r = RPG.reward({ xp: xl(1.0), coins: first && !(S.k13seen && S.k13seen.paid_licht) ? 400 : 0, gear: ['amulett', 4, 'boese'] });
+    if (S.k13seen) S.k13seen.paid_licht = 1; save();
+    await RPG.narrate(host, ['Das Licht-Ende', r.join(' · ') + ' · Ahnen-Segen', 'Deine Mähne schimmert golden. In Lindenau wartet ein Fest.']);
+    api.busy(false);
+    await api.place('heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46);
+    return null;
+  }
+  async function anlegen(api, forced) {
+    const k = kk(), host = api.host;
+    if (!forced) await RPG.talk(host, [AM('Ja … Ja! Endlich.')]);
+    await RPG.narrate(host, ['Die Scherben fliegen aus deinen Hufen.', 'Sie fügen sich zusammen – zu einem Amulett, so dunkel wie ein Gewitterhimmel.', 'Es legt sich um deinen Hals. Es ist angenehm warm.']);
+    await RPG.talk(host, [N('Deine Augen werden dunkel. Dein Fell schimmert violett, bis zur Mähnenspitze. Dir ist, als hättest du das schon immer gewollt.'), O('Nein … Das bist nicht du.'), KI('Bitte! Bitte nimm es ab!'), HERO('Ihr versteht das nicht. Ich bin jetzt stark genug, dass niemand sich je wieder fürchten muss.'), AM('… Außer vor dir. Aber das ist ja dasselbe.'), N('Hafer, Mira und Flitz treten zur Seite. Hafer weint leise. Sie halten sich im Hintergrund.')]);
+    k.verw = 1; save();
+    return finaleSchatten(api);
+  }
+  async function finaleSchatten(api) {
+    const R = st(), k = kk(), host = api.host; api.busy(true);
+    if (!k.fl) {
+      k.fl = 1; save();
+      await RPG.talk(host, [N('Hufschläge im Eisgang. Jemand kommt.'), NWL('Ich kenne dieses Violett. Ich weiß, wie es sich anfühlt: erst warm, dann still. Gib es her. Ich hole dich zurück, so wie du mich geholt hast.'), O('Nachtwind! Du solltest nicht hier sein!'), NWL('Ich war hier. Genau hier, nur woanders. Ich lasse nicht zu, dass noch jemand das erlebt.'), HERO('Dann bist du im Weg.'), AM('Zeig es ihnen.'), N('Aus den Splittern des Amuletts lösen sich zwei Schatten und stellen sich neben dich: Schattengestalten aus Rauch und Eis. Sie bewegen sich, wie du es willst.')]);
+    } else await RPG.talk(host, [N('Nachtwind und Ostwind stehen wieder vor dir, erschöpft, aber entschlossen.'), AM('Noch einmal. Diesmal richtig.')]);
+    const party = [RPG.heroUnit({ full: true })];
+    party.push(RPG.guestUnit({ id: 'schatten1', name: 'Schattenreiter', breed: 'friese', coat: 'rappe', mane: 'lila', cls: 'krieger', lvl: 49 }), RPG.guestUnit({ id: 'schatten2', name: 'Schattenseherin', breed: 'araber', coat: 'rappe', mane: 'lila', cls: 'druide', lvl: 49 }));
+    const r = await RPG.fight({ host, party, scene: api.scene(), music: RPG.fightMusic('urschmiede', true), title: 'Nachtwind und Ostwind', rewards: false, intro: 'Rollen vertauscht: Diesmal bist du der Maskierte. Keiner will dem anderen wehtun.', enemies: [{ key: 'nachtwind13', lvl: 50 }, { key: 'ostwind13', lvl: 49 }],
+      script: { noDeath: false, afterEnemy: async round => {
+        if (round === 2) await RPG.talk(host, [O('Erinnerst du dich? Der Apfelbaum hinter unserem Haus. Die Wette, wer zuerst oben ist.'), HERO('… Ich … hab nicht geschummelt.')]);
+        if (round === 4) await RPG.talk(host, [NWL('Kleiner Sturm. Hörst du mich überhaupt noch?'), AM('Nicht zuhören. Weiter.')]);
+      } } });
+    if (r.result !== 'win') { R.hp = {}; save(); await RPG.narrate(host, ['Du wachst in der Rast-Scheune wieder auf.', 'Nachtwind und Ostwind warten an der Esse. Du bist beim nächsten Mal bereit.']); api.busy(false); await api.toRest(); return null; }
+    await RPG.talk(host, [N('Nachtwind sinkt auf die Hufe. Ostwind hält ihn fest. Keiner ist verletzt – sie sind einfach … erschöpft. Traurig.'), NWL('Ich wollte dich holen. Ich konnte es nicht.'), O('Wir kommen wieder. Irgendwann. Wenn du uns lässt.'), N('Ein kalter Nebel steigt aus dem Boden. Als er sich lichtet, sind die beiden fort.'), AM('Siehst du? Jetzt gehört dir alles. Die Welt. Das Eis. Die Stille.')]);
+    k.ende = 'schatten'; k.step = 8; RPG.takeIt('scherben'); RPG.give('schattenmacht'); k.macht = (k.macht || 0) + 2; seen('schatten');
+    const gb = ({ magier: 'stoff', druide: 'stoff', bogen: 'leder', krieger: 'platte', barbar: 'platte' })[R.cls] || 'leder';
+    const rar = RPG.makeGear(gb, Math.max(3, R.lvl), 4, 'boese'); rar.name = 'Schattenrüstung'; R.gear = R.gear || []; R.gear.push(rar);
+    const first = !k.got.coinsS && !(S.k13seen && S.k13seen.paid_schatten); k.got.coinsS = 1; if (S.k13seen) S.k13seen.paid_schatten = 1;
+    const rw = RPG.reward({ xp: xl(1.0), coins: first ? 300 : 0 }); save();
+    await RPG.narrate(host, ['Das Schatten-Ende', rw.join(' · ') + ' · Schattenrüstung · Amulett-Kraft bleibt dir für immer', 'Dein Fell schimmert violett. Und man nennt dich jetzt Schattenkönig oder Schattenkönigin.']);
+    await RPG.narrate(host, ['DER SCHATTENKÖNIG', 'Ein Pferdespiel für Alea', 'Du hast gewählt – und die Welt hat es gehört.', 'Lindenau ist still geworden. Aber irgendwo in der Ferne brennt noch ein kleines Licht und wartet.', 'Der Ahnenstein in Lindenau erinnert sich an die Esse.', 'ENDE – oder vielleicht doch nicht?']);
+    k.step = 9; save();
+    api.busy(false);
+    await api.place('heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46);
+    return null;
+  }
+
+  // ---------- Fest in Lindenau (Licht-Ende) und Abspann ----------
+  async function festTalk(api) {
+    const k = K(), host = api.host; if (!k || k.ende !== 'licht' || k.step !== 8) return false;
+    await RPG.narrate(host, ['Das Dankesfest', 'Abends brennen überall in Lindenau Lichter – goldene, wie das Feuer der Ahnen. Aus allen Ecken des Königreichs sind Gäste gekommen.']);
+    await RPG.talk(host, [NWL('Als das Amulett verglühte, habe ich es gespürt: ein kleines Ziehen im Herzen. Und dann Ruhe. Zum ersten Mal seit langer Zeit.'), O('Mein Bruder schläft seit Tagen so gut wie ein Fohlen.'), KI('Und ich habe die Festsuppe gekocht. Mit dem Rezept aus der Küche der Festung! Nur ohne Schattenpfeffer.'), LU('Meine Magier haben alle Bücher über das Amulett verbrannt. Aus Respekt. Und aus Vorsicht.'), { who: 'Königin Ilvana', look: ILV, t: 'Die Ahnen haben uns im Traum besucht. Sie lassen dir ausrichten: Das Licht gehört dem, der es teilt.' }, { who: 'Schmied Brandt', look: RPG.BRANDT, t: 'Ein Hammerzeichen an die Wand, ein Fass Met auf den Tisch. So gehört sich das!' }]);
+    const a = await RPG.ask(host, { who: 'Nachtwind', look: NW, t: 'Alle schauen dich an. Sagst du ein paar Worte?', opts: ['Auf die Freunde, die uns festgehalten haben!', 'Auf das Licht – und auf alles, was man loslassen muss.', 'Auf die Hafersuppe! ;)'] });
+    await RPG.talk(host, [{ who: 'Alle', t: ['„Auf die Freunde!“ Alle heben ihre Becher. Über Lindenau tanzen goldene Funken.', '„Auf das Licht!“ Es wird ganz still, und dann jubelt das ganze Dorf.', '„Auf die Hafersuppe!“ Alle lachen so laut, dass die Hühner davonflattern.'][a] }]);
+    k.step = 9; save();
+    const r = RPG.reward({ xp: xl(0.5), coins: 0 }); save();
+    await RPG.narrate(host, ['Kapitel 13 abgeschlossen', r.join(' · '), 'Die Ahnen wachen über das Königreich.']);
+    await RPG.narrate(host, ['DIE SCHERBEN DES AMULETTS', 'Ein Pferdespiel für Alea', 'Du hast das Amulett nicht besiegt. Du hast es losgelassen.', 'Das ist die schwerste Heldentat von allen.', 'Mit Pony-Herz gemacht, für dich.', 'ENDE – und doch erst der Anfang.']);
+    await anderesEnde(api);
+    return true;
+  }
+  // ---------- Speicherpunkt: Rückkehr zur Esse ----------
+  async function anderesEnde(api) {
+    const host = api.host, k = K(); if (!k || !k.ende) return;
+    const a = await RPG.ask(host, { who: 'Der Ahnenstein', t: 'Der Stein leuchtet leise. Er erinnert sich an die Esse und an alles, was du dort entschieden hast. Willst du dorthin zurückkehren und das andere Ende erleben?', opts: ['Zurück zur Esse – das andere Ende erleben', 'Nein, so soll es bleiben'] });
+    if (a !== 0) return;
+    if (!S.k13save || typeof S.k13save !== 'object') { await RPG.narrate(host, ['Der Stein bleibt still.', 'In diesem Spielstand wurde der Moment an der Esse nicht festgehalten. Er ist nicht mehr zu erreichen.']); return; }
+    const b = await RPG.ask(host, { who: 'Der Ahnenstein', t: 'Alles, was nach der Esse geschah, wird zurückgenommen: Belohnungen, Titel, Fortschritt dieses Endes. Deine Münzen und dein Pony bleiben, wie sie sind. Das Andenken an dieses Ende bleibt für immer. Wirklich zurück?', opts: ['Ja, zurück zur Esse', 'Doch lieber nicht'] });
+    if (b !== 0) return;
+    S.rpg = clone(S.k13save); save();
+    await RPG.narrate(host, ['Das Licht des Steins umhüllt dich.', 'Du stehst wieder an der Esse.']);
+    api.busy(false);
+    await api.place('urschmiede', ESSE[0], ESSE[1] + 4.5);
+  }
+  const ESSE = [86, 70];
+  const kiesel7 = () => RPG.when('k7ki:2-9');   // Kiesel aus Kapitel 7 wohnt in Lindenau
+
+  // ---------- Nebenaufgaben ----------
+  const sideMark = id => {
+    const sd = side();
+    if (id === 'k13tilde') return (sd.k13tilde || 0) === 0 ? '!' : sd.k13tilde === 2 ? '?' : '';
+    if (id === 'k13linchen') return (sd.k13linchen || 0) === 0 ? '!' : sd.k13linchen === 3 ? '?' : '';
+    if (id === 'k13frost') return (sd.k13frost || 0) === 0 ? '!' : '';
+    if (id === 'k13bolzen') return (sd.k13bolzen || 0) === 0 ? '!' : '';
+    if (id === 'k13quaki' || id === 'k13torfi') return (sd.k13moor || 0) === 0 ? '!' : '';
+    return '';
+  };
+  async function sideTalk13(api, id) {
+    const k = kk(), sd = side(), host = api.host;
+    if (id === 'k13tilde') {
+      const P = t => ({ who: 'Tilde', look: TILD, t }), s = sd.k13tilde || 0;
+      if (s === 0) { await RPG.talk(host, [P('Hast du kurz Zeit? Wir sammeln für das neue Mühlendach, seit dem Fest. Und gestern ist der Beutel mit der Kasse verschwunden!'), P('Wenn du ihn irgendwo im Dorf findest … bring ihn bitte zurück. Es sind alle Münzen aus der Spendendose drin.')]); sd.k13tilde = 1; save(); return; }
+      if (s === 1) return RPG.talk(host, [P('Der Beutel ist braun und hat einen gelben Faden. Schau mal um die Dorfmitte herum.')]);
+      if (s === 2) { sd.k13tilde = 3; friend(); const h = add(-8); const r = RPG.reward({ xp: xl(0.3), coins: 80, gear: ['hufeisen', 3, 'heimat'] }); save(); await RPG.talk(host, [P('Der Beutel! Alle Münzen sind drin! Ach, wie ehrlich du bist. Das Dach kann gebaut werden!'), P('Hier, ein Finderlohn – und ein Hufeisen von meinem Vater.')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Die Kasse für das Mühlendach', h, r.join(' · ')]); return; }
+      if (s === 3) return RPG.talk(host, [P('Das Mühlendach wird fertig! Dank dir.')]);
+      return RPG.talk(host, [P('Der Beutel ist nie aufgetaucht … Wir sammeln einfach nochmal. Es dauert eben länger.')]);
+    }
+    if (id === 'k13linchen') {
+      const P = t => ({ who: 'Linchen', look: LINC, t }), s = sd.k13linchen || 0;
+      if (s === 0 || s === 3 && k.lie) {
+        const first = s === 0;
+        await RPG.talk(host, [P(first ? 'Du leuchtest! In deiner Tasche! Violett! Was ist das?' : 'Du hast gesagt, es ist nichts. Aber es leuchtet immer noch. Stimmt das wirklich?')]);
+        const a = await RPG.ask(host, { who: 'Linchen', look: LINC, t: 'Sag, was ist das? Ich sag es auch niemandem. Versprochen!', opts: ['Ein gefährliches Stück von einem Amulett. Ich bringe es weg, damit es keinem wehtut.', 'Nichts. Geh spielen.', FL('Das geht dich nichts an. Verschwinde.')] });
+        if (a === 0) { sd.k13linchen = 4; friend(); const h = add(-6); const r = RPG.reward({ xp: xl(0.25), pot: 'mana', coins: 40 }); save(); await RPG.talk(host, [P('Oh. Dann pass gut auf es auf! Ich hab auch Angst vor dunklen Dingen. Aber du bist mutig.'), P('Hier ist mein Glückskiesel. Der hilft bei Angst.')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Linchens Frage', h, r.join(' · ')]); }
+        else if (a === 1) { sd.k13linchen = 3; k.lie = 1; const h = add(4); save(); await RPG.talk(host, [P('Hm. Okay …')]); await RPG.narrate(host, [h]); }
+        else { sd.k13linchen = 5; delete k.lie; const h = add(10); save(); await RPG.talk(host, [P('… Oh.'), N('Linchen schaut dich mit großen Augen an. Dann rennt sie davon und versteckt sich hinter dem Fass.')]); await RPG.narrate(host, [h]); }
+        return;
+      }
+      if (s === 3) return RPG.talk(host, [P('Ich bin schon dran an meinem Sandkuchen. Aber ehrlich: ich glaube dir nicht so ganz.')]);
+      if (s === 4) return RPG.talk(host, [P('Mein Glückskiesel funktioniert! Ich hatte heute Nacht gar keine Angst.')]);
+      return RPG.talk(host, [N('Linchen schaut kurz hinter dem Fass hervor und verschwindet sofort wieder.')]);
+    }
+    if (id === 'k13frost') {
+      const P = t => ({ who: 'Zitterhuf', look: ZIT, t }), s = sd.k13frost || 0;
+      if (s === 0) {
+        await RPG.talk(host, [P('B-b-bitte nicht kämpfen! Ich bin Zitterhuf, Esel-Wache dritter Klasse. Mein Trupp ist längst heimgegangen, und ich bin hier eingefroren. Wortwörtlich fast.')]);
+        const a = await RPG.ask(host, { who: 'Zitterhuf', look: ZIT, t: 'Ich will nur nach Hause. Aber mein Weg ist so weit, und mir ist so kalt.', opts: ['Ich leihe dir meine Decke und zeige dir den Weg nach Lindenau.', FL('Gib mir deine Rüstung. Du brauchst sie ja nicht mehr.')] });
+        if (a === 0) { sd.k13frost = 2; friend(); const h = add(-8); const r = RPG.reward({ xp: xl(0.3), pot: 'aus', coins: 60 }); save(); await RPG.talk(host, [P('D-danke! Du bist … gar nicht wie die anderen Helden! Ich geh sofort los. In Lindenau soll es Hafersuppe geben, hab ich gehört.')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Der frierende Wächter', h, r.join(' · ')]); }
+        else { sd.k13frost = 3; const h = add(12); const r = RPG.reward({ coins: 60, gear: ['platte', 3, 'nord'] }); save(); await RPG.talk(host, [N('Zitterhuf schlüpft aus der Rüstung, ohne etwas zu sagen. Er schlingt die Hufe um sich und schaut zu Boden.'), P('Nimm sie. … Ich hab ja eh nichts anderes.')]); await RPG.narrate(host, [h, r.join(' · ')]); }
+        return;
+      }
+      if (s === 2) return RPG.talk(host, [P('Ich bin gleich weg! Die Decke ist so warm wie ein Stall im Sommer.')]);
+      return RPG.talk(host, [N('Zitterhuf hockt zusammengekauert in der Ecke. Er schaut dich nicht an.')]);
+    }
+    if (id === 'k13bolzen') {
+      const P = t => ({ who: 'Lehrling Bolzen', look: BOLZ, t }), s = sd.k13bolzen || 0;
+      if (s === 0) {
+        await RPG.talk(host, [P('Sieh mal, mein erstes Hufeisen! Ganz allein geschmiedet. Brandt sagt, es ist fast gerade. Fast.'), P('Ich verkaufe es für 40 Münzen. Mehr will ich nicht – ich spare auf einen eigenen Hammer.')]);
+        const a = await RPG.ask(host, { who: 'Bolzen', look: BOLZ, t: 'Willst du es haben?', opts: ['Ja, ich zahle gern die 40 Münzen.', FL('Ich nehme es einfach. Du kannst mich nicht aufhalten.'), 'Heute nicht, ich komme später wieder.'] });
+        if (a === 0) { if ((S.coins || 0) < 40) { await RPG.talk(host, [P('Oh, du hast gerade nicht genug? Kein Problem, komm einfach wieder.')]); return; } S.coins -= 40; sd.k13bolzen = 2; friend(); const h = add(-6); const r = RPG.reward({ xp: xl(0.3), gear: ['hufeisen', 3, 'pass'] }); save(); await RPG.talk(host, [P('Juhu! Mein erster Verkauf! Das Hufeisen bringt Glück, hat Brandt gesagt – wenn man es richtig trägt.')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Bolzens erstes Hufeisen', h, '-40 Münzen · ' + r.join(' · ')]); }
+        else if (a === 1) { sd.k13bolzen = 3; const h = add(12); const r = RPG.reward({ gear: ['hufeisen', 3, 'pass'] }); save(); await RPG.talk(host, [N('Du schnappst dir das Hufeisen. Bolzen starrt dich an. Dann schaut er auf seine leeren Hufe.'), P('Ach so. Dann … dann war es wohl nicht gut genug.')]); await RPG.narrate(host, [h, r.join(' · ')]); }
+        return;
+      }
+      if (s === 2) return RPG.talk(host, [P('Ich habe schon das zweite angefangen! Es ist fast ganz gerade.')]);
+      return RPG.talk(host, [P('… Ich übe weiter. Irgendwann ist eins gut genug.')]);
+    }
+    if (id === 'k13quaki' || id === 'k13torfi') {
+      const s = sd.k13moor || 0, Q = t => ({ who: 'Quaki', look: QUAK, t }), T = t => ({ who: 'Torfi', look: TORF, t });
+      if (s === 0) {
+        await RPG.talk(host, [Q('Der Glühstein gehört mir! Ich hab ihn gesehen!'), T('Aber ich habe ihn aus dem Matsch gezogen! Er gehört mir!'), Q('Er hat so schön geleuchtet. Wie ein kleiner Mond.')]);
+        const a = await RPG.ask(host, { who: 'Quaki und Torfi', look: QUAK, t: 'Du hast doch bestimmt eine gute Idee. Wem gehört der Stein?', opts: ['Ihr teilt ihn: Eine Woche leuchtet er bei dir, eine Woche bei dir.', 'Torfi hat ihn gefunden. Er darf ihn behalten – aber leuchten lassen für alle.', FL('Ich nehme ihn. Dann streitet ihr nicht mehr.')] });
+        if (a === 0) { sd.k13moor = 2; friend(); const h = add(-8); const r = RPG.reward({ xp: xl(0.3), coins: 70, pot: 'mana' }); save(); await RPG.talk(host, [Q('Eine Woche? Das … das klingt fair!'), T('Okay! Dann fange ich an. Danke!')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Der Glühstein', h, r.join(' · ')]); }
+        else if (a === 1) { sd.k13moor = 2; const h = add(-4); const r = RPG.reward({ xp: xl(0.25), coins: 50 }); save(); await RPG.talk(host, [T('Wirklich? Ich leuchte ihn für alle!'), Q('Hm. Na gut. Wenn er wenigstens leuchtet.')]); await RPG.narrate(host, ['Nebenaufgabe erledigt: Der Glühstein', h, r.join(' · ')]); }
+        else { sd.k13moor = 3; const h = add(12); const r = RPG.reward({ coins: 120 }); save(); await RPG.talk(host, [N('Du schnappst dir den Stein. Quaki und Torfi starren dich mit offenen Mündern an.'), T('Aber …'), Q('Er … er war doch unser.')]); await RPG.narrate(host, [h, r.join(' · ')]); }
+        return;
+      }
+      if (s === 2) return RPG.talk(host, [Q('Mein Stein ist heute dran! Siehst du, wie schön er leuchtet?')]);
+      return RPG.talk(host, [T('… Der Stein war so schön. Und jetzt ist er weg.')]);
+    }
+  }
+
+  // ---------- Kleinigkeiten ----------
+  const BILDER = [
+    'Ein Wandbild: Ein goldenes und ein dunkles Pony schmieden gemeinsam an einer Esse. „Wir bauten es, um die Dunkelheit zu halten“, steht darunter in alten Zeichen.',
+    'Ein Wandbild: Ein Amulett, umringt von Ponys, die sich darum streiten. Manche greifen danach, andere wenden sich ab.',
+    'Ein Wandbild: Eine Gestalt, die das Amulett ins Feuer wirft – und Ponys aus Licht, die um sie herum aufsteigen. Darunter: „Wer loslässt, dem wird gegeben.“',
+  ];
+  const evs = {
+    k13siegel: api => siegel(api),
+    k13treff: api => treff(api),
+    k13bild: (api, o) => BILDER[(o.v || 0) % 3],
+    k13kris: async (api, o) => {
+      const k = K(); if (!k || k.got[o.id]) return null;
+      const a = await RPG.ask(api.host, { who: 'Ein Schattenkristall', look: AMUART, cls: 'k13-amu', t: 'Der Kristall summt dieselbe Melodie wie die Scherben in deinem Säckchen. Er ist voller Glut. Ein kleiner Splitter könnte dir gehören …', opts: [FL('Den Kristall mitnehmen'), 'Liegen lassen'] });
+      if (a === 0) { k.got[o.id] = 1; const h = add(6); const r = RPG.reward({ coins: 60 }); save(); return `Der Kristall schmilzt in deinem Huf zu etwas Warmem. ${r.join(' ')} – ${h}`; }
+      k.got[o.id] = 2; const h = add(-2); save(); return `Du lässt den Kristall liegen. ${h}`;
+    },
+    k13truhe: async api => { const k = K(); if (!k || k.got.truhe) return null; k.got.truhe = 1; const r = RPG.reward({ coins: 100, gear: ['hufeisen', 3, 'boese'] }); save(); return 'Eine alte Schmiedetruhe, voller Staub und – ein Hufeisen, das noch immer warm ist! ' + r.join(' · '); },
+    k13beutel: async api => {
+      const k = K(); if (!k || side().k13tilde !== 1 || k.got.beutel) return null;
+      const a = await RPG.ask(api.host, { who: 'Ein brauner Beutel', t: 'Ein brauner Beutel mit gelbem Faden. Darin klimpern Münzen: bestimmt 150. Das muss Tildes Kasse sein. Das Amulett flüstert: „Finderlohn! Wer es findet, darf es behalten!“', cls: 'k13-amu', opts: ['Zu Tilde zurückbringen', FL('Behalten. Finderlohn!')] });
+      if (a === 0) { k.got.beutel = 1; side().k13tilde = 2; save(); return 'Du steckst den Beutel ein. Jetzt schnell zu Tilde!'; }
+      k.got.beutel = 2; side().k13tilde = 4; S.coins = (S.coins || 0) + 150; const h = add(10); save(); return `+150 Münzen. ${h}`;
+    },
+  };
+  const acts = {
+    k13hebel: { label: () => { const k = K(); return k && k.step >= 5 && !k.kuehl ? 'Eis-Blasebalg bedienen' : ''; }, run: api => hebel(api) },
+    k13esse: { label: () => { const k = K(); return k && k.step === 7 ? (k.dec === 'schatten' ? 'Der letzte Kampf' : 'An die Esse treten') : ''; }, run: api => esseScene(api) },
+    k13stein: { label: () => { const k = K(); return k && k.ende ? 'Den Ahnenstein berühren' : ''; }, run: async api => { await anderesEnde(api); return null; } },
+  };
+
+  // ---------- Fraktionen und Dorf nach dem Schatten-Ende ----------
+  const SHUN = { bjoerna: 'Björna', gorm: 'Gorm', liora: 'Liora', melis: 'Melis', exil: 'die Ausgewanderten', brandt: 'Brandt', lumina: 'Lumina', ilvana: 'Ilvana', fenna: 'Fenna', lirael: 'Lirael', tamsin: 'Tamsin', k7roderich: 'Roderich', k7frost: 'der Frost-Clan', k7moor: 'das Moorvolk', k7schmiede: 'die Schmiede', k7exil: 'die Ausgewanderten', nachtwind9: 'Nachtwind', ostwind8: 'Ostwind', hilde: 'Hilde' };
+  const SHUN_LINES = [
+    '„Verzeih. Ich … habe zu tun.“',
+    '„Bitte geh. Ich möchte gerade nicht mit dir sprechen.“',
+    'Es kommt keine Antwort. Nur ein Blick zum Boden.',
+    '„Ich weiß nicht mehr, wer du bist. Bitte geh weiter.“',
+  ];
+  // Name am Satzanfang groß, Mehrzahl richtig („Die Ausgewanderten wenden …“)
+  const shunWho = id => { const n = SHUN[id]; return n.charAt(0).toUpperCase() + n.slice(1); };
+  const shunV = (id, one, many) => ['exil', 'k7exil', 'k7schmiede'].includes(id) ? many : one;
+  const SCARED = ['Psst, die Majestät kommt … schnell, in die Hütte!', 'Bitte, Majestät … wir tun alles, was Ihr wollt. Wir halten uns ganz still.', 'Mama sagt, ich soll nicht hinschauen. Also schaue ich nicht. Ich schaue nicht.', 'Die Fahnen sind nur noch grau. Früher waren sie bunt …', 'Ich habe Hafersuppe gekocht. Falls … falls Ihr welche möchtet. Ihr müsst nicht.'];
+  const COOL = ['… Majestät.', 'Man hört Dinge über dich. Ich will sie nicht glauben.', 'Es ist so still geworden im Land. Auch bei uns.', 'Ich tue meine Arbeit. Fragt mich bitte nichts.'];
+  const PEACE = ['Zu Diensten, Majestät! Die Armee grüßt!', 'Stillgestanden! Alles ruhig, Majestät!', 'Wir halten die Stellung. Für Euch. Immer.', 'Majestät! Soll ich Euch den Weg frei halten?'];
+  const hs = o => Math.abs(Math.floor(o.x * 7 + o.y * 13));
+
+  // ---------- Kapitel-Definition ----------
+  RPG.chapter({
+    id: 'k13', n: 13,
+    done: () => !!(st().k13 && st().k13.step >= 9),
+    items, enemies, abilities, arts, draw, evs, acts,
+    look: look13,
+    line() {
+      const k = K();
+      if (!k) return ['Kapitel 13: Die Scherben des Amuletts', 'Kiesel hat in der Festung etwas Merkwürdiges gefunden. Sprich mit ihm in Lindenau.'];
+      const n = (k.h.b ? 1 : 0) + (k.h.m ? 1 : 0) + (k.h.i ? 1 : 0), n3 = ids => ids.filter(D).length;
+      return [
+        ['Die Scherben', 'Sprich mit Kiesel in Lindenau.'],
+        ['Drei Zeichen', `Sammle die Zeichen für das Eis-Siegel ${n}/3: Hammer (Brandt, Schmiede-Pass) ${k.h.b ? '✔' : '–'} · Mond (Melis, Moor) ${k.h.m ? '✔' : '–'} · Lied (Ilvana, Elfenhain) ${k.h.i ? '✔' : '–'}`],
+        ['Das Eis-Siegel', 'Geh zum Eisfall in der Eishöhle (Kalter Norden, nordöstlicher Gang) und öffne das Siegel.'],
+        ['Die Ur-Schmiede', 'Besiege den Hüter in der Eingangshalle der Ur-Schmiede.'],
+        ['Im Eisgang', 'Reite den Eisgang nach Südwesten entlang. Jemand folgt dir.'],
+        ['Der Lavastrom', `Komm über die Brücke: ${k.kuehl ? 'Flammen gelöscht' : 'Eis-Blasebalg bedienen'} · Brückenwächter ${D('k13w2') ? '✔' : '–'}`],
+        ['Die Schmiedehalle', `Besiege die Wächter der Schmiedehalle ${n3(['k13w3', 'k13w4'])}/2.`],
+        ['Die Esse', k.dec === 'schatten' ? 'Nachtwind und Ostwind warten an der Esse.' : 'Geh zur Esse im Südosten der Ur-Schmiede. Dort fällt die Entscheidung.'],
+        k.ende === 'licht' ? ['Das Dankesfest', 'Reite nach Lindenau. Das Fest wartet auf dich!'] : ['Der Schattenkönig', 'Die Welt ist still geworden.'],
+      ][Math.min(k.step, 8)];
+    },
+    marks(region) {
+      const k = K(), out = []; if (!k || !k.step) { const kp = kiesel7() ? POS.kiesel7 : POS.kiesel; return region === 'heimat' && kp ? [kp] : []; }
+      const s = k.step;
+      if (s === 1) { if (region === 'pass' && !k.h.b && POS.brandt) out.push(POS.brandt); if (region === 'moor' && !k.h.m && POS.melis) out.push(POS.melis); if (region === 'elfenhain' && !k.h.i && POS.ilvana) out.push(POS.ilvana); }
+      if (s === 2 && region === 'eishoehle' && POS.tor) out.push(POS.tor);
+      if (region === 'urschmiede') {
+        if (s === 3) out.push([56, 17]);
+        if (s === 4) out.push([28, 38]);
+        if (s === 5) { if (!k.kuehl && POS.hebel) out.push(POS.hebel); if (!D('k13w2')) out.push([46, 62]); }
+        if (s === 6) { if (!D('k13w3')) out.push([80, 60]); if (!D('k13w4')) out.push([86, 62]); }
+        if (s === 7) out.push(ESSE);
+      }
+      if (region === 'heimat' && s === 8 && k.ende === 'licht' && POS.fest) out.push(POS.fest);
+      return out;
+    },
+    markPre(id) {
+      const R = st(), k = R.k13; if (R.story !== 'frei') return undefined;
+      if (id === 'k13kiesel') return !k || !k.step ? '!' : '';
+      if (id === 'kiesel' && RPG.when('k13kies') && (!k || !k.step)) return '!';   // Kiesel aus Kapitel 7 steht schon im Dorf: er startet das Kapitel
+      if (id === 'k13lumina') return '';
+      if (id.startsWith('k13')) { const m = sideMark(id); return m; }
+      if (k && k.step === 1) { if ((id === 'brandt' && !k.h.b) || (id === 'melis' && !k.h.m) || (id === 'ilvana' && !k.h.i)) return '!'; }
+      if (k && id === 'nachtwind9' && k.step === 8 && k.ende === 'licht') return '!';
+      if (k && k.ende === 'schatten' && SHUN[id]) return '';
+      return undefined;
+    },
+    when(c) {
+      const R = st(), k = R.k13; let m;
+      if (c === 'k13kies') return !!(R.k9 && R.k9.step >= 7);
+      if (c === 'k13kies13') return !!(R.k9 && R.k9.step >= 7) && !kiesel7();   // eigener Kiesel nur, wenn der aus Kapitel 7 nicht im Dorf steht
+      if (c === 'k13on') return !!(k && k.step >= 1);
+      if ((m = /^k13gone:(.*)$/.exec(c))) { if (k && k.ende === 'schatten') return false; return m[1] ? RPG.when(m[1]) : true; }
+      if ((m = /^k13k9k:(.*)$/.exec(c))) { if (k && k.step >= 1) return false; return m[1] ? RPG.when(m[1]) : true; }
+      if (c === 'k13lum') return !!(R.k9 && R.k9.step >= 7) && (!k || k.step <= 1);
+      if (c === 'k13kuehl0') return !(k && k.kuehl);
+      if (c === 'k13e') return !!(k && k.ende);
+      if (c === 'k13ostB') return !!k && k.step >= 5 && k.step <= 6;
+      if (c === 'k13ostE') return !!k && k.step === 7;
+      if (c === 'k13funke') return !!k && k.step === 7 && k.d1 === 'rescue';
+      if (c === 'k13beutel') return side().k13tilde === 1 && !(k && k.got.beutel);
+      if ((m = /^k13kr:(\w+)$/.exec(c))) return !!k && !k.got[m[1]];
+      if ((m = /^k13kid:(.*)$/.exec(c))) { if (k && k.ende === 'schatten') return false; return m[1] ? RPG.when(m[1]) : true; }
+      return undefined;
+    },
+    async talkPre(id, api) {
+      const R = st(); if (R.story !== 'frei') return false;
+      const k = R.k13;
+      if (k && k.ende === 'schatten' && SHUN[id]) { await RPG.talk(api.host, [N(`${shunWho(id)} ${shunV(id, 'wendet', 'wenden')} den Blick ab.`), N(SHUN_LINES[(id.length + (R.lvl || 0)) % SHUN_LINES.length])]); return true; }
+      if (k && k.ende === 'licht' && id === 'nachtwind9' && k.step === 8) { await festTalk(api); return true; }
+      if (id === 'kiesel' && RPG.when('k13kies')) {   // Kiesel aus Kapitel 7: Auftakt zuerst, nach seiner eigenen Geschichte auch die Kapitel-13-Sätze
+        if (!k || !k.step) { await kieselStart(api); return true; }
+        if ((side().kiesel || 0) >= 4) { await kieselTalk(api); return true; }
+      }
+      if (!k) return false;
+      if (k.step === 1) {
+        if (id === 'brandt' && !k.h.b) { await hinweis(api, 'b'); if (k.h.b && k.step === 1 && k.kurz == null) await kurzerWeg(api.host); return true; }
+        if (id === 'melis' && !k.h.m) { await hinweis(api, 'm'); if (k.h.m && k.step === 1 && k.kurz == null) await kurzerWeg(api.host); return true; }
+        if (id === 'ilvana' && !k.h.i) { await hinweis(api, 'i'); if (k.h.i && k.step === 1 && k.kurz == null) await kurzerWeg(api.host); return true; }
+      }
+      // Fraktionen werden kühler, wenn die Schattenleiste hoch ist (einmal pro Stufe, danach normales Gespräch)
+      if (SHUN[id] && !k.ende) { const b = band(k.s || 0); if (b >= 2 && (k.cool[id] || 0) < b) { k.cool[id] = b; save(); await RPG.talk(api.host, [N(`${shunWho(id)} ${shunV(id, 'mustert', 'mustern')} dich lange.`), N(b >= 3 ? '„Du siehst anders aus. Dunkel. Ich weiß nicht, ob ich dir noch trauen kann.“' : '„Du siehst blass aus. Und dein Fell … hat einen seltsamen Schimmer.“')]); } }
+      return false;
+    },
+    talk: {
+      k13kiesel: kieselStart,
+      k13lumina: async api => {
+        const k = K(), host = api.host; if (!k) return RPG.talk(host, [LU('Kiesel hat dir etwas zu zeigen. Sprich mit ihm.')]);
+        return RPG.talk(host, [LU('Brandt am Schmiede-Pass, Melis im Moor, Ilvana im Elfenhain – drei Zeichen für das Siegel. Und: Hör nicht auf alles, was flüstert.')]);
+      },
+      k13tilde: a => sideTalk13(a, 'k13tilde'), k13linchen: a => sideTalk13(a, 'k13linchen'), k13frost: a => sideTalk13(a, 'k13frost'), k13bolzen: a => sideTalk13(a, 'k13bolzen'), k13quaki: a => sideTalk13(a, 'k13quaki'), k13torfi: a => sideTalk13(a, 'k13torfi'),
+      k13ostB: async api => { const k = K(); if (!k) return; if (k.ende) return; const host = api.host; if (sch() >= 70) return RPG.talk(host, [O('Dein Fell … Bitte halt den Ruhestein fest. Atme.')]); return RPG.talk(host, [O('Wir sind direkt hinter dir. Geh nur, wir passen auf.')]); },
+      k13kieB: async api => { const k = K(); if (!k || k.ende) return; return RPG.talk(api.host, [k.kOk ? KI('Die Hafersuppe ist noch warm! Falls du Hunger hast.') : KI('… Ich bleibe hier. Gehst du ruhig vor.')]); },
+      k13ostE: async api => RPG.talk(api.host, [O('Ich bin hier.')]),
+      k13kieE: async api => RPG.talk(api.host, [KI('Ich bin hier. Ich zittere. Aber ich bin hier.')]),
+      k13funke: async api => RPG.talk(api.host, [{ who: 'Hüter Hammerhuf', look: WART, t: 'Die Esse brennt ruhig. Das ist gut.' }]),
+    },
+    sideLines() {
+      const sd = side(), k = K(), out = []; if (!k) return out;
+      if (sd.k13tilde === 1) out.push(['Die Kasse für das Mühlendach', 'Finde Tildes braunen Beutel in Lindenau.']);
+      if (sd.k13tilde === 2) out.push(['Die Kasse für das Mühlendach', 'Bring Tilde den Beutel.']);
+      if (sd.k13linchen === 3 && k.lie) out.push(['Linchens Frage', 'Linchen glaubt dir nicht so ganz. Sprich noch einmal mit ihr.']);
+      return out;
+    },
+    pick(id) {
+      if (!id.startsWith('k13_')) return undefined;
+      const k = K(); if (!k || k.got[id]) return null; k.got[id] = 1; save();
+      if (id === 'k13_f1') { const h = add(-2); RPG.reward({ xp: xl(0.1) }); return `Eine Frostblume. Sie duftet nach Winter – das Flüstern wird leiser. ${h}`; }
+      const F = { k13_f2: ['Ein vergessener Münzbeutel eines Schmieds.', { coins: 70 }], k13_f3: ['Ein Funkenstein, noch warm. Er glitzert wie ein kleiner Stern.', { coins: 50, xp: xl(0.1) }] }[id];
+      if (F) { RPG.reward(F[1]); return F[0]; } return null;
+    },
+    open(to) {
+      const k = K();
+      if (to === 'eishoehle') return !!k && k.step >= 2;
+      if (to === 'urschmiede') return !!k && k.step >= 3;
+      return false;
+    },
+    lockText(to) {
+      const k = K();
+      if (to === 'urschmiede') return 'Eine Wand aus uraltem Eis, mit drei Mulden darin: Hammer, Mond und Lied. Ohne die Zeichen bleibt sie zu.';
+      if (to === 'eishoehle' && k && k.step < 2) return 'Der Eingang zur Eishöhle ist vereist. Erst brauchst du die drei Zeichen.';
+      return null;
+    },
+    // ---------- Welt nach dem Ende ----------
+    tint(region) { const k = K(); return k && k.ende === 'schatten' ? (REGION_CAVE(region) ? 'rgba(40,8,80,.14)' : 'rgba(40,10,80,.28)') : ''; },
+    peace(sp) { const k = K(); if (!k || k.ende !== 'schatten') return ''; try { if (sp.g.some(g => RPG.E[g] && RPG.E[g].esel)) return PEACE[Math.abs((sp.id || 'x').length + (sp.lvl || 0)) % PEACE.length]; } catch (e) { } return ''; },
+    npcText(o) {
+      const k = K(); if (!k || k.ende !== 'schatten' || !o || o.quest) return '';
+      let reg = ''; try { reg = RPG.W.region(); } catch (e) { }
+      return reg === 'heimat' ? SCARED[hs(o) % SCARED.length] : COOL[hs(o) % COOL.length];
+    },
+    badges() {
+      const k = K(), sn = S.k13seen || {}; let h = '';
+      if (k && k.ende === 'schatten') h += '<span class="k13-title dark">Schattenkönig/-königin</span>';
+      if (k && k.ende === 'licht') h += '<span class="k13-title light">Hüter des Lichts</span>';
+      if (sn.licht && sn.schatten) h += '<span class="k13-title both">Beide Wege gesehen</span>';
+      else if (sn.licht) h += '<span class="k13-title">Andenken: Licht-Ende</span>';
+      else if (sn.schatten) h += '<span class="k13-title">Andenken: Schatten-Ende</span>';
+      return h;
+    },
+    // Ahnen-Segen und Schatten-Macht; Amulett-Kraft als Fähigkeit
+    hero(u) {
+      const k = K(); if (!k || st().story !== 'frei') return;
+      const lk = look13(u.look); if (lk) u.look = lk;
+      if (k.ende === 'licht') { u.hpMax = Math.round(u.hpMax * 1.08); u.atk *= 1.06; u.arm *= 1.06; return; }
+      const m = k.macht || 0; if (m) { u.atk *= 1 + 0.05 * m; u.hpMax = Math.round(u.hpMax * (1 + 0.03 * m)); }
+      if ((k.kraft || k.ende === 'schatten') && u.ab && !u.ab.some(r => r.id === 'amulettkraft')) u.ab.push({ id: 'amulettkraft', rank: 1 });
+    },
+    fightEnd(result) {
+      const k = K(); if (!k || k.ende || result !== 'win') return '';
+      if ((k.s || 0) >= 30 && Math.random() < 0.6) return `<p class="k13-whisper">${flüstern[Math.floor(Math.random() * flüstern.length)]}</p>`;
+      return '';
+    },
+    async foe(id, api) {
+      const k = K(); if (!k) return; const host = api.host;
+      if (id === 'k13w1' && k.step === 3) await entscheidung1(api);
+      else if (id === 'k13w2' && k.step === 5) { if (k.kuehl) await checkBruecke(api); else await RPG.talk(host, [O('Der Wächter ist weg. Aber die Flammen auf der Brücke … dort steht ein Hebel mit Blasebalg.')]); }
+      else if (k.step === 6 && D('k13w3') && D('k13w4')) { k.step = 7; const r = RPG.reward({ xp: xl(0.45), coins: 100 }); save(); await RPG.talk(host, [N('Die Halle ist still. Am Ende des Gangs, im Südosten, glüht ein Licht: die Esse.'), AM('Da ist sie. Ich kann sie schon spüren. Komm. Beeil dich.')]); await RPG.narrate(host, [r.join(' · '), 'Der Weg zur Esse ist frei.']); }
+      if (k.step >= 1 && !k.ende) await milestone(host);   // Begleiter merken die Veränderung auch unterwegs
+    },
+    async onEnter(api, id) {
+      const R = st(), host = api.host; if (R.story !== 'frei') return;
+      const k = R.k13; if (!k) return;
+      if (id === 'urschmiede' && !k.inU) {
+        k.inU = 1; save();
+        await RPG.narrate(host, ['Die Ur-Schmiede', 'Hitze wie ein Atemzug. An den Wänden stehen uralte Hammerzeichen. Tief unten glüht etwas.']);
+        await RPG.talk(host, [AM('Zuhause. Ich erinnere mich an jeden Hammerschlag.')]);
+        if (k.kraft === 0) {
+          const yes = await angebot(host, { who: 'Das Amulett', look: AMUART, t: 'Hier unten brauchst du mich. Die Wächter dieser Halle sind keine Wölfe. Willst du meine Kraft?' }, 'Ja, hilf mir.', 'Nein. Ich komme allein zurecht.', 8, 3);
+          k.kraft = yes ? 1 : 0; save(); if (yes) await RPG.narrate(host, ['Neue Fähigkeit: Amulett-Kraft']); else await gutTat(host);
+        }
+      }
+      await milestone(host);
+    },
+    questFoes: {
+      urschmiede: [
+        { id: 'k13w1', at: [56, 17], lvl: 47, g: ['hammerwaechter', 'glutgeist', 'glutgeist'], when: 'k13:3' },
+        { id: 'k13w2', at: [46, 62], lvl: 48, g: ['schlackengolem', 'glutgeist', 'glutgeist'], when: 'k13:5' },
+        { id: 'k13w3', at: [80, 61], lvl: 49, g: ['schlackengolem', 'schlackengolem', 'glutgeist'], when: 'k13:6' },
+        { id: 'k13w4', at: [87, 63], lvl: 50, g: ['schlackengolem', 'glutgeist', 'kristallgolem'], when: 'k13:6' },
+      ],
+    },
+    spawns: {
+      urschmiede: [{ id: 'us1', at: [44, 24], lvl: 45, g: ['eisgeist', 'kristallgolem'] }, { id: 'us2', at: [34, 54], lvl: 46, g: ['glutgeist', 'schlackengolem'] }, { id: 'us3', at: [78, 52], lvl: 48, g: ['schlackengolem', 'glutgeist', 'glutgeist'] }],
+    },
+    init(W) {
+      const T = W.T;
+      const eh = W.REG.eishoehle;
+      if (eh && !eh.exits.some(e => e.to === 'urschmiede')) eh.exits.push({ to: 'urschmiede', x0: 101, x1: 102, y0: 39, y1: 41, in: [97.5, 40.5] });
+      W.REG.urschmiede = {
+        name: 'Die Ur-Schmiede', icon: '🔥', short: 'Ur-Schmiede', w: 112, h: 84, dark: 0.58, cave: true, abyss: true, secret: true, music: 'deep', shore: 'rgba(66,24,14,.8)', shoreW: 4, shoreDash: [],
+        col: { [T.ROCK]: '#2D2433', [T.CAVE]: '#6E5648', [T.ICE]: '#B9D5E8', [T.DEEP]: '#D9480F', [T.STONE]: '#8A7A70' },
+        exits: [{ to: 'eishoehle', x0: 54, x1: 58, y0: 0, y1: 0, in: [56, 4] }],
+        build() {
+          W.caveGeneric(this, {
+            seed: 210, floor: T.ICE, width: 2.7, torchP: 0, oreP: 0, ore: [['eisen', 1]],
+            main: [[[56, 0], [56, 12], [40, 23], [28, 37], [34, 52], [52, 60], [76, 58], [90, 66], [84, 76]]],
+            halls: [[56, 13, 10, 6], [28, 37, 9, 7], [50, 60, 9, 5], [80, 58, 9, 6], [86, 74, 11, 7], [12, 52, 5, 4], [92, 18, 6, 4]],
+            before() { W.carve([[[28, 37], [12, 52]]], 1.6, T.ICE, { keep: [], wob: 0.2 }); W.carve([[[56, 13], [92, 18]]], 1.6, T.ICE, { keep: [], wob: 0.2 }); },
+          });
+          // Süden: warmer Stein; Norden bleibt Eis
+          W.each((x, y) => { if (W.tile(x, y) === T.ICE && (y >= 46 || (x >= 60 && y >= 40))) W.put(x, y, T.CAVE); });
+          // Lavastrom quer durch den Gang, dazu die Steinbrücke
+          W.blob(63, 60, 3.2, 15, T.DEEP, 211, 0.12, [T.CAVE, T.ICE]);
+          W.carve([[[58.5, 60], [67.5, 60]]], 1.45, T.STONE, { over: true, keep: [], wob: 0.05 });
+          W.blob(96, 77, 3.2, 2.2, T.DEEP, 212, 0.2, [T.CAVE]); W.blob(70, 66, 3, 2, T.DEEP, 213, 0.2, [T.CAVE]);
+          // Glut am Rand der Lava
+          let ne = 0; W.each((x, y) => { if (ne < 22 && W.tile(x, y) !== T.DEEP && W.hash(x, y, 214) < 0.09 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => W.tile(x + dx, y + dy) === T.DEEP) && W.tile(x, y) !== T.ROCK) { W.addO('ember', x + 0.5, y + 0.6, { light: 90, r: 0 }); ne++; } });
+        },
+      };
+    },
+    build: {
+      urschmiede(W) {
+        const T = 32, P = (k, x, y, ex) => W.push(Object.assign({ k, x: x * T, y: y * T }, ex));
+        // Halle A: Eingang
+        for (const [x, y] of [[49.5, 16.5], [62.5, 16.5], [48, 10], [64, 10]]) W.addO('brazier', x, y, { light: 140, r: 8 });
+        P('k13bild', 53, 8.4, { v: 0, r: 0, ev: 'k13bild', evr: 56, id: 'bild0' }); P('k13bild', 59, 8.4, { v: 1, r: 0, ev: 'k13bild', evr: 56, id: 'bild1' });
+        W.addO('statue', 46.5, 13, { r: 14 }); W.addO('statue', 66, 13, { r: 14 });
+        W.addO('rest_dummy_unused', 0, 0, { r: 0 }).k = 'k13leer';
+        // Rast-Platz am Eingang (Strohlager)
+        W.addO('strawbed', 51, 4.4, { light: 0, rest: true });
+        // Eisgang, Halle B
+        for (const [x, y] of [[22, 33], [34, 33], [22, 41], [34, 42]]) W.addO('icelamp', x, y, { light: 130, r: 6 });
+        P('k13leer', 28, 37, { ev: 'k13treff', evr: 150 });
+        const kb = W.at(24, 40, 3), ob = W.at(32.5, 40, 3);
+        P('k13esel', kb[0], kb[1], { r: 12, face: 1, ev9: 0, quest: 'k13kieB', when: 'k13ostB' });
+        W.npc(ob[0], ob[1], 'friese', 'schimmel', '', { face: -1, quest: 'k13ostB', when: 'k13ostB', mane: 'weiss', facemark: 'stern' });
+        // Westliche Nische: Truhe, Kristall
+        POS.truhe = W.at(11, 52.5, 2); P('k13truhe', POS.truhe[0], POS.truhe[1], { r: 14, ev: 'k13truhe', evr: 40, id: 'truhe' });
+        { const q = W.at(14.5, 49.5, 2); P('k13kris', q[0], q[1], { id: 'kr1', ev: 'k13kris', evr: 40, when: 'k13kr:kr1', r: 8 }); }
+        { const f = W.at(26, 44, 3); P('pickup', f[0], f[1], { kind: 'glitzer', id: 'k13_f1', x: f[0] * T, y: f[1] * T, when: 'k13kr:k13_f1' }); }
+        // Östliche Nische: Kristall + Münzbeutel
+        { const q = W.at(92, 18.4, 2); P('k13kris', q[0], q[1], { id: 'kr2', ev: 'k13kris', evr: 40, when: 'k13kr:kr2', r: 8 }); }
+        { const f = W.at(88.5, 17.6, 2); P('pickup', f[0], f[1], { kind: 'glitzer', id: 'k13_f2', when: 'k13kr:k13_f2' }); }
+        // Halle C: Lavabrücke
+        POS.hebel = W.at(53, 56.6, 2); P('k13hebel', POS.hebel[0], POS.hebel[1], { r: 14, act: 'k13hebel', id: 'hebel' });
+        W.addO('brazier', 46, 56, { light: 140, r: 8 }); W.addO('brazier', 70, 55.5, { light: 140, r: 8 });
+        P('k13flamme', 63, 60, { when: 'k13kuehl0', r: 0, rect: { x0: 61.6 * T, x1: 64.6 * T, y0: 57.4 * T, y1: 62.8 * T }, id: 'flamme', light: 160 });
+        P('k13bild', 56, 55.4, { v: 2, r: 0, ev: 'k13bild', evr: 56, id: 'bild2' });
+        // Halle D: Schmiedehalle
+        for (const [x, y] of [[74, 52.5], [86, 52.5], [74, 64], [90, 63.5]]) W.addO('brazier', x, y, { light: 140, r: 8 });
+        W.addO('anvil', 78, 55.4, { r: 10 }); W.addO('orepile', 84, 55, { r: 10 }); W.addO('rack', 76, 62.6, { r: 14 });
+        { const q = W.at(89, 54, 2); P('k13kris', q[0], q[1], { id: 'kr3', ev: 'k13kris', evr: 40, when: 'k13kr:kr3', r: 8 }); }
+        { const f = W.at(72, 61, 2); P('pickup', f[0], f[1], { kind: 'glitzer', id: 'k13_f3', when: 'k13kr:k13_f3' }); }
+        // Halle E: Esse
+        P('k13esse', ESSE[0], ESSE[1], { r: 42, act: 'k13esse', light: 300, id: 'esse', rect: { x0: (ESSE[0] - 1.8) * T, x1: (ESSE[0] + 1.8) * T, y0: (ESSE[1] - 1.1) * T, y1: ESSE[1] * T } });
+        for (const [x, y] of [[77, 69.5], [96, 69.5], [78, 78], [95, 79]]) W.addO('pillar', x, y, { r: 12 });
+        W.addO('altar', 76.6, 74, { r: 14 });
+        const oe = W.at(82, 75.4, 2), ke = W.at(90.5, 75.4, 2), fe = W.at(86, 78.2, 2);
+        W.npc(oe[0], oe[1], 'friese', 'schimmel', '', { face: 1, quest: 'k13ostE', when: 'k13ostE', mane: 'weiss', facemark: 'stern' });
+        P('k13esel', ke[0], ke[1], { r: 12, face: -1, ev9: 0, quest: 'k13kieE', when: 'k13ostE' });
+        P('k13esel', fe[0], fe[1], { r: 12, face: 1, ev9: 3, quest: 'k13funke', when: 'k13funke' });
+        POS.esse = [ESSE[0], ESSE[1] + 1.4];
+      },
+      eishoehle(W) {
+        const T = 32, TT = W.T;
+        W.carve([[[94, 40.5], [102.5, 40.5]]], 1.9, TT.ICE, { keep: [], wob: 0.1 });
+        POS.tor = [101.4, 41.2];
+        W.push({ k: 'k13tor', x: 101.4 * T, y: 41.6 * T, r: 0, ev: 'k13siegel', evr: 70, id: 'tor' });
+        W.addO('icelamp', 98, 38, { light: 140, r: 6 });
+        const z = W.at(46, 22, 4); W.push({ k: 'k13esel', x: z[0] * T, y: z[1] * T, r: 12, face: 1, ev9: 5, quest: 'k13frost', when: 'k13:2-99' });
+      },
+      heimat(W) {
+        const el = RPG.K1.elder, T = 32;
+        const P = (k, p, x) => W.push(Object.assign({ k, x: p[0] * T, y: p[1] * T }, x));
+        POS.fest = W.at(el[0] - 3, el[1] + 8, 7);
+        const kp = [el[0] + 7, el[1] + 5.6]; POS.kiesel = kp;
+        P('k13esel', kp, { r: 12, face: -1, ev9: 0, quest: 'k13kiesel', when: 'k13kies13' });
+        { const k7 = W.objs().find(o => o.quest === 'kiesel'); if (k7) POS.kiesel7 = [k7.x / T, k7.y / T]; }
+        const lp = [kp[0] + 2.2, kp[1] + 0.2]; POS.lumina = lp;
+        W.npc(lp[0], lp[1], 'araber', 'schimmel', '', { face: -1, quest: 'k13lumina', when: 'k13lum', mane: 'lila', facemark: 'stern' });
+        const tp = W.at(el[0] + 9, el[1] + 6, 5); W.npc(tp[0], tp[1], 'pony', 'brauner', '', { face: -1, quest: 'k13tilde', when: 'k13on', mane: 'braun', facemark: 'blesse' });
+        const lc = W.at(el[0] + 5, el[1] + 9, 4); W.npc(lc[0], lc[1], 'shetty', 'schecke', '', { face: 1, quest: 'k13linchen', when: 'k13on', mane: 'natur', facemark: 'stern' });
+        const bp = W.at(el[0] - 8, el[1] + 4, 5); P('k13beutel', bp, { r: 0, ev: 'k13beutel', evr: 34, id: 'beutel', when: 'k13beutel' });
+        const sp = W.at(el[0] + 12, el[1] + 10, 5); POS.stein = sp; P('k13stein', sp, { r: 16, act: 'k13stein', id: 'stein', when: 'k13e' });
+        // Kinder verstecken sich nach dem Schatten-Ende: nur Deko-Ponys ohne Aufgabe, klein gewachsen
+        for (const o of W.objs()) if (o.k === 'npc' && !o.quest && (o.breed === 'shetty' || o.breed === 'minishetty') && !(o.equip && o.equip.kopf)) o.when = 'k13kid:' + (o.when || '');
+        // Nach dem Schatten-Ende sind Nachtwind und Ostwind im Nebel verschwunden
+        for (const o of W.objs()) if (o.k === 'npc' && (['nachtwind9', 'ostwind8', 'ostwind5'].includes(o.quest) || (!o.quest && o.breed === 'friese' && (o.coat === 'schimmel' || o.coat === 'rappe')))) o.when = 'k13gone:' + (o.when || '');
+        // Der Fest-Kiesel aus Kapitel 9 tritt ab, sobald Kiesel in Kapitel 13 mitspielt (sonst stehen zwei Kiesel im Dorf)
+        for (const o of W.objs()) if (o.k === 'k9esel') o.when = 'k13k9k:' + (o.when || '');
+      },
+      pass(W) {
+        const b = W.objs().find(o => o.k === 'npc' && o.quest === 'brandt'); if (b) POS.brandt = [b.x / 32, b.y / 32 + 1.4];
+        const p = W.at((b ? b.x / 32 : 75) + 4, (b ? b.y / 32 : 45) + 2, 5); W.npc(p[0], p[1], 'kaltblut', 'fuchs', '', { face: -1, quest: 'k13bolzen', when: 'k13on', mane: 'blond', facemark: 'blesse' });
+      },
+      moor(W) {
+        const m = W.objs().find(o => o.k === 'npc' && o.quest === 'melis'); if (m) POS.melis = [m.x / 32, m.y / 32 + 1.4];
+        const mx = m ? m.x / 32 : 70, my = m ? m.y / 32 : 47;
+        const a = W.at(mx - 6, my + 4, 5), c = W.at(mx - 3.4, my + 4.6, 4);
+        W.npc(a[0], a[1], 'pony', 'apfelschimmel', '', { face: 1, quest: 'k13quaki', when: 'k13on', mane: 'mint', facemark: 'keins' });
+        W.npc(c[0], c[1], 'shetty', 'falbe', '', { face: -1, quest: 'k13torfi', when: 'k13on', mane: 'natur', facemark: 'blesse' });
+      },
+      elfenhain(W) {
+        const il = W.objs().find(o => o.k === 'npc' && o.quest === 'ilvana'); if (il) POS.ilvana = [il.x / 32, il.y / 32 + 1.4];
+      },
+    },
+    // ---------- Gott-Modus ----------
+    stages: [['k13s0', 'Kapitel 13: Start'], ['k13s1', 'K13: Drei Zeichen'], ['k13s2', 'K13: Eis-Siegel'], ['k13s3', 'K13: Ur-Schmiede'], ['k13s4', 'K13: Eisgang'], ['k13s5', 'K13: Lavastrom'], ['k13s6', 'K13: Schmiedehalle'], ['k13s7', 'K13: Die Esse'], ['k13sL', 'K13: Licht-Ende (Fest)'], ['k13sD', 'K13: Schatten-Ende (fertig)'], ['k13sE', 'Kapitel 13 fertig (Licht)']],
+    reset() {
+      const R = st(); for (const id of ['k13w1', 'k13w2', 'k13w3', 'k13w4']) delete R.defeated[id];
+      R.items = R.items.filter(i => !['scherben', 'k13_hammer', 'k13_mond', 'k13_lied', 'ahnensegen', 'schattenmacht'].includes(i.id));
+      const sd = side(); for (const k of ['k13tilde', 'k13linchen', 'k13frost', 'k13bolzen', 'k13moor']) delete sd[k];
+    },
+    setStage(stg) {
+      const R = st(), n = stg.endsWith('E') ? 9 : stg.endsWith('L') ? 8 : stg.endsWith('D') ? 10 : +stg.slice(4);
+      RPG.setStage('k9sE'); this.reset();
+      if (!R.god) R.lvl = Math.max(R.lvl, [45, 45, 46, 46, 47, 48, 49, 50, 50, 50, 50][n]);
+      if (n === 0) { R.k13 = null; save(); return 'k13'; }
+      const step = n === 10 ? 9 : n;
+      R.k13 = { step, s: 0, h: n >= 2 ? { b: 1, m: 1, i: 1 } : {}, got: {}, said: {}, cool: {}, fr: 3, kraft: 1 }; const k = R.k13;
+      if (n >= 2) { RPG.give('scherben'); }
+      if (n >= 4) { k.d1 = 'rescue'; k.inU = 1; R.defeated.k13w1 = 1; }
+      if (n >= 5) { k.kOk = 1; k.ostOk = 1; k.d2 = 'liess'; k.d3 = 'ehrlich'; k.treff = 1; }
+      if (n >= 6) { k.kuehl = 1; R.defeated.k13w2 = 1; }
+      if (n >= 7) { R.defeated.k13w3 = 1; R.defeated.k13w4 = 1; }
+      if (n === 8 || n === 9) { k.ende = 'licht'; RPG.takeIt('scherben'); RPG.give('ahnensegen'); }
+      if (n === 9) k.step = 9;
+      if (n === 10) { k.ende = 'schatten'; RPG.takeIt('scherben'); RPG.give('schattenmacht'); k.macht = 2; k.kOk = k.ostOk = 0; }
+      save(); return 'k13';
+    },
+    tp() {
+      const k = K(), s = k ? k.step : 0;
+      return [['heimat', POS.kiesel ? POS.kiesel[0] : 69, POS.kiesel ? POS.kiesel[1] + 2 : 50], ['pass', POS.brandt ? POS.brandt[0] : 75, POS.brandt ? POS.brandt[1] + 1 : 47], ['eishoehle', 97.5, 40.5], ['urschmiede', 56, 6], ['urschmiede', 28, 38], ['urschmiede', 50, 58], ['urschmiede', 78, 60], ['urschmiede', ESSE[0], ESSE[1] + 4], ['heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46], ['heimat', POS.fest ? POS.fest[0] : 63, POS.fest ? POS.fest[1] + 3 : 46]][Math.min(s, 9)];
+    },
+  });
+  // Höhlen-Gebiete bekommen einen schwächeren Farbton (Funktion nach Gebietsname)
+  function REGION_CAVE(region) { return ['eishoehle', 'urschmiede', 'mine1', 'mine2', 'mine3', 'tiefe', 'tempel', 'stollen', 'ruinen', 'scheune'].includes(region); }
 })();
 
 </script>
