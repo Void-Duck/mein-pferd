@@ -1019,6 +1019,11 @@ body[data-phase=night] .bfly, body[data-phase=evening] .bfly, body.indoor .bfly 
   .sidebtn { height: 52px; }
 }
 
+/* Schach-Hilfe (Tipp / Zug zurück) */
+.chess .chelp { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+.chess .chelp .btn { min-height: 48px; padding: 0 16px; font-size: 16px; white-space: nowrap; }
+.chess .sq.hint { box-shadow: inset 0 0 0 4px #FFD43B; }
+
 /* ===== UI-Runde A (iPhone 17): Kampf, Ergebnis, Dialoge, Klassenwahl, Spiegel, Minispiele ===== */
 /* Ebenen-Ordnung: Variablen in ui-app.css */
 :root {
@@ -1552,6 +1557,10 @@ button:active { transition: transform .08s; }
   #garea .sk-head .emoji { font-size: 28px; }
   #garea .sk-head h2 { font-size: 22px; }
 }
+@media (orientation: landscape) and (max-height: 500px) {
+  #garea .chess > .cmsg { align-self: start; margin-top: 8px; }
+  #garea .chess > .chelp { grid-column: 2; grid-row: 2; align-self: end; margin-bottom: 8px; }
+}
 
 /* Querformat-Runde, Agent C: Welt, Kampf, Dialoge, Overlays (Kapitel 5-12)
    build.mjs lädt alle ui-quer-*.css zuletzt, die Regeln hier gewinnen also bei gleicher Spezifität gegen ui-runde.css/ui-welt.css.
@@ -1793,7 +1802,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.26.1';
+const APP_VERSION = '1.26.2';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1801,6 +1810,7 @@ const APP_VERSION = '1.26.1';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.26.2', items: ['♞ Neu: Schach-Hilfe! Bei Schachpartien in der Welt kannst du „mit Schach-Hilfe“ wählen – der Gegner spielt dann leichter.', '💡 Mit Hilfe gibt es einen Tipp-Knopf (goldener Rahmen zeigt einen guten Zug) und „Zug zurück“.', '🏆 Gilt für die Schach-Rangliste (auch Quirin im Magierturm), Freundschaftspartien und das Turnier. Die Belohnung bleibt gleich.'] },
   { v: '1.26.1', items: ['📍 Neu in der Welt: der Wegfinder! Tipp auf 📍 und eine Punktespur führt dich zu deiner Aufgabe. Nochmal tippen zeigt das nächste Ziel', '✨ Pips Glühwürmchen leuchten jetzt viel heller und sitzen nicht mehr unter den Bäumen', '🔧 Dinge, die zu nah an Bäumen oder Felsen lagen, kann man jetzt immer erreichen'] },
   { v: '1.26.0', items: ['💎 Kapitel 13: Die Scherben des Amuletts! Das Amulett ist nicht ganz zerstört – bring die Scherben in die Ur-Schmiede', '🌗 Das Amulett flüstert dir Angebote zu. Wirst du ihm widerstehen? Deine Entscheidungen bestimmen das Ende: Licht oder Schatten', '🔁 Am Ahnenstein in Lindenau kannst du danach zur Esse zurückkehren und das andere Ende erleben', '🐴 Neue Nebenaufgaben – und ein Pony, das sich mit deinen Taten verändert'] },
   { v: '1.25.0', items: ['📱 Du kannst jetzt quer spielen! Schalte es in den Einstellungen ein – dann hat dein Pferd viel mehr Platz', '⚔️ Auch in der Welt und im Kampf geht es quer: deine Ponys links, die Gegner rechts', '🎮 Alle Minispiele funktionieren hochkant und quer', '🎀 Mähne flechten und Futter merken: einen kleinen Fehler gefunden und repariert'] },
@@ -7584,16 +7594,18 @@ const Games = (() => {
   function Schach() {
     const a = K.area(), level = K.diff(), ai = (K.opts && K.opts().ai) || null, foeName = (ai && ai.name) || NAMES[level];
     a.style.background = 'linear-gradient(180deg,#FFF4E6,#FFE3F1)';
-    let st = initial(), sel = -1, targets = [], last = null, over = false, thinking = false, timers = [];
+    let st = initial(), sel = -1, targets = [], last = null, over = false, thinking = false, timers = [], tip = null;
     const hist = {}; hist[posKey(st)] = 1;
     const capW = [], capB = [];
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const LQ = K.land(), size = LQ ? Math.floor((a.clientHeight - 20) / 8) * 8 : Math.floor(Math.min(a.clientWidth - 16, a.clientHeight - 150) / 8) * 8;
+    const help = !!(K.opts && K.opts().hilfe);   // Schach-Hilfe aus der Welt: Tipp-Knopf und Zug zurück
+    const undo = [];
+    const LQ = K.land(), size = LQ ? Math.floor((a.clientHeight - 20) / 8) * 8 : Math.floor(Math.min(a.clientWidth - 16, a.clientHeight - (help ? 214 : 150)) / 8) * 8;
     a.innerHTML = `<div class="chess">
       <div class="cbar"><span class="who">🐴 ${foeName}</span><span class="caps" id="capB"></span></div>
       <div class="cboard" id="cb" style="width:${size}px;height:${size}px;--sq:${size / 8}px"></div>
       <div class="cbar"><span class="who">⭐ ${S.horse.name}</span><span class="caps" id="capW"></span></div>
-      <div class="cmsg" id="cmsg">Du bist dran! Weiß beginnt.</div></div>`;
+      <div class="cmsg" id="cmsg">Du bist dran! Weiß beginnt.</div>${help ? '<div class="chelp"><button class="btn" id="cTipp">💡 Tipp</button><button class="btn" id="cBack">↩️ Zug zurück</button></div>' : ''}</div>`;
     const cb = $('#cb', a), cmsg = $('#cmsg', a);
     cb.innerHTML = Array.from({ length: 64 }, (_, i) => `<div class="sq ${((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'}" data-i="${i}"></div>`).join('');
     const cells = $$('.sq', cb);
@@ -7601,7 +7613,7 @@ const Games = (() => {
       const chk = inCheck(st, st.turn) ? kingSq(st.b, st.turn) : -1;
       cells.forEach((el, i) => {
         const p = st.b[i];
-        el.className = `sq ${((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'}${i === sel ? ' sel' : ''}${last && (i === last.from || i === last.to) ? ' last' : ''}${i === chk ? ' chk' : ''}`;
+        el.className = `sq ${((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'}${tip && (i === tip.from || i === tip.to) ? ' hint' : ''}${i === sel ? ' sel' : ''}${last && (i === last.from || i === last.to) ? ' last' : ''}${i === chk ? ' chk' : ''}`;
         const tg = targets.find(m => m.to === i);
         el.innerHTML = (p ? `<span class="pc ${isW(p) ? 'w' : 'b'}">${GLYPH[p.toLowerCase()]}︎</span>` : '') + (tg ? `<i class="${p || tg.epc != null ? 'cap' : 'dot'}"></i>` : '');
       });
@@ -7663,6 +7675,8 @@ const Games = (() => {
       if (mv.length) {
         let m = mv[0];
         if (mv.length > 1) { const p = await askPromo(); m = mv.find(x => x.promo === p) || mv[0]; }
+        if (help) undo.push({ st, last, cw: capW.length, cb: capB.length, hist: Object.assign({}, hist) });
+        tip = null;
         if (!apply(m)) aiMove();
         return;
       }
@@ -7670,6 +7684,20 @@ const Games = (() => {
       else { sel = -1; targets = []; }
       render();
     };
+    if (help) {
+      $('#cTipp', a).onclick = () => {
+        if (over || thinking || st.turn !== 'w') return;
+        tip = bestMove(st, 1, hist, { depth: 2, noise: 0, rand: 0, q: true });
+        if (tip) { sel = tip.from; targets = legal(st).filter(m => m.from === tip.from); cmsg.textContent = '💡 Der goldene Rahmen zeigt einen guten Zug.'; Snd.play('sparkle'); }
+        render();
+      };
+      $('#cBack', a).onclick = () => {
+        if (over || thinking || !undo.length) { Snd.play('nope'); return; }
+        const u = undo.pop(); st = u.st; last = u.last; capW.length = u.cw; capB.length = u.cb;
+        for (const k of Object.keys(hist)) delete hist[k]; Object.assign(hist, u.hist);
+        sel = -1; targets = []; tip = null; cmsg.textContent = 'Zug zurückgenommen. Du bist dran!'; Snd.play('click'); render();
+      };
+    }
     render();
     return { stop() { timers.forEach(clearTimeout); cb.onclick = null; } };
   }
@@ -17940,21 +17968,24 @@ const WELT_PHASE = 'RPG 1';
   ];
   const TITEL = 'Schach-Champion von Cockington';
 
+  // Schach-Hilfe (freiwillig): Gegner spielt schwächer, dazu Tipp-Knopf und Zug zurück. Belohnung bleibt gleich.
+  const easyAi = ai => ({ name: ai.name, depth: 1, noise: Math.max(ai.noise || 0, 120), rand: Math.max(ai.rand || 0, 0.4), q: false });
+  const playChess = (o, title, intro, leicht, extra) => Games.play('schach', Object.assign({ diff: leicht ? 0 : o.diff, ai: (leicht ? easyAi : x => x)(Object.assign({ name: o.name }, o.ai)), hilfe: !!leicht, title: title + (leicht ? ' (mit Hilfe)' : ''), intro: intro + (leicht ? ' Mit Hilfe: Tipp-Knopf und Zug zurück.' : '') }, extra || {}));
   // ---------- Schach-Leiter ----------
   async function chessTalk(api, i) {
     const K = k11(), o = LADDER[i], O = say(o.look, o.name);
     if (K.chess < i) return tk(api, [O(o.lock)]);
     if (K.chess > i) {
-      const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: o.again, opts: ['Ja, eine Partie!', 'Heute nicht.'] });
-      if (a !== 0) return;
-      const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `Schach gegen ${o.name}`, intro: 'Ein Freundschaftsspiel – nur zum Spaß.' });
+      const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: o.again, opts: ['Ja, eine Partie!', 'Ja, aber mit Schach-Hilfe', 'Heute nicht.'] });
+      if (a !== 0 && a !== 1) return;
+      const r = await playChess(o, `Schach gegen ${o.name}`, 'Ein Freundschaftsspiel – nur zum Spaß.', a === 1);
       if (r.aborted) return tk(api, [O('Schon genug? Ist ja nur ein Freundschaftsspiel.')]);
       return tk(api, [O(r.win ? 'Schon wieder! Du wirst immer besser.' : drawn(r) ? 'Unentschieden! Wir sind wohl gleich stark.' : 'Gut gespielt! Diesmal hatte ich Glück.')]);
     }
     if (!K['met' + i]) { await tk(api, o.hi.map(O)); K['met' + i] = 1; RPG.save(); }
-    const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: 'Also? Eine Partie Schach? Du spielst Weiß und fängst an.', opts: ['Ja, los geht’s!', 'Lieber später.'] });
-    if (a !== 0) return tk(api, [O('Ich laufe nicht weg. Schach-Spieler laufen nie weg. Sie denken nur sehr lange nach.')]);
-    const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `Schach gegen ${o.name}`, intro: `Schlage ${o.name} im Schach! Verlieren ist nicht schlimm – du kannst es immer wieder versuchen.`, resultText: res => res.win ? `${o.name} ist geschlagen!` : '' });
+    const a = await RPG.ask(api.host, { who: o.name, look: L[o.look], t: 'Also? Eine Partie Schach? Du spielst Weiß und fängst an.', opts: ['Ja, los geht’s!', 'Ja, aber mit Schach-Hilfe (leichter)', 'Lieber später.'] });
+    if (a !== 0 && a !== 1) return tk(api, [O('Ich laufe nicht weg. Schach-Spieler laufen nie weg. Sie denken nur sehr lange nach.')]);
+    const r = await playChess(o, `Schach gegen ${o.name}`, `Schlage ${o.name} im Schach! Verlieren ist nicht schlimm – du kannst es immer wieder versuchen.`, a === 1, { resultText: res => res.win ? `${o.name} ist geschlagen!` : '' });
     if (r.aborted) return tk(api, [O('Keine Sorge, das Brett läuft nicht weg.')]);
     if (r.win) {
       K.chess = i + 1; RPG.save();
@@ -17975,11 +18006,11 @@ const WELT_PHASE = 'RPG 1';
       K.cupMet = 1; RPG.save();
     }
     const o = CUP[K.cup], O = t => ({ who: o.name, look: o.look, t });
-    const a = await RPG.ask(api.host, { who: 'Herold Fanfara', look: L.herold, t: `Bereit für das ${o.round}? Dein Gegner: ${o.name}.`, opts: ['Bereit!', 'Ich brauche noch eine Pause.'] });
-    if (a !== 0) return tk(api, [H('Gute Idee. Ein ausgeruhtes Pony spielt besseres Schach. Das sagt jedenfalls meine Oma.')]);
+    const a = await RPG.ask(api.host, { who: 'Herold Fanfara', look: L.herold, t: `Bereit für das ${o.round}? Dein Gegner: ${o.name}.`, opts: ['Bereit!', 'Bereit – mit Schach-Hilfe (leichter)', 'Ich brauche noch eine Pause.'] });
+    if (a !== 0 && a !== 1) return tk(api, [H('Gute Idee. Ein ausgeruhtes Pony spielt besseres Schach. Das sagt jedenfalls meine Oma.')]);
     if (K.cup === 2) await tk(api, [{ who: '', t: 'Fanfaren erklingen. König Patrick klettert auf seinen Kissenturm, rückt die Krone zurecht und nickt dir freundlich zu.' }, O('Endlich ein würdiger Gegner! Aber ich warne dich: Ich verliere nicht gern. Ich werde dann immer ganz klein. Noch kleiner, meine ich.')]);
     else await tk(api, [O(K.cup === 0 ? 'Ein Rösselsprung hier, ein Rösselsprung da – und schon ist dein König umzingelt! Auf gutes Spiel!' : 'Ich spiele immer das Damengambit. Immer. Jetzt weißt du es. Hilft dir aber nichts.')]);
-    const r = await Games.play('schach', { diff: o.diff, ai: Object.assign({ name: o.name }, o.ai), title: `${o.round}: ${o.name}`, intro: `Großes Schachturnier, ${o.round}! Gewinnst du, kommst du eine Runde weiter.` });
+    const r = await playChess(o, `${o.round}: ${o.name}`, `Großes Schachturnier, ${o.round}! Gewinnst du, kommst du eine Runde weiter.`, a === 1);
     if (r.aborted) return tk(api, [H('Das Turnier wartet auf dich. Sag Bescheid, wenn du bereit bist.')]);
     if (!r.win) return tk(api, [O(drawn(r) ? 'Unentschieden! Im Turnier zählt aber nur ein Sieg. Noch einmal?' : 'Gut gespielt! Aber im Turnier gibt es keine Geschenke. Komm wieder, wenn du willst.'), H('Kein Problem: Du darfst so oft antreten, wie du möchtest. Tröööt!')]);
     K.cup++; RPG.save();
