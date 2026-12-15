@@ -1087,6 +1087,25 @@ body[data-phase=night] .bfly, body[data-phase=evening] .bfly, body.indoor .bfly 
 .g3load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(#bcd6ea, #8fb36a); color: #2b3a1a; font-size: 18px; text-align: center; padding: 20px; }
 .g3spin { width: 46px; height: 46px; border-radius: 50%; border: 5px solid rgba(255,255,255,.5); border-top-color: #fff; animation: g3rot 0.9s linear infinite; }
 @keyframes g3rot { to { transform: rotate(360deg); } }
+/* Anbauen */
+.g3pbtn { position: absolute; right: 12px; top: calc(78px + var(--sat, 0px)); border: 0; border-radius: 14px; background: rgba(255,255,255,.9); font: inherit; font-weight: 800; color: #2b5d1a; padding: 6px 12px; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.g3pbtn span { font-size: 20px; }
+.g3.planmode .g3pbtn, .g3.planmode .g3tools, .g3.planmode .g3act { display: none; }
+.g3plan { position: absolute; left: 10px; right: 10px; bottom: calc(10px + var(--sab, 0px)); background: rgba(255,255,255,.95); border-radius: 18px; padding: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.2); color: #3B2A1A; }
+.g3plan[hidden] { display: none; }
+.g3pt { font-weight: 800; margin-bottom: 8px; text-align: center; }
+.g3pinfo { text-align: center; font-weight: 700; margin-bottom: 8px; min-height: 1.3em; }
+.g3pcards { display: flex; gap: 8px; }
+.g3pcards button { flex: 1; border: 2px solid #E9DCC4; background: #FFF9EE; border-radius: 14px; padding: 8px 4px; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #3B2A1A; }
+.g3pcards button span { font-size: 30px; }
+.g3pcards button b { font-size: 14px; }
+.g3pcards button small { font-size: 11px; opacity: .8; }
+.g3prow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.g3prow button { border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; background: #EDE3D2; color: #3B2A1A; min-height: 44px; }
+.g3prow .g3pok { background: #2F9E44; color: #fff; }
+.g3prow .g3pok:disabled { opacity: .4; }
+@media (orientation: landscape) and (max-height: 600px) { .g3plan { left: auto; width: 420px; } .g3pbtn { top: calc(56px + var(--sat, 0px)); } }
+@media (max-width: 520px) { .g3t { display: none; } .g3res span { padding: 5px 8px; font-size: 14px; } }
 
 /* ===== UI-Runde A (iPhone 17): Kampf, Ergebnis, Dialoge, Klassenwahl, Spiegel, Minispiele ===== */
 /* Ebenen-Ordnung: Variablen in ui-app.css */
@@ -1866,7 +1885,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.27.3';
+const APP_VERSION = '1.27.4';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1874,6 +1893,7 @@ const APP_VERSION = '1.27.3';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.27.4', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.3', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.2', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.1', items: ['📜 Die Nebenaufgaben „Schwarze Fahnen“ (Krümel) und „Die Festsuppe“ (Hafermann) verschwinden jetzt nach dem Abgeben aus der Aufgabenliste'] },
@@ -4549,7 +4569,7 @@ function renderFood() {
   sweetsReset();
   $('#foodGrid').innerHTML = FOODS.map(f => {
     const left = f.sweet ? SWEETS_PER_DAY - (S.sweets[f.id] || 0) : null;
-    return `<button class="food ${f.price > S.coins || left === 0 ? 'poor' : ''}" data-food="${f.id}"><div class="fi">${f.icon}</div><div class="fn">${f.name}</div><div class="fs">${f.hunger ? '🍎+' + f.hunger : ''}${f.thirst ? ' 💧+' + f.thirst : ''}${f.fun ? ' 😄+' + f.fun : ''}${f.energy ? ' ⚡+' + f.energy : ''}</div>${f.sweet ? `<div class="fs">noch ${left}× heute</div>` : ''}<div class="fp ${f.price ? '' : 'free'}">${f.price ? fmt(f.price) + ' 🪙' : 'Gratis'}</div></button>`;
+    return `<button class="food ${(f.price > S.coins && !(S.vorrat && S.vorrat[f.id] > 0)) || left === 0 ? 'poor' : ''}" data-food="${f.id}"><div class="fi">${f.icon}</div><div class="fn">${f.name}</div><div class="fs">${f.hunger ? '🍎+' + f.hunger : ''}${f.thirst ? ' 💧+' + f.thirst : ''}${f.fun ? ' 😄+' + f.fun : ''}${f.energy ? ' ⚡+' + f.energy : ''}</div>${f.sweet ? `<div class="fs">noch ${left}× heute</div>` : ''}${S.vorrat && S.vorrat[f.id] > 0 ? `<div class="fp free">Vom Gut: ${S.vorrat[f.id]}×</div>` : `<div class="fp ${f.price ? '' : 'free'}">${f.price ? fmt(f.price) + ' 🪙' : 'Gratis'}</div>`}</button>`;
   }).join('');
 }
 function foodSound(id) {
@@ -4575,7 +4595,9 @@ function feed(id, btn) {
     Snd.play('nope'); v.anim('nope', 900); sayFood('Ich bin pappsatt! 😮‍💨'); return;
   }
   if (f.thirst && !f.hunger && S.stats.thirst >= 97) { Snd.play('nope'); v.anim('nope', 900); sayFood('Ich hab gar keinen Durst! 😊'); return; }
-  if (f.price && !spend(f.price)) return;
+  // Ernte vom eigenen Gut (S.vorrat) wird zuerst verfüttert – kostenlos
+  if (S.vorrat && S.vorrat[f.id] > 0) { S.vorrat[f.id]--; save(); renderFood(); }
+  else if (f.price && !spend(f.price)) return;
   if (f.sweet) { S.sweets[f.id] = (S.sweets[f.id] || 0) + 1; save(); }
   feeding = true;
   const r = btn.querySelector('.fi').getBoundingClientRect();
@@ -15419,7 +15441,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
     const BAU = typeof WELT_TEST !== 'undefined' && WELT_TEST;
     a.insertAdjacentHTML('beforeend', `<div class="g3"><canvas class="g3c"></canvas>
       <div class="g3top"><div class="g3t">Das alte Gut</div><div class="g3res"></div></div>
-      <div class="g3tools"></div><button class="g3act" hidden></button><div class="g3joy" hidden><i></i></div>
+      <div class="g3tools"></div><button class="g3act" hidden></button><button class="g3pbtn"><span>🌱</span>Anbauen</button><div class="g3plan" hidden></div><div class="g3joy" hidden><i></i></div>
       <div class="g3msg"></div>${BAU ? '<div class="g3fps"></div>' : ''}<div class="g3tool"></div>
       <div class="g3load"><div class="g3spin"></div><b>Das alte Gut wird geladen …</b></div></div>`);
     const root = a.querySelector('.g3'), cv = root.querySelector('canvas'), $ = s => root.querySelector(s);
@@ -15665,6 +15687,141 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         G.haus = stage + 1; save(); res(); house.build(); Snd.play('win'); msg(nx.done);
       }
       const house = makeHouse();   // Gutshaus: Ruine → fertig (Bauabschnitte wie beim Langhaus)
+      // ---------- Anbau: Beete und Obstbäume, Hofladen ----------
+      // Platzieren in der Bauplan-Ansicht (Kamera von oben). Wachsen in Echtzeit (auch wenn die App zu ist).
+      const MIN = 60000;
+      const FARM = {
+        moehren: { n: 'Möhrenbeet', ic: '🥕', w: 3.2, d: 2.2, cost: { holz: 2 }, coins: 5, grow: 10 * MIN, crop: 'karotte', yield: 6, again: false, seed: 5 },
+        himbeeren: { n: 'Himbeer-Beet', ic: '🍓', w: 3.4, d: 1.8, cost: { holz: 3 }, coins: 15, grow: 20 * MIN, regrow: 15 * MIN, crop: 'himbeere', yield: 5, again: true },
+        apfel: { n: 'Apfelbaum', ic: '🍎', w: 2.6, d: 2.6, cost: {}, coins: 30, grow: 45 * MIN, regrow: 30 * MIN, crop: 'apfel', yield: 5, again: true },
+      };
+      const CROP = { karotte: { n: 'Möhren', ic: '🥕', price: 2, food: 'karotte' }, himbeere: { n: 'Himbeeren', ic: '🍓', price: 3 }, apfel: { n: 'Äpfel', ic: '🍎', price: 3, food: 'apfel' } };
+      G.plots = G.plots || []; G.korb = G.korb || {};
+      const LADEN = { x: HX - 8.5, z: HZ + 7 };   // Hofladen links vor dem Haus
+      const FM = {
+        soil: new T.MeshStandardMaterial({ color: 0x5a3e2b, roughness: 1 }), soilDry: new T.MeshStandardMaterial({ color: 0x7a5a3e, roughness: 1 }),
+        leaf: new T.MeshStandardMaterial({ color: 0x4f8f2f, roughness: 0.8 }), carrot: new T.MeshStandardMaterial({ color: 0xf08a24, roughness: 0.6 }),
+        rasp: new T.MeshStandardMaterial({ color: 0xd6336c, roughness: 0.5 }), apple: new T.MeshStandardMaterial({ color: 0xd93a2b, roughness: 0.45 }),
+        ghostOk: new T.MeshBasicMaterial({ color: 0x51cf66, transparent: true, opacity: 0.45, depthWrite: false }), ghostBad: new T.MeshBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: 0.45, depthWrite: false }),
+      };
+      const coneG = new T.ConeGeometry(0.05, 0.22, 5), leafG = new T.ConeGeometry(0.09, 0.35, 4), ballG = new T.SphereGeometry(0.06, 6, 5), appleG = new T.SphereGeometry(0.11, 8, 6);
+      const SHARED = new Set([coneG, leafG, ballG, appleG]);
+      const markTex = {}; const markMat = ic => { if (markTex[ic]) return markTex[ic]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); g.strokeStyle = '#2f9e44'; g.lineWidth = 8; g.stroke(); g.font = '72px system-ui, "Apple Color Emoji", "Segoe UI Emoji"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ic, 64, 70); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return (markTex[ic] = new T.SpriteMaterial({ map: t, depthTest: false })); };
+      const farm = { solids: [], groups: {} };
+      const growOf = p => { const f = FARM[p.t]; if (p.empty || !p.at) return 0; const need = p.first === false ? (f.regrow || f.grow) : f.grow; return Math.min(1, (Date.now() - p.at) / need); };
+      const leftMin = p => { const f = FARM[p.t], need = p.first === false ? (f.regrow || f.grow) : f.grow; return Math.max(1, Math.ceil((need - (Date.now() - p.at)) / MIN)); };
+      const bucket = p => p.empty ? -1 : Math.min(4, Math.floor(growOf(p) * 4));
+      function plotGroup(p) {
+        const f = FARM[p.t], g = new T.Group(), R = rng(p.id * 31 + 7), gr = growOf(p), ripe = gr >= 1 && !p.empty;
+        g.position.set(p.x, H(p.x, p.z) - 0.05, p.z); g.rotation.y = p.rot || 0;
+        const add = (geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, ry = 0) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+        if (p.t !== 'apfel') {
+          add(new T.BoxGeometry(f.w, 0.22, f.d), p.empty ? FM.soilDry : FM.soil, 0, 0.1, 0);
+          for (const [w, d, x, z] of [[f.w + 0.2, 0.12, 0, f.d / 2], [f.w + 0.2, 0.12, 0, -f.d / 2], [0.12, f.d, f.w / 2, 0], [0.12, f.d, -f.w / 2, 0]]) add(new T.BoxGeometry(w, 0.3, d), HM.beam, x, 0.15, z);
+          for (let r = -1; r <= 1; r++) add(new T.BoxGeometry(f.w - 0.3, 0.06, 0.18), FM.soilDry, 0, 0.23, r * f.d / 3.4);
+        } else add(new T.CylinderGeometry(1.1, 1.2, 0.12, 14), FM.soil, 0, 0.06, 0);
+        if (!p.empty) {
+          if (p.t === 'moehren') { const s = 0.25 + gr * 0.85; for (let r = -1; r <= 1; r++) for (let i = 0; i < 6; i++) { const x = -f.w / 2 + 0.35 + i * (f.w - 0.7) / 5, z = r * f.d / 3.4;
+              for (let k = 0; k < 3; k++) add(leafG, FM.leaf, x + (R() - 0.5) * 0.08, 0.3 + 0.16 * s, z + (R() - 0.5) * 0.08, s, s * (0.9 + R() * 0.4), s, R() * 6);
+              if (gr > 0.5) add(coneG, FM.carrot, x, 0.25, z, 1.3, -0.6, 1.3); } }
+          if (p.t === 'himbeeren') { const s = 0.35 + gr * 0.65; for (let i = 0; i < 3; i++) { const bush = MOD[i % 2 ? 'Bush_1' : 'Bush_2']; if (!bush) continue; const c = bush.clone(); c.scale.setScalar(1.05 * s); c.position.set(-f.w / 2 + 0.6 + i * (f.w - 1.2) / 2, 0.2, (R() - 0.5) * 0.2); c.rotation.y = R() * 6; c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.shared = 1; } }); g.add(c);
+              if (ripe || gr > 0.75) for (let k = 0; k < 14; k++) { const a = R() * 6.28, rr = 0.35 + R() * 0.35; add(ballG, ripe ? FM.rasp : FM.leaf, c.position.x + Math.cos(a) * rr * s, 0.35 + R() * 0.8 * s, Math.sin(a) * rr * s * 0.8, 1, 1, 1); } } }
+          if (p.t === 'apfel') { const tr = MOD.CommonTree_1; const s = 0.6 + gr * 1.9; if (tr) { const c = tr.clone(); c.scale.setScalar(s); c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = 1; } }); g.add(c); }
+            if (ripe) for (let k = 0; k < 12; k++) { const a = R() * 6.28, rr = 0.6 + R() * 0.7; add(appleG, FM.apple, Math.cos(a) * rr * s * 0.55, s * (1.6 + R() * 0.9), Math.sin(a) * rr * s * 0.55); } }
+        }
+        if (ripe || p.empty) { const sp = new T.Sprite(markMat(p.empty ? '🌱' : f.ic)); sp.scale.set(0.9, 0.9, 1); sp.position.set(0, p.t === 'apfel' ? 0.6 + (0.6 + gr * 1.9) * 2.7 : 1.4, 0); sp.renderOrder = 10; sp.userData.mark = 1; g.add(sp); }
+        g.userData.b = bucket(p); return g;
+      }
+      function placePlot(p) {
+        const old = farm.groups[p.id]; if (old) { scene.remove(old); old.traverse(o => { if (o.geometry && !o.userData.shared && !SHARED.has(o.geometry)) o.geometry.dispose(); }); }
+        const g = plotGroup(p); scene.add(g); farm.groups[p.id] = g; rebuildFarmSolids();
+      }
+      function rebuildFarmSolids() { farm.solids = G.plots.map(p => { const f = FARM[p.t]; return p.t === 'apfel' ? { x: p.x, z: p.z, hw: 0.4, hd: 0.4, rot: 0 } : { x: p.x, z: p.z, hw: f.w / 2, hd: f.d / 2, rot: p.rot || 0 }; }); farm.solids.push({ x: LADEN.x, z: LADEN.z, hw: 1.2, hd: 0.6, rot: 0 }); }
+      G.plots.forEach(placePlot);
+      // Hofladen: kleiner Stand mit Dach und Kisten
+      { const g = new T.Group(), y0 = H(LADEN.x, LADEN.z); g.position.set(LADEN.x, y0, LADEN.z); scene.add(g);
+        const B = (w, h, d, x, y, z, mat, rz = 0) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+        B(2.4, 0.9, 1.0, 0, 0.45, 0, HM.fresh); B(2.6, 0.08, 1.2, 0, 0.92, 0, HM.beam);
+        for (const x of [-1.15, 1.15]) for (const z of [-0.5, 0.5]) B(0.1, 2.2, 0.1, x, 1.1, z, HM.beam);
+        B(2.8, 0.08, 1.6, 0, 2.25, 0.1, HM.door, 0.12); B(2.8, 0.08, 1.6, 0, 2.28, 0.1, HM.roof, 0.12);
+        for (let i = 0; i < 3; i++) { B(0.6, 0.28, 0.45, -0.75 + i * 0.75, 1.1, 0, HM.weathered); const m = [FM.carrot, FM.rasp, FM.apple][i]; for (let k = 0; k < 6; k++) { const b = new T.Mesh(ballG, m); b.position.set(-0.75 + i * 0.75 + (k % 3 - 1) * 0.15, 1.28, (Math.floor(k / 3) - 0.5) * 0.15); b.scale.setScalar(1.3); g.add(b); } }
+        const sc = document.createElement('canvas'); sc.width = 512; sc.height = 128; const sg = sc.getContext('2d'); sg.fillStyle = '#F6E7C8'; sg.fillRect(0, 0, 512, 128); sg.fillStyle = '#5C3B22'; sg.font = 'bold 64px system-ui, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('Hofladen', 256, 68);
+        const st = new T.CanvasTexture(sc); st.colorSpace = T.SRGBColorSpace; const sm = new T.Mesh(new T.PlaneGeometry(1.8, 0.45), new T.MeshStandardMaterial({ map: st })); sm.position.set(0, 1.75, 0.52); g.add(sm); }
+      rebuildFarmSolids();
+      // Wachstum prüfen (alle 2 s) → Pflanzen neu aufbauen, wenn ein neuer Abschnitt erreicht ist
+      const farmIv = setInterval(() => { for (const p of G.plots) { const g = farm.groups[p.id]; if (g && g.userData.b !== bucket(p)) placePlot(p); } }, 2000); cleanup.push(() => clearInterval(farmIv));
+      const korbN = () => Object.values(G.korb).reduce((a, b) => a + b, 0);
+      function plotAction(p) {
+        const f = FARM[p.t];
+        if (p.empty) { if (!pay(f.seed || 5)) return; p.empty = false; p.at = Date.now(); p.first = true; save(); placePlot(p); msg(`${f.n}: frisch gesät!`); Snd.play('plop'); return; }
+        if (growOf(p) < 1) { msg(`${f.n} wächst noch – etwa ${leftMin(p)} Minuten.`); return; }
+        G.korb[f.crop] = (G.korb[f.crop] || 0) + f.yield; Snd.play('coin');
+        if (f.again) { p.at = Date.now(); p.first = false; } else { p.empty = true; p.at = null; }
+        save(); placePlot(p); res(); msg(`+${f.yield} ${CROP[f.crop].n} im Korb! Bring sie zum Hofladen.`);
+        for (let i = 0; i < 8; i++) { const m = new T.Mesh(ballG, f.crop === 'karotte' ? FM.carrot : f.crop === 'apfel' ? FM.apple : FM.rasp); m.position.set(p.x + (Math.random() - 0.5), H(p.x, p.z) + 0.8, p.z + (Math.random() - 0.5)); m.userData.v = new T.Vector3((Math.random() - 0.5) * 2, 3 + Math.random() * 2, (Math.random() - 0.5) * 2); m.userData.l = 0.8; scene.add(m); chips.push(m); }
+      }
+      function pay(c) { if (!c) return true; if ((S.coins || 0) < c) { msg(`Dafür brauchst du ${c} Münzen.`); Snd.play('nope'); return false; } S.coins -= c; if (typeof updateCoins === 'function') updateCoins(); return true; }
+      async function laden() {
+        const n = korbN(); if (!n) { msg('Dein Korb ist leer. Ernte zuerst etwas!'); return; }
+        const sum = Object.entries(G.korb).reduce((a, [k, v]) => a + v * CROP[k].price, 0), foodN = (G.korb.karotte || 0) + (G.korb.apfel || 0);
+        building = true; actBtn.hidden = true;
+        const list = Object.entries(G.korb).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${CROP[k].n}`).join(', ');
+        const opts = [`Alles verkaufen (+${sum} Münzen)`]; if (foodN) opts.push('Möhren und Äpfel als Futter in den Stall, den Rest verkaufen'); opts.push('Noch behalten');
+        let a = 2; try { a = await RPG.ask(root, { who: '', t: `Im Korb: ${list}.`, opts }); } catch (e) { console.error(e); }
+        building = false;
+        if (a === 0) { S.coins = (S.coins || 0) + sum; G.korb = {}; save(); Snd.play('coin'); msg(`Verkauft! +${sum} Münzen`); }
+        else if (a === 1 && foodN) { S.vorrat = S.vorrat || {}; for (const k of ['karotte', 'apfel']) if (G.korb[k]) { S.vorrat[k] = (S.vorrat[k] || 0) + G.korb[k]; delete G.korb[k]; } const rest = Object.entries(G.korb).reduce((s0, [k, v]) => s0 + v * CROP[k].price, 0); S.coins = (S.coins || 0) + rest; G.korb = {}; save(); Snd.play('coin'); msg(rest ? `Futter im Stall! Rest verkauft: +${rest} Münzen` : 'Futter liegt jetzt im Stall bereit!'); }
+        res();
+      }
+      // ---------- Bauplan-Ansicht (von oben): Beet oder Baum platzieren ----------
+      const plan = { on: false, t: null, x: 0, z: 0, rot: 0, cx: 0, cz: 0, ghost: null, ok: false, drag: null };
+      const ray = new T.Raycaster(), ndc = new T.Vector2();
+      function planValid() {
+        const f = FARM[plan.t], r = Math.max(f.w, f.d) / 2 + 0.3;
+        if (Math.max(Math.abs(plan.x), Math.abs(plan.z)) > HALF - 4 - r) return 'Zu nah am Zaun.';
+        if (pathW(plan.x, plan.z) > 0.2) return 'Nicht auf den Weg.';
+        if (Math.abs(plan.x - HX) < HW / 2 + r + 1 && Math.abs(plan.z - HZ) < HD / 2 + r + 1) return 'Zu nah am Haus.';
+        if (Math.hypot(plan.x - BAU.x, plan.z - BAU.z) < r + 1.5 || Math.hypot(plan.x - LADEN.x, plan.z - LADEN.z) < r + 1.8) return 'Hier steht schon etwas.';
+        for (const o of OBJ) { if (!live(o)) continue; const d = Math.hypot(o.x - plan.x, o.z - plan.z); if (d < r + (o.r || 0.3)) return KIND[o.k] ? 'Hier muss erst aufgeräumt werden.' : 'Hier steht ein Baum oder Busch.'; }
+        for (const p of G.plots) { const g = FARM[p.t]; if (Math.hypot(p.x - plan.x, p.z - plan.z) < r + Math.max(g.w, g.d) / 2 + 0.4) return 'Hier ist schon ein Beet.'; }
+        return '';
+      }
+      function planGhost() {
+        if (plan.ghost) { scene.remove(plan.ghost); plan.ghost.geometry.dispose(); }
+        const f = FARM[plan.t], why = planValid(); plan.ok = !why;
+        const geo = plan.t === 'apfel' ? new T.CylinderGeometry(1.2, 1.2, 0.3, 16) : new T.BoxGeometry(f.w, 0.3, f.d);
+        const m = new T.Mesh(geo, plan.ok ? FM.ghostOk : FM.ghostBad); m.position.set(plan.x, H(plan.x, plan.z) + 0.2, plan.z); m.rotation.y = plan.rot; m.renderOrder = 5; scene.add(m); plan.ghost = m;
+        $('.g3pinfo').textContent = plan.ok ? `${f.n} hier anlegen? ${costTxt(plan.t)}` : why; $('.g3pok').disabled = !plan.ok;
+      }
+      const costTxt = t => { const f = FARM[t], c = Object.entries(f.cost).map(([k, v]) => `${v} ${RES_I[k]}`); if (f.coins) c.push(`${f.coins} Münzen`); return c.join(' · '); };
+      function planOpen() {
+        plan.on = true; plan.t = null; plan.cx = me.x; plan.cz = me.z; actBtn.hidden = true; joy = null; jel.hidden = true; root.classList.add('planmode');
+        $('.g3plan').innerHTML = `<div class="g3pt">Was möchtest du anlegen?</div><div class="g3pcards">${Object.entries(FARM).map(([k, f]) => `<button data-p="${k}"><span>${f.ic}</span><b>${f.n}</b><small>${costTxt(k)}</small></button>`).join('')}</div><div class="g3prow"><button class="g3px">Schließen</button></div>`;
+        $('.g3plan').hidden = false;
+      }
+      function planPick(t) {
+        plan.t = t; plan.rot = 0; plan.x = Math.round(me.x + Math.sin(me.yaw) * 4); plan.z = Math.round(me.z + Math.cos(me.yaw) * 4); plan.cx = plan.x; plan.cz = plan.z;
+        $('.g3plan').innerHTML = `<div class="g3pt">Tippe auf eine freie Stelle. Mit dem Finger ziehen verschiebt die Ansicht.</div><div class="g3pinfo"></div><div class="g3prow"><button class="g3prot">↻ Drehen</button><button class="g3pok">✓ Anlegen</button><button class="g3px">Abbrechen</button></div>`;
+        planGhost();
+      }
+      function planClose() { plan.on = false; if (plan.ghost) { scene.remove(plan.ghost); plan.ghost = null; } $('.g3plan').hidden = true; root.classList.remove('planmode'); first = true; }
+      function planConfirm() {
+        if (!plan.ok) return; const f = FARM[plan.t];
+        const miss = Object.entries(f.cost).filter(([k, v]) => (G[k] || 0) < v).map(([k, v]) => `${v - (G[k] || 0)} ${RES_N[k]}`);
+        if (miss.length) { msg(`Dafür fehlen noch: ${miss.join(', ')}.`); Snd.play('nope'); return; }
+        if (!pay(f.coins)) return;
+        for (const [k, v] of Object.entries(f.cost)) G[k] -= v;
+        const p = { id: (G.plotId = (G.plotId || 0) + 1), t: plan.t, x: plan.x, z: plan.z, rot: plan.rot, at: Date.now(), first: true };
+        G.plots.push(p); save(); placePlot(p); res(); Snd.play('win'); planClose(); msg(`${f.n} angelegt! Es wächst jetzt – schau später wieder vorbei.`);
+      }
+      root.addEventListener('click', e => { const b = e.target.closest('.g3plan button, .g3pbtn'); if (!b) return; e.stopPropagation(); Snd.play('click');
+        if (b.classList.contains('g3pbtn')) { if (plan.on) planClose(); else if (!working && !building) planOpen(); return; }
+        if (b.dataset.p) planPick(b.dataset.p); else if (b.classList.contains('g3px')) planClose(); else if (b.classList.contains('g3pok')) planConfirm(); else if (b.classList.contains('g3prot')) { plan.rot = plan.rot ? 0 : Math.PI / 2; planGhost(); } });
+      function planDown(e) { plan.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: plan.cx, cz: plan.cz, moved: false }; }
+      function planMove(e) { const d = plan.drag; if (!d || e.pointerId !== d.id) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > 10) d.moved = true; if (d.moved) { const k = 0.06; plan.cx = Math.max(-HALF + 6, Math.min(HALF - 6, d.cx - dx * k)); plan.cz = Math.max(-HALF + 6, Math.min(HALF - 6, d.cz - dy * k)); } }
+      function planUp(e) { const d = plan.drag; if (!d || e.pointerId !== d.id) return; plan.drag = null; if (d.moved || !plan.t) return;
+        const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+        const hit = ray.intersectObject(ground, false)[0]; if (!hit) return; plan.x = Math.round(hit.point.x * 2) / 2; plan.z = Math.round(hit.point.z * 2) / 2; planGhost(); }
 
       // ---------- Pferd ----------
       const horse = S.horse || {}; const coatO = (typeof COATS !== 'undefined' && (COATS.find(c => c.id === horse.coat) || COATS[0])) || { body: '#8A5528', mane: '#2A1A12', muzzle: '#6E4220' };
@@ -15684,7 +15841,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       const me = { x: GATE[0], z: GATE[1] - 3, yaw: Math.PI, spd: 0 };   // yaw = Blickrichtung (0 = +z/Süden, π = Norden)
       if (G.pos && G.pos.length === 3 && isFinite(G.pos[0]) && Math.max(Math.abs(G.pos[0]), Math.abs(G.pos[1])) < HALF - 3) { me.x = G.pos[0]; me.z = G.pos[1]; me.yaw = G.pos[2]; }
       let building = false, camYaw = me.yaw, tool = 'sense', target = null, working = 0, workT = 0, msgT = 0, time = 0, idleT = 0, fpsAcc = 0, fpsN = 0, fpsT = 0, shadowsOn = true;
-      const res = () => { const n = OBJ.filter(o => KIND[o.k] && G.cleared[o.id]).length; $('.g3res').innerHTML = `<span>🪵 ${G.holz}</span><span>🪨 ${G.stein}</span><span>🌾 ${G.heu}</span><span>✨ ${n}/${total}</span>`; };
+      const res = () => { const n = OBJ.filter(o => KIND[o.k] && G.cleared[o.id]).length; $('.g3res').innerHTML = `<span>🪵 ${G.holz}</span><span>🪨 ${G.stein}</span><span>🌾 ${G.heu}</span>${korbN() ? `<span>🧺 ${korbN()}</span>` : ''}<span>✨ ${n}/${total}</span>`; };
       const renderTools = () => { $('.g3tools').innerHTML = TOOLS.map(t => `<button data-t="${t.id}" class="${t.id === tool ? 'on' : ''}${t.lock ? ' lock' : ''}" ${t.lock ? 'disabled' : ''}><span>${t.ic}</span><b>${t.lock ? 'bald' : t.n}</b></button>`).join(''); };
       const msg = t => { const m = $('.g3msg'); m.textContent = t; m.classList.add('show'); msgT = 2.8; };
       renderTools(); res(); msg('Willkommen auf dem alten Gut! Hier ist viel zu tun.');
@@ -15692,16 +15849,16 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
 
       // ---------- Steuerung ----------
       let joy = null; const jel = $('.g3joy'), knob = jel.querySelector('i');
-      const onDown = e => { if (e.target.closest('button') || joy) return; joy = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; const r = root.getBoundingClientRect(); jel.hidden = false; jel.style.left = (e.clientX - r.left) + 'px'; jel.style.top = (e.clientY - r.top) + 'px'; knob.style.transform = 'translate(-50%,-50%)'; };
-      const onMove = e => { if (!joy || e.pointerId !== joy.id) return; let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const l = Math.hypot(dx, dy), mx = 60; if (l > mx) { dx *= mx / l; dy *= mx / l; } joy.dx = dx / mx; joy.dy = dy / mx; knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; };
-      const onUp = e => { if (!joy || e.pointerId !== joy.id) return; joy = null; jel.hidden = true; };
+      const onDown = e => { if (e.target.closest('button') || e.target.closest('.g3plan')) return; if (plan.on) { planDown(e); return; } if (joy) return; joy = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; const r = root.getBoundingClientRect(); jel.hidden = false; jel.style.left = (e.clientX - r.left) + 'px'; jel.style.top = (e.clientY - r.top) + 'px'; knob.style.transform = 'translate(-50%,-50%)'; };
+      const onMove = e => { if (plan.on) { planMove(e); return; } if (!joy || e.pointerId !== joy.id) return; let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const l = Math.hypot(dx, dy), mx = 60; if (l > mx) { dx *= mx / l; dy *= mx / l; } joy.dx = dx / mx; joy.dy = dy / mx; knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; };
+      const onUp = e => { if (plan.on) { planUp(e); return; } if (!joy || e.pointerId !== joy.id) return; joy = null; jel.hidden = true; };
       const keys = {}, kd = e => { keys[e.key] = true; }, ku = e => { keys[e.key] = false; };
       root.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
       cleanup.push(() => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); });
 
       // ---------- Aufräumen ----------
       const actBtn = $('.g3act');
-      actBtn.addEventListener('pointerdown', e => { e.stopPropagation(); if (!target || working || building) return; if (target.k === 'bau') { buildStep(); return; } const kd0 = KIND[target.k]; if (kd0.tool !== tool) { tool = kd0.tool; renderTools(); } working = kd0.hp; workT = 0; hit(); });
+      actBtn.addEventListener('pointerdown', e => { e.stopPropagation(); if (!target || working || building) return; if (target.k === 'bau') { buildStep(); return; } if (target.k === 'plot') { plotAction(target.p); return; } if (target.k === 'laden') { laden(); return; } const kd0 = KIND[target.k]; if (kd0.tool !== tool) { tool = kd0.tool; renderTools(); } working = kd0.hp; workT = 0; hit(); });
       const chips = [], chipGeo = new T.BoxGeometry(0.08, 0.08, 0.08);
       function hit() {
         const t = TOOLS.find(x => x.id === tool), sw = $('.g3tool'); sw.textContent = t.ic; sw.classList.remove('swing'); void sw.offsetWidth; sw.classList.add('swing');
@@ -15730,10 +15887,12 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       function blocked(x, z) {
         if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 2.5) return true;
         for (const o of nearList(x, z, 4)) { if (!live0(o) || !o.r) continue; if (Math.hypot(x - o.x, z - o.z) < o.r + 0.55) return true; }
-        for (const s of solids.concat(house.solids)) { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.rot), sn = Math.sin(s.rot), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (Math.abs(lx) < s.hw + 0.5 && Math.abs(lz) < s.hd + 0.5) return true; }
+        for (const s of solids.concat(house.solids, farm.solids)) { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.rot), sn = Math.sin(s.rot), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (Math.abs(lx) < s.hw + 0.5 && Math.abs(lz) < s.hd + 0.5) return true; }
         return false;
       }
       function findTarget() {
+        if (Math.hypot(me.x - LADEN.x, me.z - LADEN.z) < 3.4) return { k: 'laden' };
+        for (const p of G.plots) { const f = FARM[p.t]; if (Math.hypot(me.x - p.x, me.z - p.z) < Math.max(f.w, f.d) / 2 + 1.7) return { k: 'plot', p }; }
         if ((G.haus || 0) < 4 && Math.hypot(me.x - BAU.x, me.z - BAU.z) < 3.2) return { k: 'bau' };
         let best = null, bd = 1e9; const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw);
         for (const o of nearList(me.x, me.z, 5)) { if (!KIND[o.k] || !live0(o)) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz), reach = 2.1 + (o.r || 0.4); if (d > reach) continue; const dot = (dx * fx + dz * fz) / (d || 1); if (dot < 0.5) continue; const sc = d - dot * 1.2; if (sc < bd) { bd = sc; best = o; } }
@@ -15753,7 +15912,8 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         let ix = 0, iy = 0; if (joy) { ix = joy.dx; iy = -joy.dy; }
         if (keys.ArrowUp || keys.w) iy = 1; if (keys.ArrowDown || keys.s) iy = -1; if (keys.ArrowLeft || keys.a) ix = -1; if (keys.ArrowRight || keys.d) ix = 1;
         const mag = Math.min(1, Math.hypot(ix, iy));
-        if (!working && !building && mag > 0.12) {
+        if (plan.on) { me.spd = 0; }
+        else if (!working && !building && mag > 0.12) {
           const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;   // vorwärts/rechts der Kamera
           const wx = fx * iy + rx * ix, wz = fz * iy + rz * ix, wantYaw = Math.atan2(wx, wz);
           let d = wantYaw - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += d * Math.min(1, dt * 6);
@@ -15771,13 +15931,16 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         // seitlich versetzt und höher: man sieht Rücken, Mähne und Kopf – nicht nur das Hinterteil
         const dist = 6.0 * hs, up = 4.0 * hs, side = 2.6 * hs, rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
         want.set(me.x - Math.sin(camYaw) * dist + rx * side, 0, me.z - Math.cos(camYaw) * dist + rz * side); want.y = Math.max(H(me.x, me.z) + up, H(want.x, want.z) + 1.5);
-        if (first) camPos.copy(want); else camPos.lerp(want, Math.min(1, dt * 5)); first = false; camera.position.copy(camPos);
-        camLook.set(me.x + Math.sin(camYaw) * 2.6 * hs, H(me.x, me.z) + 1.0 * hs, me.z + Math.cos(camYaw) * 2.6 * hs); camera.lookAt(camLook);
+        if (plan.on) { const gy = H(plan.cx, plan.cz); want.set(plan.cx, gy + 26, plan.cz + 11); camPos.lerp(want, Math.min(1, dt * 4)); camera.position.copy(camPos); camLook.set(plan.cx, gy, plan.cz); camera.lookAt(camLook); }
+        else { if (first) camPos.copy(want); else camPos.lerp(want, Math.min(1, dt * 5)); first = false; camera.position.copy(camPos);
+          camLook.set(me.x + Math.sin(camYaw) * 2.6 * hs, H(me.x, me.z) + 1.0 * hs, me.z + Math.cos(camYaw) * 2.6 * hs); camera.lookAt(camLook); }
         sun.position.set(me.x + sunDir.x * 60, sunDir.y * 60, me.z + sunDir.z * 60); sun.target.position.set(me.x, 0, me.z);
         // Ziel und Arbeit
-        if (!working && !building) target = findTarget();
+        if (!working && !building && !plan.on) target = findTarget();
         if (working) { workT += dt; if (workT > 0.45) { workT = 0; working--; if (working > 0) hit(); else finishTarget(); } }
-        if (building) actBtn.hidden = true;
+        if (building || plan.on) actBtn.hidden = true;
+        else if (target && !working && target.k === 'plot') { const p = target.p, f = FARM[p.t]; actBtn.hidden = false; actBtn.innerHTML = p.empty ? `<span>🌱</span>Säen<small>${f.n}: ${f.seed || 5} Münzen</small>` : growOf(p) >= 1 ? `<span>${f.ic}</span>Ernten<small>${f.n}</small>` : `<span>⏳</span>Wächst<small>noch etwa ${leftMin(p)} Min.</small>`; }
+        else if (target && !working && target.k === 'laden') { actBtn.hidden = false; actBtn.innerHTML = `<span>🧺</span>Hofladen<small>Im Korb: ${korbN()}</small>`; }
         else if (target && !working && target.k === 'bau') { const nx = HSTAGES[(G.haus || 0) + 1]; actBtn.hidden = false; actBtn.innerHTML = `<span>🔨</span>Bauen<small>${nx.n}: ${Object.entries(nx.cost).map(([k, v]) => `${v} ${RES_I[k]}`).join(' ')}</small>`; }
         else if (target && !working) { const kd0 = KIND[target.k], t = TOOLS.find(x => x.id === kd0.tool); actBtn.hidden = false; actBtn.innerHTML = `<span>${t.ic}</span>${t.verb}<small>${kd0.n}</small>`; } else if (!working) actBtn.hidden = true;
         for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i]; c.userData.l -= dt; if (c.userData.l <= 0) { scene.remove(c); chips.splice(i, 1); continue; } c.userData.v.y -= 9.8 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 8; }
@@ -15795,7 +15958,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       const savePos = () => { G.pos = [Math.round(me.x * 10) / 10, Math.round(me.z * 10) / 10, Math.round(me.yaw * 100) / 100]; save(); };
       const saveIv = setInterval(savePos, 4000); cleanup.push(() => { clearInterval(saveIv); savePos(); });
       if (typeof Music !== 'undefined' && Music.set) Music.set('calm');
-      Object.assign(game._dbg, { renderer, scene, camera, house, buildStep, me, OBJ, G, target: () => target, scale: () => scale, KIND, setCam: y => { camYaw = y; } });
+      Object.assign(game._dbg, { renderer, scene, camera, house, buildStep, plan, planOpen, planPick, planConfirm, planClose, plotAction, laden, FARM, placePlot, me, OBJ, G, target: () => target, scale: () => scale, KIND, setCam: y => { camYaw = y; } });
     }
   }
   Object.assign(Games.FNS, { gestuet: Gestuet });
