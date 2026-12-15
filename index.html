@@ -1866,7 +1866,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.27.2';
+const APP_VERSION = '1.27.3';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1874,6 +1874,7 @@ const APP_VERSION = '1.27.2';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.27.3', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.2', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.1', items: ['📜 Die Nebenaufgaben „Schwarze Fahnen“ (Krümel) und „Die Festsuppe“ (Hafermann) verschwinden jetzt nach dem Abgeben aus der Aufgabenliste'] },
   { v: '1.27.0', items: ['🏝️ Neu: The Pony Isles! Späher haben eine wilde Insel voller Stammes-Ponys entdeckt – Späherin Möwe wartet am Hafen der Küste', '👑 König Patrick kommt mit und kämpft an deiner Seite! Er ruft seine Garde: Wachen, Schützen, Ritter, die Hofärztin und sogar Hofnarr Jolli', '🦄 Gewinne die Einhorn-Stämme Mondhorn, Steinhuf und Wellenmähnen als Verbündete und befreie den Pegasus vom Bann des Kults', '🗺️ 8 neue Gebiete mit Höhlen, Tempeln und Wolkenbrücken – und über 20 Nebenaufgaben mit Minispielen', '⭐ Deine Klassen-Stufe kann jetzt bis 60 steigen', '📯 Ganz spät wartet ein Geheimnis: das Donnerhorn'] },
@@ -15370,11 +15371,11 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
     { id: 'axt', n: 'Axt', ic: '🪓', verb: 'Hacken' },
     { id: 'hacke', n: 'Spitzhacke', ic: '⛏️', verb: 'Zerschlagen' },
     { id: 'schaufel', n: 'Schaufel', ic: '🪏', verb: 'Ausgraben', lock: true },
-    { id: 'hammer', n: 'Hammer', ic: '🔨', verb: 'Reparieren', lock: true },
+    { id: 'hammer', n: 'Hammer', ic: '🔨', verb: 'Bauen' },
   ];
   const KIND = {
-    unkraut: { tool: 'sense', hp: 2, n: 'Unkraut', models: ['Plant_1', 'Plant_4', 'Grass_1', 'Grass_2'], sc: [1.4, 2.0], r: 0 },
-    gestruepp: { tool: 'sense', hp: 3, n: 'Gestrüpp', models: ['Plant_3', 'Bush_2', 'Plant_2'], sc: [1.6, 2.2], r: 0.9, tint: 0xb5a878 },
+    unkraut: { tool: 'sense', hp: 2, n: 'Unkraut', models: ['Plant_1', 'Plant_4', 'Grass_1', 'Grass_2'], sc: [1.4, 2.0], r: 0, give: ['heu', 1] },
+    gestruepp: { tool: 'sense', hp: 3, n: 'Gestrüpp', models: ['Plant_3', 'Bush_2', 'Plant_2'], sc: [1.6, 2.2], r: 0.9, tint: 0xb5a878, give: ['heu', 2] },
     totbaum: { tool: 'axt', hp: 4, n: 'Toter Baum', models: ['CommonTree_Dead_1', 'CommonTree_Dead_2', 'CommonTree_Dead_3', 'BirchTree_Dead_1'], sc: [2.4, 3.2], r: 0.45, give: ['holz', 3] },
     stamm: { tool: 'axt', hp: 3, n: 'Alter Baumstamm', models: ['WoodLog', 'WoodLog_Moss'], sc: [1.5, 1.9], r: 1.1, give: ['holz', 2] },
     stein: { tool: 'hacke', hp: 3, n: 'Stein', models: ['Rock_1', 'Rock_2', 'Rock_3', 'Rock_4', 'Rock_Moss_1', 'Rock_Moss_2', 'Rock_Moss_3'], sc: [1.5, 2.6], r: 0.7, give: ['stein', 2] },
@@ -15387,7 +15388,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
   };
   function genWorld() {
     const R = rng(4711), O = [];
-    const ok = (x, z, d) => O.every(o => Math.hypot(o.x - x, o.z - z) > d + (o.r || 0)) && pathW(x, z) < 0.15 && Math.hypot(x - GATE[0], z - GATE[1]) > 7 && Math.hypot(x - YARD[0], z - YARD[1] + 6) > 9;
+    const ok = (x, z, d) => O.every(o => Math.hypot(o.x - x, o.z - z) > d + (o.r || 0)) && pathW(x, z) < 0.15 && Math.hypot(x - GATE[0], z - GATE[1]) > 7 && Math.hypot(x - YARD[0], z - YARD[1] + 6) > 10 && Math.hypot(x - 8.5, z + 7.5) > 3;
     const put = (k, x, z, def, more) => { const m = def.models[Math.floor(R() * def.models.length)], s = def.sc[0] + R() * (def.sc[1] - def.sc[0]); O.push(Object.assign({ k, x, z, m, s, rot: R() * 6.283, r: (def.r || 0) * s / def.sc[0] }, more || {})); };
     // Waldrand (Ring) und einzelne Bäume
     for (let i = 0; i < 52; i++) { const a = i / 52 * 6.283 + R() * 0.05, rr = 40 + R() * 5, x = Math.cos(a) * rr, z = Math.sin(a) * rr; if (Math.hypot(x - 0, z - 46) < 9) continue; put('baum', x, z, DECO.baum, { fixed: 1, ring: 1 }); }
@@ -15430,7 +15431,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
     function start({ T, horse: HG, models: MOD }) {
       $('.g3load').remove();
       // ---------- Spielstand ----------
-      S.gestuet = S.gestuet || {}; const G = S.gestuet; G.cleared = G.cleared || {}; G.holz = G.holz || 0; G.stein = G.stein || 0;
+      S.gestuet = S.gestuet || {}; const G = S.gestuet; G.cleared = G.cleared || {}; G.holz = G.holz || 0; G.stein = G.stein || 0; G.heu = G.heu || 0; G.haus = G.haus || 0;
       const OBJ = genWorld(), live = o => !G.cleared[o.id], total = OBJ.filter(o => KIND[o.k]).length;
 
       // ---------- Renderer, Szene, Licht ----------
@@ -15534,12 +15535,136 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         const scv = document.createElement('canvas'); scv.width = 512; scv.height = 128; const sg = scv.getContext('2d'); sg.drawImage(woodCanvas(30, 2), 0, 0, 512, 128); sg.fillStyle = '#F6E7C8'; sg.font = 'bold 66px system-ui, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.fillText('Altes Gut', 256, 68);
         const st = new T.CanvasTexture(scv); st.colorSpace = T.SRGBColorSpace;
         for (const [dz, ry] of [[-0.08, 0], [0.08, Math.PI]]) { const sm = new T.Mesh(new T.PlaneGeometry(2.5, 0.62), new T.MeshStandardMaterial({ map: st, roughness: 0.9 })); sm.position.set(0, gy + 2.45, gz + dz); sm.rotation.y = ry; scene.add(sm); } }
-      { const x0 = YARD[0], z0 = YARD[1] - 6, by = H(x0, z0) - 0.2;
-        box(12, 4, 0.35, x0, by + 2, z0 - 5, 0, oldMat, 3); box(0.35, 4, 10, x0 - 6, by + 2, z0, 0, oldMat, 2.5); box(0.35, 2.4, 5, x0 + 6, by + 1.2, z0 - 2.5, 0, oldMat, 1.3);
-        box(5, 3.2, 0.35, x0 - 3.5, by + 1.6, z0 + 5, 0, oldMat, 1.3);
-        for (let i = 0; i < 4; i++) box(0.28, 0.28, 10.4, x0 - 4.5 + i * 3, by + 4.1, z0, 0, woodMat, 1, false);
-        const r1 = box(6.8, 0.15, 6, x0 - 3, by + 4.8, z0 - 2.4, 0, roofMat, 1, false); r1.rotation.z = 0.32;
-        const b1 = box(3, 0.2, 2.2, x0 + 3, by + 0.25, z0 + 2.2, 0.4, oldMat, 1, false); b1.rotation.x = 0.12; }
+      // ---------- Gutshaus: Ruine und Bauabschnitte ----------
+      // Kein freies Bauen am Haus selbst: Es wächst in festen Abschnitten (wie das Langhaus im Norden).
+      function stoneCanvas(seed, moss) {
+        const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(seed);
+        g.fillStyle = '#6f6a63'; g.fillRect(0, 0, 256, 256);
+        for (let y = 0; y < 256; y += 32) for (let x = -(y / 32 % 2) * 24; x < 256; x += 48) { const l = 48 + R() * 16; g.fillStyle = `hsl(${30 + R() * 15},${6 + R() * 6}%,${l}%)`; g.beginPath(); g.roundRect(x + 2, y + 2, 44 + R() * 4, 28, 6); g.fill(); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x + 4, y + 4, 40, 4); }
+        if (moss) { g.fillStyle = 'rgba(80,110,50,.45)'; for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(R() * 256, 180 + R() * 76, 10 + R() * 20, 5 + R() * 8, 0, 0, 7); g.fill(); } }
+        return c;
+      }
+      function shingleCanvas(seed) {
+        const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(seed);
+        for (let y = 0; y < 256; y += 21) for (let x = -(y / 21 % 2) * 14; x < 256; x += 28) { g.fillStyle = `hsl(${10 + R() * 10},${38 + R() * 12}%,${30 + R() * 10}%)`; g.beginPath(); g.roundRect(x + 1, y, 27, 21, [0, 0, 7, 7]); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 1, y + 18, 27, 3); }
+        return c;
+      }
+      const ctex = (cv, rep) => { const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; if (rep) t.repeat.set(rep[0], rep[1]); t.anisotropy = 4; return t; };
+      const HM = {
+        stone: new T.MeshStandardMaterial({ map: ctex(stoneCanvas(3, true)), roughness: 0.95 }),
+        stoneNew: new T.MeshStandardMaterial({ map: ctex(stoneCanvas(4, false)), roughness: 0.9 }),
+        weathered: new T.MeshStandardMaterial({ map: oldTex, color: 0xcfc6b8, roughness: 1 }),   // verwittert, hell-grau (nicht verbrannt)
+        fresh: new T.MeshStandardMaterial({ map: woodTex, color: 0xe8d2b0, roughness: 0.85 }),
+        beam: new T.MeshStandardMaterial({ map: woodTex, color: 0x8a6a4a, roughness: 0.85 }),
+        dark: new T.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.8 }),
+        plaster: new T.MeshStandardMaterial({ color: 0xf1e6d0, roughness: 0.95 }),
+        roof: new T.MeshStandardMaterial({ map: ctex(shingleCanvas(7)), roughness: 0.9 }),
+        door: new T.MeshStandardMaterial({ map: woodTex, color: 0x6f9a6a, roughness: 0.7 }),
+        glass: new T.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb74a, emissiveIntensity: 0.55, roughness: 0.3 }),
+        red: new T.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.7 }), pot: new T.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 0.9 }),
+      };
+      const HX = YARD[0], HZ = YARD[1] - 6, HW = 12, HD = 8, WALL = 3.4, BASE = 1.0;   // Haus 12 × 8 m, Tür im Süden
+      const HSTAGES = [
+        { n: 'Ruine' },
+        { n: 'Mauern ausbessern', cost: { stein: 10, holz: 4 }, done: 'Das Fundament ist ausgebessert und die Wände stehen wieder!' },
+        { n: 'Dachstuhl aufrichten', cost: { holz: 12 }, done: 'Der Dachstuhl steht. Jetzt sieht man schon, wie groß das Haus wird!' },
+        { n: 'Dach decken', cost: { holz: 8, stein: 6 }, done: 'Das Dach ist dicht! Kein Regen kommt mehr hinein.' },
+        { n: 'Tür, Fenster und Farbe', cost: { holz: 6, stein: 4 }, done: 'Das Gutshaus ist fertig! Was für ein Zuhause!' },
+      ];
+      const RES_N = { holz: 'Holz', stein: 'Stein', heu: 'Heu' }, RES_I = { holz: '🪵', stein: '🪨', heu: '🌾' };
+      const BAU = { x: HX + 8.5, z: HZ + 6.5 };   // Bauplatz-Schild vor dem Haus
+      function makeHouse() {
+        const st = { group: null, solids: [] };
+        st.build = () => {
+          if (st.group) { scene.remove(st.group); st.group.traverse(o => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); }); }
+          const g = new T.Group(), sol = [], by = H(HX, HZ) - 0.15, stage = G.haus || 0, R = rng(77);
+          g.position.set(HX, by, HZ); scene.add(g); st.group = g;
+          const B = (w, h, d, x, y, z, mat, ry = 0, rx = 0, rz = 0, solid = false, rep = 1) => { const geo = new T.BoxGeometry(w, h, d); if (rep !== 1) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * rep); }
+            const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); if (solid) sol.push({ x: HX + x, z: HZ + z, hw: w / 2, hd: d / 2, rot: ry }); return m; };
+          const hx = HW / 2, hz = HD / 2;
+          if (stage === 0) {
+            // Grundmauer mit Lücken und unterschiedlich hohen Resten
+            const segs = [[-hx, -hz, hx, -hz], [-hx, -hz, -hx, hz], [hx, -hz, hx, 0.5], [-hx, hz, -1.2, hz], [2.5, hz, hx, hz]];
+            for (const [x0, z0, x1, z1] of segs) { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.6)), along = x0 !== x1;
+              for (let i = 0; i < n; i++) { if (R() < 0.18) continue; const t = (i + 0.5) / n, cx = x0 + (x1 - x0) * t, cz = z0 + (z1 - z0) * t, h = 0.35 + R() * 0.75; B(along ? L / n + 0.02 : 0.6, h, along ? 0.6 : L / n + 0.02, cx, h / 2, cz, HM.stone, 0, 0, 0, true); } }
+            // Eckpfosten, abgebrochen in verschiedenen Höhen
+            for (const [x, z, h, tilt] of [[-hx, -hz, 3.3, 0], [hx, -hz, 2.2, 0.06], [-hx, hz, 2.7, -0.05], [hx, 0.4, 1.3, 0], [0, -hz, 2.9, 0.04]]) B(0.32, h, 0.32, x, h / 2 + 0.2, z, HM.weathered, 0, tilt, 0, true);
+            // Bretterreste an der Nord- und Westwand (senkrecht, unregelmäßig)
+            for (let i = 0; i < 18; i++) { const x = -hx + 0.4 + i * 0.62; if (R() < 0.35) continue; const h = 0.6 + R() * 2.2; B(0.55, h, 0.08, x, 0.6 + h / 2, -hz + 0.05, HM.weathered, 0, 0, (R() - 0.5) * 0.12); }
+            for (let i = 0; i < 11; i++) { const z = -hz + 0.5 + i * 0.66; if (R() < 0.45) continue; const h = 0.5 + R() * 1.6; B(0.08, h, 0.6, -hx + 0.05, 0.6 + h / 2, z, HM.weathered, 0, (R() - 0.5) * 0.12, 0); }
+            // Querbalken oben am Nordwand-Rest, ein Balken umgestürzt, zwei Sparren angelehnt
+            B(6.5, 0.26, 0.26, -2.6, 3.2, -hz, HM.weathered, 0, 0, 0.05);
+            B(0.24, 0.24, 6.4, 1.6, 0.35, 0.4, HM.weathered, 0.6, 0.06, 0);
+            B(0.24, 0.24, 5.2, 3.8, 1.3, -1.6, HM.weathered, 0.25, -0.45, 0);
+            B(0.2, 0.2, 4.6, -4.4, 1.7, -2.4, HM.weathered, 0, 0.62, 0); B(0.2, 0.2, 4.6, -2.8, 1.5, -2.6, HM.weathered, 0.1, 0.55, 0);
+            // Geröll und Bretter am Boden
+            for (let i = 0; i < 14; i++) { const s = 0.25 + R() * 0.35; B(s, s * 0.7, s, (R() - 0.5) * HW * 0.9, s * 0.3, (R() - 0.5) * HD * 0.9, HM.stone, R() * 3, R() * 0.5, R() * 0.5); }
+            for (let i = 0; i < 6; i++) B(2 + R() * 1.4, 0.06, 0.4, (R() - 0.5) * 8, 0.08, (R() - 0.5) * 5, HM.weathered, R() * 3, 0, (R() - 0.5) * 0.2);
+            // Unkraut wächst in der Ruine (nur Schmuck)
+            for (let i = 0; i < 8; i++) { const nm = ['Plant_1', 'Plant_4', 'Grass_2', 'Plant_3'][i % 4], m = MOD[nm]; if (!m) continue; const c = m.clone(); const s = 1.2 + R() * 0.8; c.scale.setScalar(s); c.position.set((R() - 0.5) * HW * 0.8, 0.1, (R() - 0.5) * HD * 0.8); c.rotation.y = R() * 6; c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = 1; } }); g.add(c); }
+          } else {
+            // Abschnitt 1: Steinsockel rundum (Türlücke) und Wände
+            const door = 1.8, fin = stage >= 4;
+            const wallMat = fin ? HM.plaster : HM.fresh;
+            B(HW, BASE, 0.5, 0, BASE / 2, -hz, HM.stoneNew, 0, 0, 0, true, 3); B(0.5, BASE, HD, -hx, BASE / 2, 0, HM.stoneNew, 0, 0, 0, true, 2); B(0.5, BASE, HD, hx, BASE / 2, 0, HM.stoneNew, 0, 0, 0, true, 2);
+            const sw = (HW - door) / 2; B(sw, BASE, 0.5, -hx + sw / 2, BASE / 2, hz, HM.stoneNew, 0, 0, 0, true, 1.5); B(sw, BASE, 0.5, hx - sw / 2, BASE / 2, hz, HM.stoneNew, 0, 0, 0, true, 1.5);
+            const wh = WALL - BASE, wy = BASE + wh / 2;
+            B(HW, wh, 0.3, 0, wy, -hz, wallMat, 0, 0, 0, false, 3); B(0.3, wh, HD, -hx, wy, 0, wallMat, 0, 0, 0, false, 2); B(0.3, wh, HD, hx, wy, 0, wallMat, 0, 0, 0, false, 2);
+            B(sw, wh, 0.3, -hx + sw / 2, wy, hz, wallMat, 0, 0, 0, false, 1.5); B(sw, wh, 0.3, hx - sw / 2, wy, hz, wallMat, 0, 0, 0, false, 1.5); B(door, 0.7, 0.3, 0, WALL - 0.35, hz, wallMat);
+            // Fachwerk-Balken (sichtbar ab Abschnitt 1, dunkel gestrichen am Ende)
+            const bm = fin ? HM.dark : HM.beam;
+            for (const z of [-hz, hz]) { B(HW + 0.1, 0.22, 0.34, 0, WALL, z, bm); B(HW + 0.1, 0.18, 0.34, 0, BASE + 0.05, z, bm); for (let x = -hx; x <= hx + 0.01; x += 2) if (Math.abs(x) > door / 2 + 0.2 || z < 0) B(0.22, wh, 0.34, x, wy, z, bm); }
+            for (const x of [-hx, hx]) { B(0.34, 0.22, HD + 0.1, x, WALL, 0, bm); for (let z = -hz; z <= hz + 0.01; z += 2) B(0.34, wh, 0.22, x, wy, z, bm); }
+            if (fin) for (const [x, z, ry] of [[-hx + 1, -hz, 0], [hx - 1, -hz, Math.PI], [-hx + 1, hz, 0], [hx - 1, hz, Math.PI]]) B(0.16, 2.9, 0.34, x, wy, z, bm, ry, 0, 0.62 * (ry ? -1 : 1));
+            if (stage >= 2) {
+              // Giebel (Ost/West) und Dachstuhl, First entlang x
+              const ridge = WALL + 2.6, gab = new T.Shape(); gab.moveTo(-hz - 0.1, 0); gab.lineTo(hz + 0.1, 0); gab.lineTo(0, ridge - WALL); gab.closePath();
+              for (const x of [-hx, hx]) { const geo = new T.ExtrudeGeometry(gab, { depth: 0.3, bevelEnabled: false }); const m = new T.Mesh(geo, wallMat); m.rotation.y = Math.PI / 2; m.position.set(x - 0.15, WALL, 0); m.castShadow = m.receiveShadow = true; g.add(m); }
+              B(HW + 1.2, 0.3, 0.3, 0, ridge, 0, bm);
+              const ang = Math.atan2(ridge - WALL, hz), L = Math.hypot(ridge - WALL, hz) + 0.9;
+              for (let x = -hx; x <= hx + 0.01; x += 1.5) for (const sd of [-1, 1]) B(0.16, 0.22, L, x, WALL + (ridge - WALL) / 2 - 0.05, sd * hz / 2 + sd * 0.2, bm, 0, sd * ang, 0);
+              if (stage >= 3) {
+                for (const sd of [-1, 1]) { const r = B(HW + 1.4, 0.18, L + 0.2, 0, WALL + (ridge - WALL) / 2 + 0.18, sd * hz / 2 + sd * 0.25, HM.roof, 0, sd * ang, 0, false, 3); r.material = HM.roof; }
+                B(0.9, 2.2, 0.9, hx - 2.5, ridge - 0.3, -1.4, HM.stoneNew);   // Schornstein
+              }
+            }
+            if (fin) {
+              // Tür, Fenster mit warmem Licht, Blumenkästen, Laterne
+              B(door - 0.2, 2.3, 0.12, 0, 1.15 + 0.15, hz + 0.08, HM.door, 0, 0, 0, true); B(0.1, 0.1, 0.1, 0.55, 1.4, hz + 0.18, HM.dark);
+              const win = (x, y, z, ry) => { B(1.2, 1.0, 0.1, x, y, z, HM.glass, ry); B(1.36, 0.12, 0.16, x, y + 0.56, z, HM.dark, ry); B(1.36, 0.12, 0.16, x, y - 0.56, z, HM.dark, ry); B(0.1, 1.0, 0.16, x, y, z, HM.dark, ry);
+                const ox = Math.cos(ry) * 0, oz = 0; B(1.3, 0.26, 0.34, x + Math.sin(ry) * 0.2, y - 0.75, z + Math.cos(ry) * 0.2, HM.pot, ry);
+                for (let k = 0; k < 5; k++) { const f = new T.Mesh(new T.SphereGeometry(0.09, 6, 5), k % 2 ? HM.red : HM.glass); f.position.set(x + Math.cos(ry) * (-0.48 + k * 0.24) + Math.sin(ry) * 0.22, y - 0.56, z + Math.cos(ry) * 0.22 - Math.sin(ry) * (-0.48 + k * 0.24)); g.add(f); } };
+              for (const x of [-3.6, 3.6]) win(x, 2.2, hz + 0.18, 0); for (const x of [-3, 1, 4]) win(x, 2.2, -hz - 0.18, Math.PI); win(-hx - 0.18, 2.2, 0, -Math.PI / 2); win(hx + 0.18, 2.2, 0, Math.PI / 2);
+              const lamp = new T.PointLight(0xffc070, 3, 7, 2); lamp.position.set(1.4, 2.5, hz + 0.6); g.add(lamp); B(0.22, 0.32, 0.22, 1.4, 2.5, hz + 0.3, HM.glass);
+            } else {
+              // Baustelle: Gerüst-Stangen und ein Bretterstapel
+              for (const [x, z] of [[-hx - 0.9, hz + 0.9], [hx + 0.9, hz + 0.9], [-hx - 0.9, -hz - 0.9], [hx + 0.9, -hz - 0.9]]) B(0.12, WALL + 1.2, 0.12, x, (WALL + 1.2) / 2, z, HM.fresh);
+              B(HW + 1.8, 0.08, 0.5, 0, WALL - 0.4, hz + 0.9, HM.fresh, 0, 0, 0, false, 4);
+            }
+          }
+          // Bauplatz-Schild mit Bauplan
+          const sx = BAU.x - HX, sz = BAU.z - HZ, sy = H(BAU.x, BAU.z) - by;
+          B(0.14, 1.6, 0.14, sx - 0.55, sy + 0.8, sz, HM.beam); B(0.14, 1.6, 0.14, sx + 0.55, sy + 0.8, sz, HM.beam);
+          const plan = B(1.4, 0.9, 0.08, sx, sy + 1.45, sz, HM.fresh); plan.rotation.y = -0.3;
+          if (stage < 4) for (let i = 0; i < 4; i++) B(1.6, 0.12, 0.3, sx + 0.3, sy + 0.08 + i * 0.13, sz + 1.1, HM.fresh, 0.2);
+          st.solids = sol;
+        };
+        st.build();
+        return st;
+      }
+      // Bauen am Schild: Kosten prüfen, Hammer-Minispiel, nächster Abschnitt
+      async function buildStep() {
+        const stage = G.haus || 0, nx = HSTAGES[stage + 1]; if (!nx) return;
+        const miss = Object.entries(nx.cost).filter(([k, v]) => (G[k] || 0) < v).map(([k, v]) => `${v - (G[k] || 0)} ${RES_N[k]}`);
+        if (miss.length) { msg(`Für „${nx.n}“ fehlen noch: ${miss.join(', ')}. Räum weiter auf!`); Snd.play('nope'); return; }
+        building = true; actBtn.hidden = true;
+        let ok = false; try { ok = await RPG.beatGame(root, { title: `Gutshaus: ${nx.n}`, sub: 'Schlag die Nägel ein, wenn der Hammer im grünen Feld ist.', hits: 4, speed: 1, kind: 'hammer' }); } catch (e) { console.error(e); ok = true; }
+        building = false;
+        if (!ok) { msg('Fast geschafft! Versuch es gleich nochmal.'); return; }
+        for (const [k, v] of Object.entries(nx.cost)) G[k] -= v;
+        G.haus = stage + 1; save(); res(); house.build(); Snd.play('win'); msg(nx.done);
+      }
+      const house = makeHouse();   // Gutshaus: Ruine → fertig (Bauabschnitte wie beim Langhaus)
 
       // ---------- Pferd ----------
       const horse = S.horse || {}; const coatO = (typeof COATS !== 'undefined' && (COATS.find(c => c.id === horse.coat) || COATS[0])) || { body: '#8A5528', mane: '#2A1A12', muzzle: '#6E4220' };
@@ -15558,8 +15683,8 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       // ---------- Zustand ----------
       const me = { x: GATE[0], z: GATE[1] - 3, yaw: Math.PI, spd: 0 };   // yaw = Blickrichtung (0 = +z/Süden, π = Norden)
       if (G.pos && G.pos.length === 3 && isFinite(G.pos[0]) && Math.max(Math.abs(G.pos[0]), Math.abs(G.pos[1])) < HALF - 3) { me.x = G.pos[0]; me.z = G.pos[1]; me.yaw = G.pos[2]; }
-      let camYaw = me.yaw, tool = 'sense', target = null, working = 0, workT = 0, msgT = 0, time = 0, idleT = 0, fpsAcc = 0, fpsN = 0, fpsT = 0, shadowsOn = true;
-      const res = () => { const n = OBJ.filter(o => KIND[o.k] && G.cleared[o.id]).length; $('.g3res').innerHTML = `<span>🪵 ${G.holz}</span><span>🪨 ${G.stein}</span><span>✨ ${n}/${total}</span>`; };
+      let building = false, camYaw = me.yaw, tool = 'sense', target = null, working = 0, workT = 0, msgT = 0, time = 0, idleT = 0, fpsAcc = 0, fpsN = 0, fpsT = 0, shadowsOn = true;
+      const res = () => { const n = OBJ.filter(o => KIND[o.k] && G.cleared[o.id]).length; $('.g3res').innerHTML = `<span>🪵 ${G.holz}</span><span>🪨 ${G.stein}</span><span>🌾 ${G.heu}</span><span>✨ ${n}/${total}</span>`; };
       const renderTools = () => { $('.g3tools').innerHTML = TOOLS.map(t => `<button data-t="${t.id}" class="${t.id === tool ? 'on' : ''}${t.lock ? ' lock' : ''}" ${t.lock ? 'disabled' : ''}><span>${t.ic}</span><b>${t.lock ? 'bald' : t.n}</b></button>`).join(''); };
       const msg = t => { const m = $('.g3msg'); m.textContent = t; m.classList.add('show'); msgT = 2.8; };
       renderTools(); res(); msg('Willkommen auf dem alten Gut! Hier ist viel zu tun.');
@@ -15576,7 +15701,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
 
       // ---------- Aufräumen ----------
       const actBtn = $('.g3act');
-      actBtn.addEventListener('pointerdown', e => { e.stopPropagation(); if (!target || working) return; const kd0 = KIND[target.k]; if (kd0.tool !== tool) { tool = kd0.tool; renderTools(); } working = kd0.hp; workT = 0; hit(); });
+      actBtn.addEventListener('pointerdown', e => { e.stopPropagation(); if (!target || working || building) return; if (target.k === 'bau') { buildStep(); return; } const kd0 = KIND[target.k]; if (kd0.tool !== tool) { tool = kd0.tool; renderTools(); } working = kd0.hp; workT = 0; hit(); });
       const chips = [], chipGeo = new T.BoxGeometry(0.08, 0.08, 0.08);
       function hit() {
         const t = TOOLS.find(x => x.id === tool), sw = $('.g3tool'); sw.textContent = t.ic; sw.classList.remove('swing'); void sw.offsetWidth; sw.classList.add('swing');
@@ -15593,7 +15718,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         if (kd0.give) G[kd0.give[0]] = (G[kd0.give[0]] || 0) + kd0.give[1];
         save(); Snd.play('pop'); res();
         const n = OBJ.filter(x => KIND[x.k] && G.cleared[x.id]).length;
-        msg(kd0.give ? `${kd0.n} weg! +${kd0.give[1]} ${kd0.give[0] === 'holz' ? 'Holz' : 'Stein'}` : `${kd0.n} weg!`);
+        msg(kd0.give ? `${kd0.n} weg! +${kd0.give[1]} ${RES_N[kd0.give[0]]}` : `${kd0.n} weg!`);
         if (n === total) { msg('Das ganze Gut ist aufgeräumt! Wunderbar!'); Snd.play('win'); }
         target = null; setAnim('Idle');
       }
@@ -15605,10 +15730,11 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       function blocked(x, z) {
         if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 2.5) return true;
         for (const o of nearList(x, z, 4)) { if (!live0(o) || !o.r) continue; if (Math.hypot(x - o.x, z - o.z) < o.r + 0.55) return true; }
-        for (const s of solids) { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.rot), sn = Math.sin(s.rot), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (Math.abs(lx) < s.hw + 0.5 && Math.abs(lz) < s.hd + 0.5) return true; }
+        for (const s of solids.concat(house.solids)) { const dx = x - s.x, dz = z - s.z, c = Math.cos(s.rot), sn = Math.sin(s.rot), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (Math.abs(lx) < s.hw + 0.5 && Math.abs(lz) < s.hd + 0.5) return true; }
         return false;
       }
       function findTarget() {
+        if ((G.haus || 0) < 4 && Math.hypot(me.x - BAU.x, me.z - BAU.z) < 3.2) return { k: 'bau' };
         let best = null, bd = 1e9; const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw);
         for (const o of nearList(me.x, me.z, 5)) { if (!KIND[o.k] || !live0(o)) continue; const dx = o.x - me.x, dz = o.z - me.z, d = Math.hypot(dx, dz), reach = 2.1 + (o.r || 0.4); if (d > reach) continue; const dot = (dx * fx + dz * fz) / (d || 1); if (dot < 0.5) continue; const sc = d - dot * 1.2; if (sc < bd) { bd = sc; best = o; } }
         return best;
@@ -15627,9 +15753,9 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         let ix = 0, iy = 0; if (joy) { ix = joy.dx; iy = -joy.dy; }
         if (keys.ArrowUp || keys.w) iy = 1; if (keys.ArrowDown || keys.s) iy = -1; if (keys.ArrowLeft || keys.a) ix = -1; if (keys.ArrowRight || keys.d) ix = 1;
         const mag = Math.min(1, Math.hypot(ix, iy));
-        if (!working && mag > 0.12) {
+        if (!working && !building && mag > 0.12) {
           const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;   // vorwärts/rechts der Kamera
-          const wx = fx * iy - rx * ix, wz = fz * iy - rz * ix, wantYaw = Math.atan2(wx, wz);
+          const wx = fx * iy + rx * ix, wz = fz * iy + rz * ix, wantYaw = Math.atan2(wx, wz);
           let d = wantYaw - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += d * Math.min(1, dt * 6);
           const v = mag < 0.5 ? mag * 4 : mag < 0.85 ? 2 + (mag - 0.5) * 10 : 5.5 + (mag - 0.85) * 22;
           me.spd += (v * Math.sqrt(hs) - me.spd) * Math.min(1, dt * 4);
@@ -15649,9 +15775,11 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
         camLook.set(me.x + Math.sin(camYaw) * 2.6 * hs, H(me.x, me.z) + 1.0 * hs, me.z + Math.cos(camYaw) * 2.6 * hs); camera.lookAt(camLook);
         sun.position.set(me.x + sunDir.x * 60, sunDir.y * 60, me.z + sunDir.z * 60); sun.target.position.set(me.x, 0, me.z);
         // Ziel und Arbeit
-        if (!working) target = findTarget();
+        if (!working && !building) target = findTarget();
         if (working) { workT += dt; if (workT > 0.45) { workT = 0; working--; if (working > 0) hit(); else finishTarget(); } }
-        if (target && !working) { const kd0 = KIND[target.k], t = TOOLS.find(x => x.id === kd0.tool); actBtn.hidden = false; actBtn.innerHTML = `<span>${t.ic}</span>${t.verb}<small>${kd0.n}</small>`; } else if (!working) actBtn.hidden = true;
+        if (building) actBtn.hidden = true;
+        else if (target && !working && target.k === 'bau') { const nx = HSTAGES[(G.haus || 0) + 1]; actBtn.hidden = false; actBtn.innerHTML = `<span>🔨</span>Bauen<small>${nx.n}: ${Object.entries(nx.cost).map(([k, v]) => `${v} ${RES_I[k]}`).join(' ')}</small>`; }
+        else if (target && !working) { const kd0 = KIND[target.k], t = TOOLS.find(x => x.id === kd0.tool); actBtn.hidden = false; actBtn.innerHTML = `<span>${t.ic}</span>${t.verb}<small>${kd0.n}</small>`; } else if (!working) actBtn.hidden = true;
         for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i]; c.userData.l -= dt; if (c.userData.l <= 0) { scene.remove(c); chips.splice(i, 1); continue; } c.userData.v.y -= 9.8 * dt; c.position.addScaledVector(c.userData.v, dt); c.rotation.x += dt * 8; }
         if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('.g3msg').classList.remove('show'); }
         renderer.render(scene, camera);
@@ -15667,7 +15795,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       const savePos = () => { G.pos = [Math.round(me.x * 10) / 10, Math.round(me.z * 10) / 10, Math.round(me.yaw * 100) / 100]; save(); };
       const saveIv = setInterval(savePos, 4000); cleanup.push(() => { clearInterval(saveIv); savePos(); });
       if (typeof Music !== 'undefined' && Music.set) Music.set('calm');
-      Object.assign(game._dbg, { renderer, scene, camera, me, OBJ, G, target: () => target, scale: () => scale, KIND, setCam: y => { camYaw = y; } });
+      Object.assign(game._dbg, { renderer, scene, camera, house, buildStep, me, OBJ, G, target: () => target, scale: () => scale, KIND, setCam: y => { camYaw = y; } });
     }
   }
   Object.assign(Games.FNS, { gestuet: Gestuet });
