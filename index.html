@@ -1831,7 +1831,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.26.3';
+const APP_VERSION = '1.27.0';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1839,6 +1839,7 @@ const APP_VERSION = '1.26.3';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.27.0', items: ['🏝️ Neu: The Pony Isles! Späher haben eine wilde Insel voller Stammes-Ponys entdeckt – Späherin Möwe wartet am Hafen der Küste', '👑 König Patrick kommt mit und kämpft an deiner Seite! Er ruft seine Garde: Wachen, Schützen, Ritter, die Hofärztin und sogar Hofnarr Jolli', '🦄 Gewinne die Einhorn-Stämme Mondhorn, Steinhuf und Wellenmähnen als Verbündete und befreie den Pegasus vom Bann des Kults', '🗺️ 8 neue Gebiete mit Höhlen, Tempeln und Wolkenbrücken – und über 20 Nebenaufgaben mit Minispielen', '⭐ Deine Klassen-Stufe kann jetzt bis 60 steigen', '📯 Ganz spät wartet ein Geheimnis: das Donnerhorn'] },
   { v: '1.26.3', items: ['🔧 Wer die App in einem neuen Gebiet wie der Ur-Schmiede schließt, wacht jetzt wieder genau dort auf – nicht mehr im Heimatdorf', '📍 Der Wegfinder zeigt jetzt auch dann den Weg ins nächste Gebiet, wenn im aktuellen Gebiet nur Nebenaufgaben warten'] },
   { v: '1.26.2', items: ['♞ Neu: Schach-Hilfe! Bei Schachpartien in der Welt kannst du „mit Schach-Hilfe“ wählen – der Gegner spielt dann leichter.', '💡 Mit Hilfe gibt es einen Tipp-Knopf (goldener Rahmen zeigt einen guten Zug) und „Zug zurück“.', '🏆 Gilt für die Schach-Rangliste (auch Quirin im Magierturm), Freundschaftspartien und das Turnier. Die Belohnung bleibt gleich.'] },
   { v: '1.26.1', items: ['📍 Neu in der Welt: der Wegfinder! Tipp auf 📍 und eine Punktespur führt dich zu deiner Aufgabe. Nochmal tippen zeigt das nächste Ziel', '✨ Pips Glühwürmchen leuchten jetzt viel heller und sitzen nicht mehr unter den Bäumen', '🔧 Dinge, die zu nah an Bäumen oder Felsen lagen, kann man jetzt immer erreichen'] },
@@ -19501,7 +19502,7 @@ const WELT_PHASE = 'RPG 1';
 })();
 
 // ===== The Pony Isles (DLC) – Kapitel 14: Grundgerüst =====
-// Nur mit ?baustelle sichtbar (WELT_TEST), bis das ganze DLC fertig ist.
+// Seit 1.27.0 für alle freigegeben (ISLES_LIVE).
 // Hier: gemeinsamer Zustand (RPG.st().insel), Insel-Stufen, Level-Cap 60 (kampf.js capLvl), König Patrick als Begleiter
 // (Klasse „König von Cockington“, Untergebene rufen, Ult „Salve von Burg Cockington“ erst mit dem Donnerhorn),
 // Späherin Möwe am Hafen der Küste, Schiff hin und zurück, Bote mit Brief, Begleiter tauschen an jeder Rast,
@@ -19509,7 +19510,9 @@ const WELT_PHASE = 'RPG 1';
 // Siehe kapitel14-NOTIZEN.md (Vertrag für die Insel-Kapitel).
 (() => {
   const st = () => RPG.st(), side = () => RPG.side(), save = () => RPG.save();
-  const TEST = () => typeof WELT_TEST !== 'undefined' && !!WELT_TEST;
+  // Freigegeben für alle seit 1.27.0 (vorher nur mit ?baustelle). Zurück auf Testversion: ISLES_LIVE = false
+  const ISLES_LIVE = true;
+  const TEST = () => ISLES_LIVE || (typeof WELT_TEST !== 'undefined' && !!WELT_TEST);
   const I = () => st().insel || null;                                  // nur lesen
   const II = () => { const R = st(); const k = R.insel = R.insel || { step: 0 }; k.got = k.got || {}; k.sd = k.sd || {}; k.said = k.said || {}; return k; };
   const step = () => (I() && I().step) || 0;
