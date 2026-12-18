@@ -1885,7 +1885,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.27.4';
+const APP_VERSION = '1.27.5';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1893,6 +1893,7 @@ const APP_VERSION = '1.27.4';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.27.5', items: ['💍 Ringstechen repariert: Im Querformat flogen die Ringe viel zu schnell vorbei – jetzt ist es überall gleich fair, und die Lanze ist auf „leicht“ etwas ruhiger', '🏝️ Stammesprüfung Ringstechen (The Pony Isles): 5 Punkte reichen, und der Freundes-Bonus kommt schon nach 3 Versuchen'] },
   { v: '1.27.4', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.3', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.2', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
@@ -6350,25 +6351,27 @@ const Games = (() => {
     const rings = [];
     const tipX = hx + hw * 1.15;
     const RS = D(1.15, 1.3, 1.5), RT = D(0.9, 0.78, 0.65);
-    const tipY = () => gy - hw * 0.95 + Math.sin(t * (2.2 + t * 0.02) * RS) * hw * 0.42;
+    const LS = D(0.8, 1.05, 1.35);   // Lanzen-Tempo: auf leicht ruhiger, damit man die Ringe gut erwischt
+    const tipY = () => gy - hw * 0.95 + Math.sin(t * (2.2 + Math.min(1, t * 0.02)) * LS) * hw * 0.42;
     const tap = e => {
       e.preventDefault();
       if (C().paused || done) return;
       const ty = tipY();
-      const r = rings.find(r => !r.done && Math.abs(r.x - tipX) < r.r * 1.4);
+      const r = rings.filter(r => !r.done && Math.abs(r.x - tipX) < r.r * 1.7).sort((a, b) => Math.abs(a.x - tipX) - Math.abs(b.x - tipX))[0];
       if (!r) { Snd.play('click'); return; }
       r.done = true;
-      if (Math.abs(r.y - ty) < r.r * 0.85 * RT) { r.hit = true; taken++; const p = r.gold ? 2 : 1; score += p; Snd.play(r.gold ? 'sparkle' : 'coin'); pop(tipX, r.y - 30, '+' + p); }
+      if (Math.abs(r.y - ty) < r.r * 1.05 * RT) { r.hit = true; taken++; const p = r.gold ? 2 : 1; score += p; Snd.play(r.gold ? 'sparkle' : 'coin'); pop(tipX, r.y - 30, '+' + p); }
       else { Snd.play('nope'); pop(tipX, r.y - 30, r.y < ty ? 'Zu tief!' : 'Zu hoch!', '#FF6B6B'); }
     };
     c.addEventListener('pointerdown', tap);
+    if (typeof WELT_TEST !== 'undefined' && WELT_TEST) Games._ring = { rings, tipX, tipY: () => tipY(), tap: () => tap({ preventDefault() { } }), st: () => ({ score, taken, spawned, done }) };   // nur für Tests
     K.loop(dt => {
       t += dt;
-      const speed = W * (0.32 + Math.min(0.25, t * 0.006)) * RS;
+      const speed = hw * (0.62 + Math.min(0.48, t * 0.012)) * RS;
       dist += speed * dt;
       nextT -= dt;
       if (nextT <= 0 && spawned < total) { spawned++; nextT = (1.5 + Math.random() * 0.8 - Math.min(0.5, t * 0.01)) / RS; rings.push({ x: W + 40, y: gy - hw * (0.55 + Math.random() * 0.8), r: Math.max(16, hw * 0.12), gold: Math.random() < 0.2, done: false }); }
-      rings.forEach(r => { if (r.hit) { r.x = tipX; r.y = tipY(); } else r.x -= speed * dt; if (!r.done && r.x < tipX - r.r * 1.5) { r.done = true; } });
+      rings.forEach(r => { if (r.hit) { r.x = tipX; r.y = tipY(); } else r.x -= speed * dt; if (!r.done && r.x < tipX - r.r * 1.8) { r.done = true; } });
       for (let i = rings.length - 1; i >= 0; i--) if (rings[i].x < -50) rings.splice(i, 1);
       ft += dt; if (ft > 0.1) { ft = 0; frame ^= 1; Snd.play('clop'); }
       K.hud('💍 ' + score, `Ring ${Math.min(total, spawned)}/${total}`);
@@ -21769,7 +21772,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
   // ---------- Hauptgeschichte I3: Steinhuf-Stamm ----------
   const TR = {
     sp: { npc: 'b_speer', game: 'werfen', name: 'Speerwurf', goal: [9, 5], who: SP, nm: 'Spitzhuf' },
-    ri: { npc: 'b_ring', game: 'ring', name: 'Ringstechen', goal: [6, 3], who: KR, nm: 'Kranz' },
+    ri: { npc: 'b_ring', game: 'ring', name: 'Ringstechen', goal: [5, 3], who: KR, nm: 'Kranz' },
     sr: { npc: 'b_bach', game: 'springen', name: 'Bachsprung', goal: [7, 4], who: GI, nm: 'Gischt' },
   };
   const trialsDone = () => { const p = b0().pr || {}; return (p.sp ? 1 : 0) + (p.ri ? 1 : 0) + (p.sr ? 1 : 0); };
@@ -21822,7 +21825,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
       if (key === 'sr') await tk(api, [W0('Prüfung drei: der Sprung über den Bach! Spring über die Hindernisse am Ufer, ohne nass zu werden.'), P('Der Bach? Für mich? Der ist ja breiter als mein Thronsaal!'), N('Patrick nimmt Anlauf, springt – und landet mit einem Platsch mitten im Wasser. Er taucht auf, die Krone schief auf dem Kopf.'), P('Alles geplant. Ich wollte nur testen, ob das Wasser nass ist.'), W0('Es ist nass, Majestät. Bleibt am Ufer und feuert an. Mit trockenen Hufen.')]);
     }
     const fails = b.fl[key] || 0, easy = fails >= 2, goal = t.goal[easy ? 1 : 0];
-    if (fails >= 4) {   // Freundes-Bonus
+    if (fails >= 3) {   // Freundes-Bonus
       const a = await RPG.ask(host, { who: t.nm, look: W0('').look, t: `Weißt du was? Deine Freunde haben so laut angefeuert, dass das ganze Tal es gehört hat. Ich gebe euch den Freundes-Bonus: ${t.name} gilt als bestanden. Einverstanden?`, opts: ['Ja, danke!', 'Nein, ich versuche es nochmal.'] });
       if (a === 0) { b.pr[key] = 1; save(); await tk(api, [P('Der Freundes-Bonus! Der beste Bonus überhaupt. Ich habe ihn erfunden. Eben gerade.')]); return afterTrial(api, key, true); }
     }
