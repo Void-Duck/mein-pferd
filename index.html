@@ -1935,7 +1935,7 @@ button:active { transition: transform .08s; }
   <div id="toast"></div>
 </div>
 <script>
-const APP_VERSION = '1.27.6';
+const APP_VERSION = '1.27.7';
 // ===== Spieldaten: Rassen, Farben, Futter, Zubehör, Szenen =====
 // WICHTIG für Updates: Die „id“-Werte stehen im Spielstand der Spielerin (gekaufte Sachen, Rasse, Ort …).
 // Neue Einträge dürfen jederzeit dazukommen. Vorhandene ids NIE umbenennen oder löschen –
@@ -1943,6 +1943,7 @@ const APP_VERSION = '1.27.6';
 
 // „Was ist neu?“ – wird nach einem Update einmal angezeigt (neueste Version oben)
 const CHANGELOG = [
+  { v: '1.27.7', items: ['⛵ Neues Abenteuer: Die Nebelflotte! Kapitän Krummhuf ist zurück und hat die Fischer entführt. Bau dein eigenes Schiff, gib ihm einen Namen und segle mit deiner Mannschaft ins Nebelmeer', '🏝️ Sieben neue Inseln, Seeponys, Schiffskämpfe und eine Werft zum Ausbauen', '📖 Schreib alles Seltsame ins Logbuch – im Nebel steckt ein großes Geheimnis', '⭐ Die Klassen-Stufe kann jetzt bis 70 steigen', 'Los geht es nach dem Fest: Reite an die Küste oder ins Weideland'] },
   { v: '1.27.6', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
   { v: '1.27.5', items: ['💍 Ringstechen repariert: Im Querformat flogen die Ringe viel zu schnell vorbei – jetzt ist es überall gleich fair, und die Lanze ist auf „leicht“ etwas ruhiger', '🏝️ Stammesprüfung Ringstechen (The Pony Isles): 5 Punkte reichen, und der Freundes-Bonus kommt schon nach 3 Versuchen'] },
   { v: '1.27.4', items: ['🔧 Kleine Verbesserungen im Hintergrund'] },
@@ -24162,7 +24163,7 @@ const G3_ASSETS = { vendor: 'H4sIAAAAAAACA+S9CXPbONMg/Fcc17wpHi1Z1GVbDpJybCfxM77
 // Inhalte der Akte: kapitel20–23.js. Vertrag: kapitel19-NOTIZEN.md.
 (() => {
   const st = () => RPG.st(), side = () => RPG.side(), save = () => RPG.save();
-  const NEBEL_LIVE = false;   // Freigabe für alle: true
+  const NEBEL_LIVE = true;   // Freigabe für alle: true
   const TEST = () => NEBEL_LIVE || (typeof WELT_TEST !== 'undefined' && !!WELT_TEST);
   const N0 = () => st().nebel || null;   // nur lesen
   const NN = () => {
